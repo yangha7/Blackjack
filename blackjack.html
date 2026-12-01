@@ -105,7 +105,11 @@ label { display: inline-flex; align-items: center; gap: 6px; }
 .tseat.empty { opacity: .55; }
 .tseat.you { border: 2px solid #ffd766; }
 .tseat-head { display: block; width: 100%; padding: 3px 4px; font-size: 12px; text-align: center; background: rgba(0,0,0,.3); color: inherit; border: 0; border-radius: 4px; }
-button.tseat-head { text-decoration: underline dotted; }
+select.tseat-head { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 2px; text-align-last: center; cursor: pointer; }
+/* A dealt card slides in from the shoe side; --deal-ms follows the dealing speed. */
+@keyframes deal-in { from { transform: translate(36px, -64px) rotate(10deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.card.deal-in { animation: deal-in var(--deal-ms, 300ms) ease-out; }
+@media (prefers-reduced-motion: reduce) { .card.deal-in { animation: none; } }
 .thand { margin-top: 6px; padding: 3px; border-radius: 6px; }
 .thand.active { outline: 2px solid #ffd766; }
 .thand .cards { display: flex; flex-wrap: wrap; row-gap: 2px; min-height: 46px; padding-left: 14px; }
@@ -133,7 +137,7 @@ button.tseat-head { text-decoration: underline dotted; }
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v1.14 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v1.15 · 2026-12-01</span>
 </header>
 <main>
 
@@ -183,6 +187,7 @@ button.tseat-head { text-decoration: underline dotted; }
     <div class="msg" id="msg">Set a bet and press Deal.</div>
     <div class="playopts small">
       <label><input type="checkbox" id="p-quiz"> Count quiz</label>
+      <label><input type="checkbox" id="p-hint"> Bet hint from the count</label>
       <label>Bet buttons <select id="p-betstyle"><option value="mult">multipliers</option><option value="chips">chips</option></select></label>
     </div>
   </div>
@@ -262,16 +267,19 @@ button.tseat-head { text-decoration: underline dotted; }
       <button data-ins="0">Decline</button>
     </div>
 
-    <div class="msg" id="t-msg">Click a seat to change who sits there, set a bet and press Deal.</div>
+    <div class="msg" id="t-msg">Use the menu on each seat to choose who sits there, set a bet and press Deal.</div>
+    <div class="playopts small">
+      <label><input type="checkbox" id="t-hint"> Bet hint from the count</label>
+    </div>
     <p class="small">Keys: H hit, S stand, D double, P split, R surrender, N / Enter deal, Y / N insurance.</p>
   </div>
 
   <aside>
     <div class="panel">
       <h3>Table</h3>
-      <p class="small" style="margin-top:0">Seven seats; seat 1 is dealt and played first. Between hands, click a seat to cycle it: empty, another player, you. The other players bet the minimum and play basic strategy, with every card face up so you can count it.</p>
+      <p class="small" style="margin-top:0">Seven seats; seat 1 is dealt and played first. Between hands, the menu at the top of each seat sets it to empty, another player, or you. The other players bet the minimum and play basic strategy, one card at a time and with every card face up, so you can keep the count as at a real table.</p>
       <p class="small">To play more than one spot, take a seat next to yours, up to three in a row. Each spot then needs at least twice the table minimum, the usual casino rule. Rules, minimum bet and counting options come from Settings; the bankroll here is separate from the Play tab.</p>
-      <label class="small">Dealing speed <select id="t-speed"><option value="900">slow</option><option value="500">normal</option><option value="250">fast</option><option value="0">instant</option></select></label>
+      <label class="small">Dealing speed <select id="t-speed"><option value="1400">slow</option><option value="800">normal</option><option value="400">fast</option><option value="0">instant</option></select></label>
       <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="t-shuffle">Shuffle</button><button id="t-reset">New shoe + bankroll</button></div>
     </div>
     <div class="panel">
@@ -1851,7 +1859,7 @@ function settingsToForm() {
   $('s-quiz').value = S.quizEvery; $('s-dev').checked = S.deviations; $('s-min').value = S.minBet; $('s-bank').value = S.bankroll;
   $('s-system').value = S.system; $('s-ev').value = S.evMode; $('s-edge').checked = S.showEdge; $('s-adaptive').checked = S.adaptive;
   $('s-betstyle').value = S.betStyle;
-  $('p-betstyle').value = S.betStyle; $('p-quiz').checked = S.quiz;
+  $('p-betstyle').value = S.betStyle; $('p-quiz').checked = S.quiz; $('p-hint').checked = $('t-hint').checked = S.hints;
 }
 // The same two choices sit on the Play tab so they can be flipped mid-session without a reshuffle.
 $('p-betstyle').onchange = () => { S.betStyle = $('p-betstyle').value; $('s-betstyle').value = S.betStyle; save('bj.settings', S); render(); };
@@ -1871,6 +1879,7 @@ $('s-apply').onclick = () => {
   needShuffle = true; hands = []; dealer = []; phase = 'bet';
   $('bet').value = S.minBet;
   tAbort(); T.needShuffle = true; $('t-bet').value = tMinBet(tMine().length);
+  $('p-hint').checked = $('t-hint').checked = S.hints;
   renderChart(); render(); renderDrillStats(); tRender();
   showTab('play');
   setMsg('Settings applied. The shoe will be reshuffled on the next deal.');
@@ -2146,14 +2155,15 @@ function renderFacts() {
 // so the count takes in the whole table. Other players bet the minimum and play basic strategy.
 const SEAT_LABEL = { empty: 'Empty', other: 'Player', you: 'You' };
 const SEATS = 7, MAX_SPOTS = 3;
-let TS = load('bj.table', { seats: ['other', 'empty', 'other', 'you', 'empty', 'other', 'empty'], speed: 500 });
+let TS = load('bj.table', { seats: ['other', 'empty', 'other', 'you', 'empty', 'other', 'empty'], speed: 800 });
 const TSTATS0 = { rounds: 0, won: 0, lost: 0, push: 0, net: 0, decisions: 0, correct: 0, ins: 0, insCorrect: 0 };
 let tStats = load('bj.tablestats', TSTATS0);
 let tBank = load('bj.tablebank', { bankroll: S.bankroll }).bankroll;
 // phase: bet | dealing | insurance | play | others | dealer | done. `gen` is bumped to abandon a
 // round in progress; `resolve` is the pending promise of a decision the round is waiting on.
 const T = { shoe: [], rc: 0, af: 0, cut: 0, needShuffle: true, midShuffle: false, dealer: [], holeHidden: true,
-            spots: [], phase: 'bet', active: null, activeSpot: null, bet: S.minBet, log: [], lastAnalysis: null, gen: 0, resolve: null };
+            spots: [], phase: 'bet', active: null, activeSpot: null, bet: S.minBet, log: [], lastAnalysis: null, gen: 0, resolve: null,
+            fresh: [] };   // cards drawn in the latest step, which the next render animates
 
 function tShuffle() {
   T.shoe = []; T.rc = 0; T.af = 0; T.needShuffle = false;
@@ -2168,6 +2178,7 @@ function tDraw(visible) {
   if (S.decks === 0) c = { rank: RANKS[Math.floor(Math.random() * 13)], suit: SUITS[Math.floor(Math.random() * 4)] };
   else { if (!T.shoe.length) { tShuffle(); T.midShuffle = true; } c = T.shoe.pop(); }   // ran out mid-round
   if (visible) tSee(c);
+  T.fresh.push(c);
   return c;
 }
 function tUnseenCounts() {   // rank counts of the shoe plus the hidden hole card; null for an infinite shoe
@@ -2193,25 +2204,25 @@ function tSetMsg(text, cls) { const m = $('t-msg'); m.textContent = text; m.clas
 function tShowLog(extra, cls) { const parts = T.log.slice(); if (extra) parts.push(extra); tSetMsg(parts.join('\n'), cls); }
 const tCtx = h => `${describe(h.cards)} vs ${T.dealer[0].rank === 'A' ? 'A' : cardValue(T.dealer[0])}`;
 
-// Seats cycle empty → other player → you. Your spots must stay next to each other, at most three.
-function tCycleSeat(i) {
-  if (T.phase !== 'bet' && T.phase !== 'done') return;
+// Your spots must stay next to each other, at most MAX_SPOTS. Returns why a change is refused, or null.
+function tSeatProblem(i, next) {
   const cur = TS.seats[i], mine = tMine();
-  let next, note = '';
-  if (cur === 'empty') next = 'other';
-  else if (cur === 'other') {
-    const adjacent = !mine.length || i === mine[0] - 1 || i === mine[mine.length - 1] + 1;
-    if (adjacent && mine.length < MAX_SPOTS) next = 'you';
-    else { next = 'empty'; note = adjacent ? `You can play at most ${MAX_SPOTS} spots.` : 'Extra spots must be next to your seat, so this one cannot be yours.'; }
-  } else {
-    if (mine.length === 3 && i === mine[1]) { tSetMsg('Give up an end spot first, so your spots stay next to each other.', 'bad'); return; }
-    next = 'empty';
+  if (next === 'you' && cur !== 'you') {
+    if (mine.length >= MAX_SPOTS) return `You can play at most ${MAX_SPOTS} spots.`;
+    if (mine.length && i !== mine[0] - 1 && i !== mine[mine.length - 1] + 1) return 'Extra spots must be next to your seat, so this one cannot be yours.';
   }
+  if (cur === 'you' && next !== 'you' && mine.length === 3 && i === mine[1]) return 'Give up an end spot first, so your spots stay next to each other.';
+  return null;
+}
+function tSetSeat(i, next) {
+  if (T.phase !== 'bet' && T.phase !== 'done') return;
+  const problem = tSeatProblem(i, next);
+  if (problem) { tRender(); tSetMsg(problem, 'bad'); return; }   // the render puts the menu back
   TS.seats[i] = next; save('bj.table', TS);
   const n = tMine().length, floor = tMinBet(n);
   if ((+$('t-bet').value || 0) < floor) $('t-bet').value = floor;
   tRender();
-  tSetMsg(note || (n > 1 ? `You are playing ${n} spots: each needs a bet of at least ${floor}, twice the table minimum.` : n ? 'You are playing one spot.' : 'Click a seat until it says You to sit down.'), note ? 'bad' : '');
+  tSetMsg(n > 1 ? `You are playing ${n} spots: each needs a bet of at least ${floor}, twice the table minimum.` : n ? 'You are playing one spot.' : 'Set a seat to You to sit down.');
 }
 
 function tOptions(s, h) {
@@ -2283,7 +2294,7 @@ function tGrade(s, h, a, opts) {
 async function tDealRound() {
   if (T.phase !== 'bet' && T.phase !== 'done') return;
   const mine = tMine(), n = mine.length;
-  if (!n) { tSetMsg('Click a seat until it says You to sit down.', 'bad'); return; }
+  if (!n) { tSetMsg('Set a seat to You to sit down.', 'bad'); return; }
   const bet = Math.max(1, Math.floor(+$('t-bet').value || S.minBet)), floor = tMinBet(n);
   if (bet < floor) { tSetMsg(n > 1 ? `Playing ${n} spots takes a bet of at least ${floor} on each, twice the table minimum.` : `The table minimum is ${floor}.`, 'bad'); return; }
   if (bet * n > tBank) { tSetMsg('Bets exceed bankroll.', 'bad'); return; }
@@ -2296,9 +2307,10 @@ async function tDealRound() {
   T.dealer = []; T.holeHidden = true; T.phase = 'dealing'; T.active = T.activeSpot = null;
   tShowLog(); tRender();
   for (let pass = 0; pass < 2; pass++) {
-    for (const s of T.spots) { s.hands[0].cards.push(tDraw(true)); tRender(); await tPause(0.4); if (stale()) return; }
-    T.dealer.push(tDraw(pass === 0)); tRender(); await tPause(0.4); if (stale()) return;
+    for (const s of T.spots) { T.fresh = []; s.hands[0].cards.push(tDraw(true)); tRender(); await tPause(0.5); if (stale()) return; }
+    T.fresh = []; T.dealer.push(tDraw(pass === 0)); tRender(); await tPause(0.5); if (stale()) return;
   }
+  T.fresh = [];
   const up = cardValue(T.dealer[0]), yours = T.spots.filter(s => s.who === 'you');
   if (up === 11 && tBank >= bet * n / 2) {
     T.phase = 'insurance'; tShowLog(n > 1 ? 'Insurance on all your spots?' : null); tRender();
@@ -2328,10 +2340,12 @@ async function tDealRound() {
             tGrade(s, h, a, o);
           } else {
             T.phase = 'others'; tRender();
-            await tPause(1); if (stale()) return;
+            await tPause(0.5); if (stale()) return;
             a = tBasic(s, h);
           }
+          T.fresh = []; h.lastAct = a;
           tApply(s, hi, a);
+          if (s.who !== 'you') { tRender(); await tPause(0.7); if (stale()) return; T.fresh = []; }
         }
       }
     }
@@ -2344,13 +2358,14 @@ async function tDealRound() {
       const { total, soft } = handTotal(T.dealer);
       if (total > 17 || (total === 17 && !(soft && S.h17))) break;
       await tPause(1); if (stale()) return;
-      T.dealer.push(tDraw(true)); tRender();
+      T.fresh = []; T.dealer.push(tDraw(true)); tRender();
     }
   }
   tSettle();
 }
 
 function tSettle() {
+  T.fresh = [];
   const d = handTotal(T.dealer).total, dealerBJ = T.dealer.length === 2 && d === 21;
   const lines = [], multi = tMine().length > 1;
   let net = 0;
@@ -2392,7 +2407,7 @@ function tAbort() {
   if (T.phase !== 'bet' && T.phase !== 'done') {
     for (const s of T.spots) if (s.who === 'you') for (const x of s.hands) tBank += (x.surrendered ? x.bet / 2 : x.bet) + x.insured;
   }
-  T.gen++; T.resolve = null; T.spots = []; T.dealer = []; T.phase = 'bet'; T.active = T.activeSpot = null; T.lastAnalysis = null; T.log = [];
+  T.gen++; T.resolve = null; T.spots = []; T.dealer = []; T.phase = 'bet'; T.active = T.activeSpot = null; T.lastAnalysis = null; T.log = []; T.fresh = [];
 }
 
 function tSuggestedBet() {   // the Play-tab ramps, raised to the multi-spot minimum
@@ -2421,8 +2436,10 @@ function tCountText() {
 const tTotalText = cards => { const { total, soft } = handTotal(cards); return (soft && total !== 21 ? 'soft ' : '') + total; };
 
 function tRender() {
+  $('tab-table').style.setProperty('--deal-ms', Math.round(Math.min(350, TS.speed * 0.45)) + 'ms');
+  const card = (c, faceDown) => { const el = cardEl(faceDown ? null : c); if (TS.speed > 0 && T.fresh.includes(c)) el.classList.add('deal-in'); return el; };
   const dh = $('t-dealer-hand'); dh.innerHTML = '';
-  T.dealer.forEach((c, i) => dh.appendChild(cardEl(i === 1 && T.holeHidden ? null : c)));
+  T.dealer.forEach((c, i) => dh.appendChild(card(c, i === 1 && T.holeHidden)));
   $('t-dealer-total').textContent = T.dealer.length ? `(${T.holeHidden ? 'shows ' : ''}${tTotalText(T.holeHidden ? [T.dealer[0]] : T.dealer)})` : '';
 
   const editable = T.phase === 'bet' || T.phase === 'done';
@@ -2430,26 +2447,34 @@ function tRender() {
   TS.seats.forEach((who, i) => {
     const el = document.createElement('div');
     el.className = 'tseat ' + who;
-    const head = document.createElement(editable ? 'button' : 'div');
+    const head = document.createElement(editable ? 'select' : 'div');
     head.className = 'tseat-head';
-    head.textContent = `${i + 1} · ${SEAT_LABEL[who]}`;
-    if (editable) { head.title = 'Click to change who sits here'; head.onclick = () => tCycleSeat(i); }
+    if (editable) {
+      head.title = 'Who sits here';
+      for (const role of ['empty', 'other', 'you']) {
+        const o = document.createElement('option');
+        o.value = role; o.textContent = `${i + 1} · ${SEAT_LABEL[role]}`; o.selected = role === who;
+        head.appendChild(o);
+      }
+      head.onchange = () => tSetSeat(i, head.value);
+    } else head.textContent = `${i + 1} · ${SEAT_LABEL[who]}`;
     el.appendChild(head);
     const spot = T.spots.find(s => s.seat === i);
     if (spot) for (const h of spot.hands) {
       const he = document.createElement('div');
       he.className = 'thand' + (h === T.active ? ' active' : '');
       const cards = document.createElement('div'); cards.className = 'cards';
-      h.cards.forEach(c => cards.appendChild(cardEl(c)));
+      h.cards.forEach(c => cards.appendChild(card(c)));
       he.appendChild(cards);
       const info = document.createElement('div');
       const tags = [];
-      if (!h.fromSplit && h.cards.length === 2 && handTotal(h.cards).total === 21) tags.push('blackjack');
+      if (!h.result && !h.fromSplit && h.cards.length === 2 && handTotal(h.cards).total === 21) tags.push('blackjack');   // the result names it once settled
       if (h.doubled) tags.push('doubled');
       if (spot.who === 'you') tags.push('bet ' + h.bet);
       if (h.result) tags.push(h.result);
       else if (h.bust) tags.push('bust');
       else if (h.surrendered) tags.push('surrendered');
+      else if (spot.who !== 'you' && h.lastAct && h.lastAct !== 'D') tags.push(ACTION_NAME[h.lastAct]);
       if (h.cards.length > 1) { const tot = document.createElement('span'); tot.className = 'total'; tot.textContent = tTotalText(h.cards); info.appendChild(tot); }
       for (const t of tags) { const sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = t; info.appendChild(sp); }
       he.appendChild(info);
@@ -2504,6 +2529,12 @@ $('t-bet-suggest').onclick = () => { $('t-bet').value = tSuggestedBet(); };
 document.querySelectorAll('#t-action-row button').forEach(b => b.onclick = () => { if (T.phase === 'play') tInput(b.dataset.act); });
 document.querySelectorAll('#t-insurance-row button').forEach(b => b.onclick = () => { if (T.phase === 'insurance') tInput(b.dataset.ins === '1'); });
 $('t-speed').onchange = () => { TS.speed = +$('t-speed').value; save('bj.table', TS); };
+// The bet hint can be switched from either table without a trip to Settings.
+for (const id of ['p-hint', 't-hint']) $(id).onchange = () => {
+  S.hints = $(id).checked; save('bj.settings', S);
+  for (const box of ['p-hint', 't-hint', 's-hint']) $(box).checked = S.hints;
+  render(); tRender();
+};
 $('t-shuffle').onclick = () => {
   if (T.phase !== 'bet' && T.phase !== 'done') return;
   tAbort(); tShuffle(); tRender();
@@ -2546,6 +2577,7 @@ renderHistory();
 $('bet').value = S.minBet;
 renderChart(); render(); renderDrillStats(); renderCdStats();
 if (!Array.isArray(TS.seats) || TS.seats.length !== SEATS) TS.seats = ['other', 'empty', 'other', 'you', 'empty', 'other', 'empty'];
+if (![1400, 800, 400, 0].includes(TS.speed)) TS.speed = 800;   // speeds saved by v1.14 used other values
 $('t-speed').value = String(TS.speed); $('t-bet').value = tMinBet(tMine().length);
 tRender();
 </script>
