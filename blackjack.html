@@ -101,7 +101,7 @@ label { display: inline-flex; align-items: center; gap: 6px; }
 .story td:first-child, .story th:first-child { text-align: left; }
 /* Table tab: seat 1 (first base) sits on the right, as seen from the players' side. */
 .tseats { display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; align-items: flex-start; }
-.tseat { flex: 1 1 80px; min-width: 80px; min-height: 268px; border: 1px dashed rgba(255,255,255,.4); border-radius: 8px; padding: 3px; font-size: 12px; }
+.tseat { flex: 1 1 80px; min-width: 80px; min-height: 294px; border: 1px dashed rgba(255,255,255,.4); border-radius: 8px; padding: 3px; font-size: 12px; }
 .tseat.empty { opacity: .55; }
 .tseat.you { border: 1px solid #ffd766; box-shadow: 0 0 0 1px #ffd766; }   /* the shadow thickens the line without narrowing the seat */
 .tseat-head { display: block; width: 100%; padding: 3px 4px; font-size: 12px; text-align: center; background: rgba(0,0,0,.3); color: inherit; border: 0; border-radius: 4px; }
@@ -136,7 +136,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 @media (prefers-reduced-motion: reduce) { .card.deal-in, .chipstack.chip-in, .chipstack.chip-pay { animation: none; } .chipstack.chip-take { animation: none; visibility: hidden; } }
 .thand { margin-top: 6px; padding: 3px 1px; border-radius: 6px; }
 .thand.active { outline: 2px solid #ffd766; }
-.thand .cards { display: flex; flex-wrap: wrap; row-gap: 2px; min-height: 44px; padding-left: 16px; }
+.thand .cards { display: flex; flex-wrap: wrap; align-content: flex-start; row-gap: 2px; min-height: 90px; padding-left: 16px; }   /* room for two rows */
 .thand .card { width: 30px; height: 44px; font-size: 12px; padding: 2px 2px 2px 1px; border-radius: 4px; }
 .thand .card span:first-child { letter-spacing: -1.5px; }   /* so a 10 still reads inside the strip */
 .thand .card .s { font-size: 14px; }
@@ -148,6 +148,15 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 @keyframes deal-in-side { from { transform: translate(36px, -64px) rotate(100deg); opacity: 0; } to { transform: rotate(90deg); opacity: 1; } }
 .card.sideways.deal-in { animation-name: deal-in-side; }
 .thand .total { font-weight: 600; margin-right: 4px; }
+/* Line 1 says what the hand is, line 2 how it ended. Both are always there and never wrap. */
+.tinfo > div { display: flex; align-items: center; height: 20px; white-space: nowrap; overflow: hidden; }
+.tinfo .total { flex: none; }
+.tinfo .tag { flex: 0 1 auto; min-width: 0; margin: 0 2px 0 0; overflow: hidden; text-overflow: ellipsis; }
+.tinfo .tag.bet { flex: none; background: none; border: 1px solid #ffd766; padding: 0 3px; }   /* your stake, where there are no chips */
+.tseat.split .thand .cards { min-height: 0; }
+.tseat.split .thand { margin-top: 3px; }
+.tseat.split .tinfo { display: flex; height: 20px; overflow: hidden; }
+.tseat.split .tinfo > div { flex: 0 1 auto; min-width: 0; }
 .thand .tag { display: inline-block; font-size: 11px; padding: 1px 4px; margin: 2px 2px 0 0; border-radius: 4px; background: rgba(0,0,0,.35); }
 .thand .tag.narrow-only { display: none; }
 #tab-table .infobar { min-height: 50px; align-content: flex-start; }   /* two lines reserved, so a longer line does not push the buttons down */
@@ -158,20 +167,25 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   #t-dealer-hand .card .s { font-size: 15px; }
   .tray-box { width: 30px; }
   .tseats { gap: 4px; justify-content: center; }
-  .tseat { flex: 0 0 calc(25% - 3px); min-width: 0; min-height: 161px; padding: 2px; position: relative; margin-top: 4px; }
+  .tseat { flex: 0 0 calc(25% - 3px); min-width: 0; min-height: 0; padding: 2px; position: relative; margin-top: 4px; }
   /* the seat number rides on the top border, like a legend, so it costs no height */
   .tseat-num { position: absolute; top: -8px; left: 6px; margin: 0; padding: 0 3px; font-size: 10px; line-height: 12px; background: var(--felt); border-radius: 3px; opacity: 1; }
   #t-rules-info { display: none; }   /* the rules are in Settings; the line is spent on keeping the seats a steady height */
   .tseat-head { font-size: 11px; padding: 2px 0; }
   .thand { margin-top: 3px; padding: 2px; }
-  .thand .cards { min-height: 40px; padding-left: 14px; }
+  .thand .cards { min-height: 82px; padding-left: 14px; }
   .thand .card { width: 28px; height: 40px; font-size: 11px; padding: 1px 2px; margin-left: -14px; }
   .thand .card span:first-child { letter-spacing: 0; }
   .thand .card.sideways { margin: 0 6px 0 -8px; }
   .thand .card .s { font-size: 12px; }
   .chips { display: none; }
   .thand .tag.narrow-only { display: inline-block; }
-  #tab-table .infobar { gap: 2px 12px; font-size: 12px; margin-top: 6px; min-height: 36px; }
+  .tinfo .tag { font-size: 10px; padding: 1px 3px; }
+  .tinfo .tag.bet { padding: 0 2px; }
+  .tseat.split .thand { margin-top: 1px; padding-top: 1px; padding-bottom: 1px; }
+  #tab-table .infobar { flex-direction: column; flex-wrap: nowrap; gap: 0; font-size: 12px; margin-top: 6px; min-height: 0; }
+  #tab-table .infobar span { height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line each, whatever the width */
+  #tab-table .infobar span:empty { display: none; }
   #t-action-row { gap: 6px; margin: 8px 0; }
   #t-action-row button { flex: 1; padding: 9px 4px; }
   #t-deal { order: -1; }   /* Deal first, so it stays on screen under the action buttons */
@@ -195,7 +209,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.13 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.14 · 2026-12-01</span>
 </header>
 <main>
 
@@ -2719,7 +2733,8 @@ function tRender() {
   const box = $('t-seats'); box.innerHTML = '';
   TS.seats.forEach((who, i) => {
     const el = document.createElement('div');
-    el.className = 'tseat ' + who;
+    const spot = T.spots.find(s => s.seat === i);
+    el.className = 'tseat ' + who + (spot && spot.hands.length > 1 ? ' split' : '');
     const head = document.createElement('select');
     head.className = 'tseat-head';
     head.disabled = !editable;
@@ -2735,7 +2750,6 @@ function tRender() {
       head.onchange = () => tSetSeat(i, head.value);
     }
     el.appendChild(head);
-    const spot = T.spots.find(s => s.seat === i);
     if (spot) for (const h of spot.hands) {
       const he = document.createElement('div');
       he.className = 'thand' + (h === T.active ? ' active' : '');
@@ -2746,18 +2760,23 @@ function tRender() {
         cards.appendChild(ce);
       });
       he.appendChild(cards);
-      const info = document.createElement('div');
-      const tags = [];
+      const info = document.createElement('div'); info.className = 'tinfo';
+      const what = document.createElement('div'), how = document.createElement('div');
+      info.appendChild(what); info.appendChild(how);
+      // Line 1: the total, and BJ for a natural. Line 2: the last action, then how the hand ended,
+      // and your stake on a phone. A double needs no tag: its card lies sideways.
+      const tags = [], ends = [];
       const natural = !h.fromSplit && h.cards.length === 2 && handTotal(h.cards).total === 21;
-      if (natural) tags.push('blackjack');
-      if (h.doubled) tags.push('doubled');
-      if (h.bust) tags.push('bust');
-      else if (h.surrendered) tags.push('surrendered');
-      else if (h.tally) { if (!(natural && h.tally === 'won')) tags.push({ won: 'win', lost: 'lose', push: 'push' }[h.tally]); }
-      else if (spot.who !== 'you' && h.lastAct && h.lastAct !== 'D') tags.push(ACTION_NAME[h.lastAct]);
-      if (h.cards.length > 1) { const tot = document.createElement('span'); tot.className = 'total'; tot.textContent = tTotalText(h.cards); info.appendChild(tot); }
-      for (const t of tags) { const sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = t; info.appendChild(sp); }
-      if (spot.who === 'you') { const bt = document.createElement('span'); bt.className = 'tag narrow-only'; bt.textContent = 'bet ' + h.bet; info.appendChild(bt); }
+      if (natural) tags.push('BJ');
+      if (h.bust) ends.push('bust');
+      else if (h.surrendered) ends.push('surrendered');
+      else if (h.tally) { if (!(natural && h.tally === 'won')) ends.push({ won: 'win', lost: 'lose', push: 'push' }[h.tally]); }
+      else if (spot.who !== 'you' && h.lastAct && h.lastAct !== 'D') ends.push(ACTION_NAME[h.lastAct]);
+      const addTag = (line, text, cls) => { const sp = document.createElement('span'); sp.className = 'tag' + (cls || ''); sp.textContent = text; line.appendChild(sp); };
+      if (h.cards.length > 1) { const tot = document.createElement('span'); tot.className = 'total'; tot.textContent = tTotalText(h.cards); what.appendChild(tot); }
+      for (const t of tags) addTag(what, t);
+      for (const t of ends) addTag(how, t);
+      if (spot.who === 'you' && !h.surrendered) { const bt = document.createElement('span'); bt.className = 'tag bet narrow-only'; bt.textContent = h.bet; bt.title = 'Your bet'; how.appendChild(bt); }
       he.appendChild(info);
       const chips = document.createElement('div'); chips.className = 'chips';
       for (const st of h.stacks) { const ce = tStackEl(st); if (ce) chips.appendChild(ce); }
