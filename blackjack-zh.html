@@ -99,6 +99,26 @@ label { display: inline-flex; align-items: center; gap: 6px; }
 .story p { margin: 8px 0; font-size: 14px; }
 .story table { margin: 6px 0; }
 .story td:first-child, .story th:first-child { text-align: left; }
+/* Table tab: seat 1 (first base) sits on the right, as seen from the players' side. */
+.tseats { display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; align-items: flex-start; }
+.tseat { flex: 1 1 80px; min-width: 80px; min-height: 128px; border: 1px dashed rgba(255,255,255,.4); border-radius: 8px; padding: 4px; font-size: 12px; }
+.tseat.empty { opacity: .55; }
+.tseat.you { border: 2px solid #ffd766; }
+.tseat-head { display: block; width: 100%; padding: 3px 4px; font-size: 12px; text-align: center; background: rgba(0,0,0,.3); color: inherit; border: 0; border-radius: 4px; }
+button.tseat-head { text-decoration: underline dotted; }
+.thand { margin-top: 6px; padding: 3px; border-radius: 6px; }
+.thand.active { outline: 2px solid #ffd766; }
+.thand .cards { display: flex; flex-wrap: wrap; row-gap: 2px; min-height: 46px; padding-left: 14px; }
+.thand .card { width: 32px; height: 46px; font-size: 13px; padding: 2px 3px; border-radius: 4px; }
+.thand .card .s { font-size: 14px; }
+.thand .card { margin-left: -14px; }
+.thand .total { font-weight: 600; margin-right: 4px; }
+.thand .tag { display: inline-block; font-size: 11px; padding: 1px 4px; margin: 2px 2px 0 0; border-radius: 4px; background: rgba(0,0,0,.35); }
+@media (min-width: 821px) {   /* a shallow arc, only while all seven seats fit on one row */
+  .tseat:nth-child(2), .tseat:nth-child(6) { margin-top: 12px; }
+  .tseat:nth-child(3), .tseat:nth-child(5) { margin-top: 20px; }
+  .tseat:nth-child(4) { margin-top: 24px; }
+}
 </style>
 </head>
 <body>
@@ -106,13 +126,14 @@ label { display: inline-flex; align-items: center; gap: 6px; }
   <h1>21点训练器</h1>
   <div class="tabs">
     <button data-tab="play" class="on">牌桌</button>
+    <button data-tab="table">多人桌</button>
     <button data-tab="drill">策略练习</button>
     <button data-tab="count">算牌练习</button>
     <button data-tab="facts">趣味数据</button>
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v1.13 · 2026-12-01</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v1.14 · 2026-12-01</span>
 </header>
 <main>
 
@@ -200,6 +221,71 @@ label { display: inline-flex; align-items: center; gap: 6px; }
       <h3>牌局记录</h3>
       <div id="history" class="small">还没有牌局。结算后的每一手都会列在这里，最新的在最前；点开可看完整记录。</div>
       <div id="play-misses" class="small" style="margin-top:8px"></div>
+    </div>
+  </aside>
+</div>
+</section>
+
+<!-- ============ TABLE ============ -->
+<section id="tab-table" class="hidden">
+<div class="layout">
+  <div>
+    <div class="felt">
+      <div class="label">庄家 <span id="t-dealer-total"></span></div>
+      <div class="hand" id="t-dealer-hand"></div>
+      <div class="tseats" id="t-seats"></div>
+      <div class="infobar">
+        <span id="t-rules-info"></span>
+        <span id="t-shoe-info"></span>
+        <span id="t-count-info"></span>
+        <span id="t-bankroll-info"></span>
+      </div>
+    </div>
+
+    <div class="betrow" id="t-bet-row">
+      <label>每个位置下注 <input type="number" id="t-bet" min="1" step="1"></label>
+      <span><button data-mult="1">最小注</button><button data-mult="2">×2</button><button data-mult="4">×4</button><button data-mult="8">×8</button><button data-mult="16">×16</button></span>
+      <button id="t-bet-suggest">按提示下注</button>
+      <span id="t-bet-hint" class="small"></span>
+      <button class="primary" id="t-deal">发牌</button>
+    </div>
+    <div class="actions hidden" id="t-action-row">
+      <button data-act="H">要牌</button>
+      <button data-act="S">停牌</button>
+      <button data-act="D">加倍</button>
+      <button data-act="P">分牌</button>
+      <button data-act="R">投降</button>
+    </div>
+    <div class="actions hidden" id="t-insurance-row">
+      <span>买保险？</span>
+      <button data-ins="1">买</button>
+      <button data-ins="0">不买</button>
+    </div>
+
+    <div class="msg" id="t-msg">点击座位可更改谁坐在那里，设好注额后按“发牌”。</div>
+    <p class="small">按键：H 要牌，S 停牌，D 加倍，P 分牌，R 投降，N / Enter 发牌，Y / N 保险。</p>
+  </div>
+
+  <aside>
+    <div class="panel">
+      <h3>多人桌</h3>
+      <p class="small" style="margin-top:0">共七个座位；1 号位最先发牌、最先行动。两手之间点击座位可依次切换：空位、其他玩家、你。其他玩家下最小注并按基本策略打牌，所有牌都是明牌，方便你算牌。</p>
+      <p class="small">想同时打多个位置，就占用紧邻你的座位，最多连续三个。此时每个位置至少要下两倍最小注，这是赌场的通行规则。规则、最小注和算牌选项取自“设置”；这里的资金与“牌桌”页分开计算。</p>
+      <label class="small">发牌速度 <select id="t-speed"><option value="900">慢</option><option value="500">正常</option><option value="250">快</option><option value="0">瞬间</option></select></label>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="t-shuffle">洗牌</button><button id="t-reset">新牌靴 + 重置资金</button></div>
+    </div>
+    <div class="panel">
+      <h3>多人桌统计</h3>
+      <div class="stat"><span>轮数</span><b id="tst-rounds">0</b></div>
+      <div class="stat"><span>赢 / 输 / 平</span><b id="tst-wlp">0 / 0 / 0</b></div>
+      <div class="stat"><span>净胜</span><b id="tst-net">0</b></div>
+      <div class="stat"><span>策略正确率</span><b id="tst-strat">–</b></div>
+      <div class="stat"><span>保险决策</span><b id="tst-ins">–</b></div>
+      <div style="margin-top:8px"><button id="t-reset-stats">重置统计</button></div>
+    </div>
+    <div class="panel" id="t-ev-panel">
+      <h3>实时分析</h3>
+      <div id="t-ev-body" class="small"></div>
     </div>
   </aside>
 </div>
@@ -1784,7 +1870,8 @@ $('s-apply').onclick = () => {
   save('bj.settings', S);
   needShuffle = true; hands = []; dealer = []; phase = 'bet';
   $('bet').value = S.minBet;
-  renderChart(); render(); renderDrillStats();
+  tAbort(); T.needShuffle = true; $('t-bet').value = tMinBet(tMine().length);
+  renderChart(); render(); renderDrillStats(); tRender();
   showTab('play');
   setMsg('设置已应用。下次发牌时将重新洗牌。');
 };
@@ -2053,9 +2140,385 @@ function renderFacts() {
   });
 }
 
+// ---------------------------------------------------------------- table play
+// A full table with its own shoe, count, bankroll and stats, so the heads-up Play tab is untouched.
+// Seat 1 is first base: dealt and played first. Every player card is face up, as in a shoe game,
+// so the count takes in the whole table. Other players bet the minimum and play basic strategy.
+const SEAT_LABEL = { empty: '空位', other: '玩家', you: '你' };
+const SEATS = 7, MAX_SPOTS = 3;
+let TS = load('bj.table', { seats: ['other', 'empty', 'other', 'you', 'empty', 'other', 'empty'], speed: 500 });
+const TSTATS0 = { rounds: 0, won: 0, lost: 0, push: 0, net: 0, decisions: 0, correct: 0, ins: 0, insCorrect: 0 };
+let tStats = load('bj.tablestats', TSTATS0);
+let tBank = load('bj.tablebank', { bankroll: S.bankroll }).bankroll;
+// phase: bet | dealing | insurance | play | others | dealer | done. `gen` is bumped to abandon a
+// round in progress; `resolve` is the pending promise of a decision the round is waiting on.
+const T = { shoe: [], rc: 0, af: 0, cut: 0, needShuffle: true, midShuffle: false, dealer: [], holeHidden: true,
+            spots: [], phase: 'bet', active: null, activeSpot: null, bet: S.minBet, log: [], lastAnalysis: null, gen: 0, resolve: null };
+
+function tShuffle() {
+  T.shoe = []; T.rc = 0; T.af = 0; T.needShuffle = false;
+  if (S.decks === 0) { T.cut = -1; return; }   // infinite: nothing to shuffle
+  for (let d = 0; d < S.decks; d++) for (const s of SUITS) for (const r of RANKS) T.shoe.push({ rank: r, suit: s });
+  for (let i = T.shoe.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [T.shoe[i], T.shoe[j]] = [T.shoe[j], T.shoe[i]]; }
+  T.cut = Math.floor(T.shoe.length * (1 - S.penetration));
+}
+function tSee(c) { T.rc += hiLo(c); T.af += aceFive(c); }
+function tDraw(visible) {
+  let c;
+  if (S.decks === 0) c = { rank: RANKS[Math.floor(Math.random() * 13)], suit: SUITS[Math.floor(Math.random() * 4)] };
+  else { if (!T.shoe.length) { tShuffle(); T.midShuffle = true; } c = T.shoe.pop(); }   // ran out mid-round
+  if (visible) tSee(c);
+  return c;
+}
+function tUnseenCounts() {   // rank counts of the shoe plus the hidden hole card; null for an infinite shoe
+  if (S.decks === 0) return null;
+  const cnt = new Array(11).fill(0), add = c => { const v = cardValue(c); cnt[v === 11 ? 1 : v]++; };
+  T.shoe.forEach(add);
+  if (T.holeHidden && T.dealer.length > 1) add(T.dealer[1]);
+  return cnt;
+}
+function tDecksRemaining() {
+  if (S.decks === 0) return Infinity;
+  const hidden = T.holeHidden && T.dealer.length > 1 ? 1 : 0;
+  return T.needShuffle ? S.decks : Math.max(0.5, Math.round((T.shoe.length + hidden) / 26) / 2);
+}
+function tTrueCount() { return T.needShuffle ? 0 : T.rc / tDecksRemaining(); }
+const tMine = () => TS.seats.map((who, i) => (who === 'you' ? i : -1)).filter(i => i >= 0);
+// The usual casino rule: playing more than one spot takes twice the table minimum on each.
+const tMinBet = spots => (spots > 1 ? 2 : 1) * S.minBet;
+const tPause = f => (TS.speed > 0 ? new Promise(r => setTimeout(r, TS.speed * f)) : Promise.resolve());
+const tWait = () => new Promise(r => { T.resolve = r; });
+function tInput(v) { if (T.resolve) { const r = T.resolve; T.resolve = null; r(v); } }
+function tSetMsg(text, cls) { const m = $('t-msg'); m.textContent = text; m.className = 'msg' + (cls ? ' ' + cls : ''); }
+function tShowLog(extra, cls) { const parts = T.log.slice(); if (extra) parts.push(extra); tSetMsg(parts.join('\n'), cls); }
+const tCtx = h => `${describe(h.cards)} 对 ${T.dealer[0].rank === 'A' ? 'A' : cardValue(T.dealer[0])}`;
+
+// Seats cycle empty → other player → you. Your spots must stay next to each other, at most three.
+function tCycleSeat(i) {
+  if (T.phase !== 'bet' && T.phase !== 'done') return;
+  const cur = TS.seats[i], mine = tMine();
+  let next, note = '';
+  if (cur === 'empty') next = 'other';
+  else if (cur === 'other') {
+    const adjacent = !mine.length || i === mine[0] - 1 || i === mine[mine.length - 1] + 1;
+    if (adjacent && mine.length < MAX_SPOTS) next = 'you';
+    else { next = 'empty'; note = adjacent ? `你最多只能打 ${MAX_SPOTS} 个位置。` : '额外的位置必须紧邻你的座位，所以这个座位不能归你。'; }
+  } else {
+    if (mine.length === 3 && i === mine[1]) { tSetMsg('请先放弃两端的位置，让你的位置保持相邻。', 'bad'); return; }
+    next = 'empty';
+  }
+  TS.seats[i] = next; save('bj.table', TS);
+  const n = tMine().length, floor = tMinBet(n);
+  if ((+$('t-bet').value || 0) < floor) $('t-bet').value = floor;
+  tRender();
+  tSetMsg(note || (n > 1 ? `你在打 ${n} 个位置：每个位置至少下注 ${floor}，即两倍最小注。` : n ? '你在打一个位置。' : '点击座位直到显示“你”即可入座。'), note ? 'bad' : '');
+}
+
+function tOptions(s, h) {
+  const two = h.cards.length === 2, aces = h.cards[0].rank === 'A';
+  const funds = s.who !== 'you' || tBank >= h.bet;   // only your money is tracked
+  return {
+    canHit: !h.splitAces,
+    canDouble: two && !h.splitAces && (!h.fromSplit || S.das) && funds,
+    canSplit: isPair(h.cards) && s.hands.length < 4 && funds && (!(aces && h.fromSplit) || S.resplitAces),
+    canSurrender: S.surrender && two && !h.fromSplit && s.hands.length === 1,
+  };
+}
+const tAllowed = (o, a) => a === 'S' || (a === 'H' && o.canHit) || (a === 'D' && o.canDouble) || (a === 'P' && o.canSplit) || (a === 'R' && o.canSurrender);
+function tBasic(s, h) {
+  const o = tOptions(s, h), a = basicAction(h.cards, T.dealer[0], o);
+  return tAllowed(o, a) ? a : o.canHit && handTotal(h.cards).total < 17 ? 'H' : 'S';
+}
+const tNewHand = (bet, card, fromSplit, splitAces) => ({ cards: card ? [card] : [], bet, fromSplit: !!fromSplit, splitAces: !!splitAces, doubled: false, surrendered: false, bust: false, done: false, insured: 0, result: '' });
+function tApply(s, hi, a) {
+  const h = s.hands[hi], pay = x => { if (s.who === 'you') tBank -= x; };
+  if (a === 'H') {
+    h.cards.push(tDraw(true));
+    const t = handTotal(h.cards).total;
+    if (t > 21) { h.bust = true; h.done = true; } else if (t === 21) h.done = true;
+  } else if (a === 'S') {
+    h.done = true;
+  } else if (a === 'D') {
+    pay(h.bet); h.bet *= 2; h.doubled = true;
+    h.cards.push(tDraw(true));
+    if (handTotal(h.cards).total > 21) h.bust = true;
+    h.done = true;
+  } else if (a === 'P') {
+    pay(h.bet);
+    const aces = h.cards[0].rank === 'A';
+    const h2 = tNewHand(h.bet, h.cards[1], true, aces);
+    h.cards = [h.cards[0]]; h.fromSplit = true; h.splitAces = aces;
+    s.hands.splice(hi + 1, 0, h2);
+    h.cards.push(tDraw(true)); h2.cards.push(tDraw(true));
+    if (aces) for (const x of [h, h2]) x.done = !(S.resplitAces && x.cards[1].rank === 'A' && s.hands.length < 4);
+    else for (const x of [h, h2]) if (handTotal(x.cards).total === 21) x.done = true;
+  } else if (a === 'R') {
+    pay(-h.bet / 2); h.surrendered = true; h.done = true;
+  }
+}
+// Grade one of your decisions against basic strategy (or the index play), as the Play tab does.
+function tGrade(s, h, a, opts) {
+  const up = T.dealer[0], choices = basicChoices(h.cards, up, opts), basic = choices[0];
+  let rec = { action: basic, basic, accepted: choices };
+  if (S.deviations && hasHiLo()) {
+    const tc = tTrueCount(), dev = deviation(h.cards, up, tc, S, opts);
+    if (dev && dev !== basic) rec = { action: dev, basic, tc, index: true, accepted: [dev] };
+  }
+  tStats.decisions++;
+  const ok = rec.accepted.includes(a);
+  if (ok) tStats.correct++;
+  const ctx = tCtx(h);
+  let text = ok ? `✓ ${ACTION_NAME[a]}符合${rec.index ? '指数偏离打法' : '基本策略'}（${ctx}）${a === rec.action ? '' : '，与' + ACTION_NAME[rec.action] + '并列'}。`
+                : `✗ 你选了${ACTION_NAME[a]}；正确打法是${ACTION_NAME[rec.action]}（${ctx}）。`;
+  if (rec.index) text += `\n真数 ${fmtTc(rec.tc)} 下的指数打法（单纯基本策略：${ACTION_NAME[rec.basic]}）。`;
+  if (S.evMode !== 'off') {
+    const { evs, approx } = evaluateHand(h.cards, up, opts, tUnseenCounts());
+    T.lastAnalysis = { evs, approx, chosen: a, ctx };
+    text += `\n你的${ACTION_NAME[a]}的期望值：每单位注 ${fmtEv(evs[a])}` + evVerdict(evs, a);
+  }
+  T.log.push((tMine().length > 1 ? `${s.seat + 1} 号位：` : '') + text);
+  return ok;
+}
+
+async function tDealRound() {
+  if (T.phase !== 'bet' && T.phase !== 'done') return;
+  const mine = tMine(), n = mine.length;
+  if (!n) { tSetMsg('点击座位直到显示“你”即可入座。', 'bad'); return; }
+  const bet = Math.max(1, Math.floor(+$('t-bet').value || S.minBet)), floor = tMinBet(n);
+  if (bet < floor) { tSetMsg(n > 1 ? `打 ${n} 个位置时每个位置至少下注 ${floor}，即两倍最小注。` : `本桌最小注是 ${floor}。`, 'bad'); return; }
+  if (bet * n > tBank) { tSetMsg('注额超过资金。', 'bad'); return; }
+  const gen = ++T.gen, stale = () => gen !== T.gen;
+  T.bet = bet; T.log = []; T.lastAnalysis = null; T.midShuffle = false;
+  if (T.needShuffle) { tShuffle(); if (S.decks) T.log.push(`已洗牌：新牌靴共 ${S.decks} 副。计数归零。`); }
+  tBank -= bet * n;
+  T.spots = TS.seats.map((who, seat) => ({ who, seat })).filter(s => s.who !== 'empty')
+    .map(s => Object.assign(s, { hands: [tNewHand(s.who === 'you' ? bet : S.minBet)] }));
+  T.dealer = []; T.holeHidden = true; T.phase = 'dealing'; T.active = T.activeSpot = null;
+  tShowLog(); tRender();
+  for (let pass = 0; pass < 2; pass++) {
+    for (const s of T.spots) { s.hands[0].cards.push(tDraw(true)); tRender(); await tPause(0.4); if (stale()) return; }
+    T.dealer.push(tDraw(pass === 0)); tRender(); await tPause(0.4); if (stale()) return;
+  }
+  const up = cardValue(T.dealer[0]), yours = T.spots.filter(s => s.who === 'you');
+  if (up === 11 && tBank >= bet * n / 2) {
+    T.phase = 'insurance'; tShowLog(n > 1 ? '给你所有的位置买保险？' : null); tRender();
+    const take = await tWait(); if (stale()) return;
+    const tc = tTrueCount(), should = hasHiLo() && tc >= 3;
+    tStats.ins++; if (take === should) tStats.insCorrect++;
+    const why = hasHiLo()
+      ? `Hi-Lo：真数 ≥ +3 时买保险（当前 ${fmtTc(tc)}）。不算牌的基本策略：从不买。`
+      : countingOn() ? 'Ace-Five 不提供保险信息：从不买。' : '无限牌靴：保险永远是亏的。';
+    if (take) for (const s of yours) { tBank -= bet / 2; s.hands[0].insured = bet / 2; }
+    T.log.push((take === should ? '✓ ' : '✗ ') + (take ? '买了' : '没买') + '保险。' + why);
+  }
+  const dealerBJ = (up === 11 || up === 10) && handTotal(T.dealer).total === 21;
+  for (const s of T.spots) if (handTotal(s.hands[0].cards).total === 21) s.hands[0].done = true;
+  if (!dealerBJ) {
+    for (const s of T.spots) {
+      for (let hi = 0; hi < s.hands.length; hi++) {
+        const h = s.hands[hi];
+        while (!h.done) {
+          T.active = h; T.activeSpot = s;
+          let a;
+          if (s.who === 'you') {
+            T.phase = 'play'; tShowLog(n > 1 ? `该你了：${s.seat + 1} 号位。` : '该你了。'); tRender();
+            a = await tWait(); if (stale()) return;
+            const o = tOptions(s, h);
+            if (!tAllowed(o, a)) continue;
+            tGrade(s, h, a, o);
+          } else {
+            T.phase = 'others'; tRender();
+            await tPause(1); if (stale()) return;
+            a = tBasic(s, h);
+          }
+          tApply(s, hi, a);
+        }
+      }
+    }
+  }
+  T.active = T.activeSpot = null; T.phase = 'dealer';
+  if (T.holeHidden) { T.holeHidden = false; tSee(T.dealer[1]); }
+  tShowLog(); tRender();
+  if (!dealerBJ && T.spots.some(s => s.hands.some(x => !x.bust && !x.surrendered))) {
+    for (;;) {
+      const { total, soft } = handTotal(T.dealer);
+      if (total > 17 || (total === 17 && !(soft && S.h17))) break;
+      await tPause(1); if (stale()) return;
+      T.dealer.push(tDraw(true)); tRender();
+    }
+  }
+  tSettle();
+}
+
+function tSettle() {
+  const d = handTotal(T.dealer).total, dealerBJ = T.dealer.length === 2 && d === 21;
+  const lines = [], multi = tMine().length > 1;
+  let net = 0;
+  for (const s of T.spots) s.hands.forEach((h, i) => {
+    const t = handTotal(h.cards).total, natural = !h.fromSplit && h.cards.length === 2 && t === 21;
+    let result, payout = 0, delta = 0, tally = 'lost';
+    if (h.surrendered) { result = '投降'; delta = -h.bet / 2; }
+    else if (dealerBJ) {
+      if (natural) { result = '平局（双方黑杰克）'; payout = h.bet; tally = 'push'; }
+      else { result = '输，庄家黑杰克'; delta = -h.bet; }
+    }
+    else if (natural) { result = '黑杰克！'; payout = h.bet + h.bet * S.bjPays; delta = h.bet * S.bjPays; tally = 'won'; }
+    else if (h.bust) { result = '爆牌'; delta = -h.bet; }
+    else if (d > 21) { result = '赢，庄家爆牌'; payout = 2 * h.bet; delta = h.bet; tally = 'won'; }
+    else if (t > d) { result = '赢'; payout = 2 * h.bet; delta = h.bet; tally = 'won'; }
+    else if (t < d) { result = '输'; delta = -h.bet; }
+    else { result = '平局'; payout = h.bet; tally = 'push'; }
+    h.result = result;
+    if (s.who !== 'you') return;
+    if (h.insured) {
+      if (dealerBJ) { payout += h.insured * 3; delta += h.insured * 2; result += '，保险赔付'; }
+      else delta -= h.insured;
+    }
+    tStats[tally]++; tBank += payout; net += delta;
+    lines.push((multi || s.hands.length > 1 ? `${s.seat + 1} 号位${s.hands.length > 1 ? '第 ' + (i + 1) + ' 手' : ''}：` : '') + result);
+  });
+  tStats.rounds++; tStats.net += net;
+  tBank = Math.round(tBank * 100) / 100;
+  T.phase = 'done';
+  if (T.midShuffle) lines.push('牌靴在这一手中途用完并已重洗；计数从 0 重新开始。');
+  if (T.shoe.length <= T.cut) { T.needShuffle = true; lines.push('已到切牌位：下一手前洗牌。'); }
+  T.log.push(lines.join('\n') + `\n本轮净胜：${net >= 0 ? '+' : ''}${net}`);
+  tShowLog(null, net > 0 ? 'good' : net < 0 ? 'bad' : '');
+  save('bj.tablestats', tStats); save('bj.tablebank', { bankroll: tBank });
+  tRender();
+}
+// Stop a round in progress and hand back what is still staked on it.
+function tAbort() {
+  if (T.phase !== 'bet' && T.phase !== 'done') {
+    for (const s of T.spots) if (s.who === 'you') for (const x of s.hands) tBank += (x.surrendered ? x.bet / 2 : x.bet) + x.insured;
+  }
+  T.gen++; T.resolve = null; T.spots = []; T.dealer = []; T.phase = 'bet'; T.active = T.activeSpot = null; T.lastAnalysis = null; T.log = [];
+}
+
+function tSuggestedBet() {   // the Play-tab ramps, raised to the multi-spot minimum
+  const floor = tMinBet(tMine().length);
+  if (hasHiLo()) return Math.max(floor, S.minBet * hiLoUnits(tTrueCount()));
+  return Math.max(floor, T.af >= 2 && !T.needShuffle ? Math.min(8 * S.minBet, 2 * T.bet) : S.minBet);
+}
+function tBetHint() {
+  if (!countingOn()) return '';
+  const mine = tMine(), n = mine.length, tc = tTrueCount();
+  let text = hasHiLo() ? `Hi-Lo 真数 ${fmtTc(tc)} → 建议每个位置下注 ${tSuggestedBet()}` : `Ace-Five ${T.af >= 0 ? '+' : ''}${T.af} → 建议每个位置下注 ${tSuggestedBet()}`;
+  if (hasHiLo() && n) {
+    const free = [mine[0] - 1, mine[n - 1] + 1].some(i => TS.seats[i] === 'empty');
+    if (tc >= 2 && n < MAX_SPOTS && free) text += ' · 牌靴正热，你旁边有空位：正是多打一个位置的好时机';
+    else if (tc < 1 && n > 1) text += ' · 牌靴不热：打一个位置就够了';
+  }
+  return text;
+}
+function tCountText() {
+  if (!countingOn()) return '无限牌靴：不适用算牌';
+  const parts = [];
+  if (hasHiLo()) parts.push(`Hi-Lo 流水数 ${T.rc >= 0 ? '+' : ''}${T.rc} · 真数 ${fmtTc(tTrueCount())}`);
+  if (hasAceFive()) parts.push(`Ace-Five ${T.af >= 0 ? '+' : ''}${T.af}`);
+  return parts.join('  ·  ');
+}
+const tTotalText = cards => { const { total, soft } = handTotal(cards); return (soft && total !== 21 ? '软' : '') + total; };
+
+function tRender() {
+  const dh = $('t-dealer-hand'); dh.innerHTML = '';
+  T.dealer.forEach((c, i) => dh.appendChild(cardEl(i === 1 && T.holeHidden ? null : c)));
+  $('t-dealer-total').textContent = T.dealer.length ? `（${T.holeHidden ? '明牌 ' : ''}${tTotalText(T.holeHidden ? [T.dealer[0]] : T.dealer)}）` : '';
+
+  const editable = T.phase === 'bet' || T.phase === 'done';
+  const box = $('t-seats'); box.innerHTML = '';
+  TS.seats.forEach((who, i) => {
+    const el = document.createElement('div');
+    el.className = 'tseat ' + who;
+    const head = document.createElement(editable ? 'button' : 'div');
+    head.className = 'tseat-head';
+    head.textContent = `${i + 1} · ${SEAT_LABEL[who]}`;
+    if (editable) { head.title = '点击更改谁坐在这里'; head.onclick = () => tCycleSeat(i); }
+    el.appendChild(head);
+    const spot = T.spots.find(s => s.seat === i);
+    if (spot) for (const h of spot.hands) {
+      const he = document.createElement('div');
+      he.className = 'thand' + (h === T.active ? ' active' : '');
+      const cards = document.createElement('div'); cards.className = 'cards';
+      h.cards.forEach(c => cards.appendChild(cardEl(c)));
+      he.appendChild(cards);
+      const info = document.createElement('div');
+      const tags = [];
+      if (!h.fromSplit && h.cards.length === 2 && handTotal(h.cards).total === 21) tags.push('黑杰克');
+      if (h.doubled) tags.push('已加倍');
+      if (spot.who === 'you') tags.push('注 ' + h.bet);
+      if (h.result) tags.push(h.result);
+      else if (h.bust) tags.push('爆牌');
+      else if (h.surrendered) tags.push('投降');
+      if (h.cards.length > 1) { const tot = document.createElement('span'); tot.className = 'total'; tot.textContent = tTotalText(h.cards); info.appendChild(tot); }
+      for (const t of tags) { const sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = t; info.appendChild(sp); }
+      he.appendChild(info);
+      el.appendChild(he);
+    }
+    box.appendChild(el);
+  });
+
+  $('t-rules-info').textContent = $('rules-info').textContent;   // same rules line as the Play tab
+  $('t-shoe-info').textContent = S.decks === 0 ? '牌靴：无限，每张牌有放回抽取'
+    : T.needShuffle ? `牌靴：下次发牌时换用新的 ${S.decks} 副牌靴` : `牌靴：剩 ${T.shoe.length} 张（未见约 ${tDecksRemaining()} 副）`;
+  $('t-count-info').textContent = S.showCount ? tCountText() : '';
+  $('t-bankroll-info').textContent = `多人桌资金：${tBank}`;
+
+  $('t-bet-row').classList.toggle('hidden', !editable);
+  $('t-action-row').classList.toggle('hidden', T.phase !== 'play');
+  $('t-insurance-row').classList.toggle('hidden', T.phase !== 'insurance');
+  $('t-bet-hint').textContent = S.hints && editable ? tBetHint() : '';
+  $('t-bet-suggest').classList.toggle('hidden', !(S.hints && countingOn()));
+  $('t-shuffle').disabled = !editable;
+  if (T.phase === 'play') {
+    const o = tOptions(T.activeSpot, T.active);
+    document.querySelectorAll('#t-action-row button').forEach(b => { b.disabled = !tAllowed(o, b.dataset.act); });
+  }
+
+  $('tst-rounds').textContent = tStats.rounds;
+  $('tst-wlp').textContent = `${tStats.won} / ${tStats.lost} / ${tStats.push}`;
+  $('tst-net').textContent = (tStats.net >= 0 ? '+' : '') + tStats.net;
+  $('tst-strat').textContent = tStats.decisions ? `${tStats.correct} / ${tStats.decisions} (${Math.round(100 * tStats.correct / tStats.decisions)}%)` : '–';
+  $('tst-ins').textContent = tStats.ins ? `${tStats.insCorrect} / ${tStats.ins}` : '–';
+  tRenderAnalysis();
+}
+function tRenderAnalysis() {
+  const panel = $('t-ev-panel'), body = $('t-ev-body');
+  panel.classList.toggle('hidden', S.evMode === 'off');
+  if (S.evMode === 'off') return;
+  let evs = null, approx = [], chosen = null, title;
+  if (T.phase === 'play' && S.evMode === 'before') {
+    ({ evs, approx } = evaluateHand(T.active.cards, T.dealer[0], tOptions(T.activeSpot, T.active), tUnseenCounts()));
+    title = `当前：${tCtx(T.active)}`;
+  } else if (T.lastAnalysis) {
+    ({ evs, approx, chosen } = T.lastAnalysis);
+    title = `上一次决策：${T.lastAnalysis.ctx}`;
+  }
+  if (!evs) { body.textContent = T.phase === 'play' ? '请先做出选择；之后会显示每个选项的期望值。' : '请先发牌。'; return; }
+  body.innerHTML = evTableHtml(evs, chosen, title, approx);
+}
+
+$('t-deal').onclick = tDealRound;
+document.querySelectorAll('#t-bet-row [data-mult]').forEach(b => b.onclick = () => { $('t-bet').value = S.minBet * +b.dataset.mult; });
+$('t-bet-suggest').onclick = () => { $('t-bet').value = tSuggestedBet(); };
+document.querySelectorAll('#t-action-row button').forEach(b => b.onclick = () => { if (T.phase === 'play') tInput(b.dataset.act); });
+document.querySelectorAll('#t-insurance-row button').forEach(b => b.onclick = () => { if (T.phase === 'insurance') tInput(b.dataset.ins === '1'); });
+$('t-speed').onchange = () => { TS.speed = +$('t-speed').value; save('bj.table', TS); };
+$('t-shuffle').onclick = () => {
+  if (T.phase !== 'bet' && T.phase !== 'done') return;
+  tAbort(); tShuffle(); tRender();
+  tSetMsg(S.decks ? '已洗牌：新牌靴，计数归零。' : '无限牌靴：无需洗牌。');
+};
+$('t-reset').onclick = () => {
+  tAbort(); tShuffle(); tBank = S.bankroll; save('bj.tablebank', { bankroll: tBank });
+  $('t-bet').value = tMinBet(tMine().length); tRender();
+  tSetMsg(`新牌靴，多人桌资金恢复为 ${tBank}。`);
+};
+$('t-reset-stats').onclick = () => { tStats = Object.assign({}, TSTATS0); save('bj.tablestats', tStats); tRender(); };
+
 // ---------------------------------------------------------------- tabs & keys
 function showTab(name) {
-  for (const t of ['play', 'drill', 'count', 'facts', 'settings']) $('tab-' + t).classList.toggle('hidden', t !== name);
+  for (const t of ['play', 'table', 'drill', 'count', 'facts', 'settings']) $('tab-' + t).classList.toggle('hidden', t !== name);
   if (name === 'facts') renderFacts();
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
 }
@@ -2067,6 +2530,10 @@ document.addEventListener('keydown', e => {
     if (phase === 'play' && 'hsdpr'.includes(k)) act(k.toUpperCase());
     else if ((phase === 'bet' || phase === 'done') && (k === 'enter' || k === 'n' || k === ' ')) { e.preventDefault(); (phase === 'bet' ? $('deal') : $('next-hand')).click(); }
     else if (phase === 'insurance' && (k === 'y' || k === 'n')) decideInsurance(k === 'y');
+  } else if (!$('tab-table').classList.contains('hidden')) {
+    if (T.phase === 'play' && 'hsdpr'.includes(k)) tInput(k.toUpperCase());
+    else if (T.phase === 'insurance' && (k === 'y' || k === 'n')) tInput(k === 'y');
+    else if ((T.phase === 'bet' || T.phase === 'done') && (k === 'enter' || k === 'n' || k === ' ')) { e.preventDefault(); tDealRound(); }
   } else if (!$('tab-drill').classList.contains('hidden')) {
     if ('hsdpr'.includes(k)) drillAnswer(k.toUpperCase());
     else if (k === 'n' || k === 'enter' || k === ' ') { e.preventDefault(); drillNext(); }
@@ -2078,6 +2545,9 @@ settingsToForm();
 renderHistory();
 $('bet').value = S.minBet;
 renderChart(); render(); renderDrillStats(); renderCdStats();
+if (!Array.isArray(TS.seats) || TS.seats.length !== SEATS) TS.seats = ['other', 'empty', 'other', 'you', 'empty', 'other', 'empty'];
+$('t-speed').value = String(TS.speed); $('t-bet').value = tMinBet(tMine().length);
+tRender();
 </script>
 </body>
 </html>
