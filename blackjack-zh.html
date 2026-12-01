@@ -103,7 +103,7 @@ label { display: inline-flex; align-items: center; gap: 6px; }
 .tseats { display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; align-items: flex-start; }
 .tseat { flex: 1 1 80px; min-width: 80px; min-height: 168px; border: 1px dashed rgba(255,255,255,.4); border-radius: 8px; padding: 4px; font-size: 12px; }
 .tseat.empty { opacity: .55; }
-.tseat.you { border: 2px solid #ffd766; }
+.tseat.you { border: 1px solid #ffd766; box-shadow: 0 0 0 1px #ffd766; }   /* the shadow thickens the line without narrowing the seat */
 .tseat-head { display: block; width: 100%; padding: 3px 4px; font-size: 12px; text-align: center; background: rgba(0,0,0,.3); color: inherit; border: 0; border-radius: 4px; }
 /* the seat number sits on its own line above the menu, so the role name fits a narrow seat */
 select.tseat-head { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 2px 0; font-size: 11px; cursor: pointer; }
@@ -133,7 +133,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .tray-mark span { position: absolute; left: 11px; top: -8px; }
 .tray-copy { background: var(--felt); color: var(--felt-text); border-radius: 8px; padding: 8px 6px 6px 12px; }
 @media (prefers-reduced-motion: reduce) { .card.deal-in, .chipstack.chip-in, .chipstack.chip-pay { animation: none; } .chipstack.chip-take { animation: none; visibility: hidden; } }
-.thand { margin-top: 6px; padding: 3px; border-radius: 6px; }
+.thand { margin-top: 6px; padding: 3px 2px; border-radius: 6px; }
 .thand.active { outline: 2px solid #ffd766; }
 .thand .cards { display: flex; flex-wrap: wrap; row-gap: 2px; min-height: 46px; padding-left: 14px; }
 .thand .card { width: 32px; height: 46px; font-size: 13px; padding: 2px 3px; border-radius: 4px; }
@@ -180,7 +180,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.8 · 2026-12-01</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.9 · 2026-12-01</span>
 </header>
 <main>
 
