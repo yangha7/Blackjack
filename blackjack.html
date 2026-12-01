@@ -209,7 +209,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.15 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.16 · 2026-12-01</span>
 </header>
 <main>
 
@@ -571,6 +571,29 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     </table></div>
     <p class="small">A random slip washes out: it is as likely to leave you too high as too low, and on average it happens halfway through the shoe. Counting too low costs profit, because you bet less than you should on good shoes, yet two cards low on every shoe still keeps about two thirds of the win rate. Counting too high does not cost profit at all; it adds risk, the same trade as betting the maximum earlier. The error is small because with three or four decks left a running count that is off by 2 moves the true count by only about half a point. It matters most near the end of the shoe.</p>
     <p class="small">So do not freeze over a card you think you missed. Take your best guess, lean low if you want less risk, and carry on. What really hurts is losing the count altogether, or errors that pile up in one direction.</p>
+  </div>
+  <div class="panel">
+    <h3>Does your seat matter? And what is a second spot worth?</h3>
+    <p class="small">You bet before the first card, so nothing you see during a round can change that round's bet. The cards can only change how you play the hand: the index plays, and insurance. Insurance is offered straight after the opening deal, when every seat has seen the same cards, so it does not depend on where you sit. What the last seat ("third base") adds is the other players' hit cards, seen before you act.</p>
+    <p class="small">Measured with the Table tab's engine: a Hi-Lo counter in seat 7 of a full table, 6M rounds, 1–8 doubling ramp. Each decision was made twice, once with the count as it stood and once with the count before the other six players drew, and where the two plays differed their exact expected values were compared.</p>
+    <div class="chart-wrap"><table class="chart"><tr><th>Sitting last at a full table</th><th>Measured</th></tr>
+      <tr><td class="H" style="text-align:left">Cards the other players draw before you act</td><td class="H">3.9 per round</td></tr>
+      <tr><td class="H" style="text-align:left">Your decisions that those cards change</td><td class="H">0.66%</td></tr>
+      <tr><td class="H" style="text-align:left">Gain per round, in minimum bets</td><td class="H">+0.010% ± 0.0004</td></tr>
+      <tr><td class="H" style="text-align:left">For comparison, the counter's whole win rate</td><td class="H">about +1.0% per round</td></tr>
+    </table></div>
+    <p class="small">So the best seat is worth about a hundredth of the counter's profit: real, and far too small to choose a table by. For a basic-strategy player the seat is worth nothing at all.</p>
+    <p class="small"><b>A second spot is a different matter.</b> "Spreading to two spots" means betting on the empty spot next to yours as well, but only while the count is high. Here the same counter takes a second spot whenever the true count is +2 or more, either with the full ramp bet on each spot or with 75% of it on each. 20M rounds alone at the table, 12M with three computer players.</p>
+    <div class="chart-wrap"><table class="chart"><tr><th>Table</th><th>How you bet</th><th>Win rate per round</th><th>SD per round</th><th>Win per shoe</th></tr>
+      <tr><td class="H" style="text-align:left">Alone</td><td class="H" style="text-align:left">one spot</td><td style="background:var(--c-d);color:var(--c-text)">+1.11% ± 0.06</td><td class="H">2.56</td><td style="background:var(--c-d);color:var(--c-text)">+48%</td></tr>
+      <tr><td class="H"></td><td class="H" style="text-align:left">second spot at +2, full bet on each</td><td style="background:var(--c-d);color:var(--c-text)">+1.68% ± 0.08</td><td class="H">3.43</td><td style="background:var(--c-d);color:var(--c-text)">+69%</td></tr>
+      <tr><td class="H"></td><td class="H" style="text-align:left">second spot at +2, 75% on each</td><td style="background:var(--c-d);color:var(--c-text)">+1.18% ± 0.06</td><td class="H">2.67</td><td style="background:var(--c-d);color:var(--c-text)">+48%</td></tr>
+      <tr><td class="H" style="text-align:left">With 3 others</td><td class="H" style="text-align:left">one spot</td><td style="background:var(--c-d);color:var(--c-text)">+1.05% ± 0.07</td><td class="H">2.53</td><td style="background:var(--c-d);color:var(--c-text)">+19%</td></tr>
+      <tr><td class="H"></td><td class="H" style="text-align:left">second spot at +2, full bet on each</td><td style="background:var(--c-d);color:var(--c-text)">+2.13% ± 0.11</td><td class="H">3.70</td><td style="background:var(--c-d);color:var(--c-text)">+37%</td></tr>
+      <tr><td class="H"></td><td class="H" style="text-align:left">second spot at +2, 75% on each</td><td style="background:var(--c-d);color:var(--c-text)">+1.40% ± 0.08</td><td class="H">2.87</td><td style="background:var(--c-d);color:var(--c-text)">+24%</td></tr>
+    </table></div>
+    <p class="small">A second spot at full bets adds about half as much profit again when you are alone and doubles it at a shared table, fifty to a hundred times what the best seat is worth. It also raises the swings by a third to a half. Win per shoe is in minimum bets and is the fairer comparison, because two spots use up cards faster and so get fewer rounds from a shoe.</p>
+    <p class="small">The 75% version is the classic advice: two hands that share a dealer win and lose together often enough that two bets of 75 carry about the risk of one bet of 100. The simulation agrees on the risk, within 4% alone and 13% with others, but shows where the profit comes from. Alone, the second hand only eats cards you would have been dealt anyway, and the gain per shoe is nil. At a shared table it takes good cards that would have gone to other players, and the gain is about 30%. Spread when the table is shared; alone, a bigger bet on one spot does the same job.</p>
   </div>
   <div class="panel">
     <h3>What if you could see cards you should not?</h3>

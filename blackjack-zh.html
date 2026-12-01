@@ -209,7 +209,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.15 · 2026-12-01</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.16 · 2026-12-01</span>
 </header>
 <main>
 
@@ -571,6 +571,29 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     </table></div>
     <p class="small">随机数错一次会被抵消：偏高和偏低的可能性一样大，而且平均发生在牌靴的中段。少算会损失盈利，因为好牌靴上你下的注比应下的少，但即使每靴都少算两张，也还能保住约三分之二的胜率。多算完全不损失盈利，它增加的是风险，这与更早下最高注是同一种取舍。偏差之所以影响不大，是因为还剩三四副牌时，流水数差 2 只让真数变动约半点。它在牌靴接近尾声时影响最大。</p>
     <p class="small">所以不要因为觉得漏看了一张牌就乱了阵脚。按最可能的数继续，如果想少冒险就往低里估。真正伤人的是完全丢掉计数，或者偏差总往一个方向累积。</p>
+  </div>
+  <div class="panel">
+    <h3>座位重要吗？多打一个位置值多少？</h3>
+    <p class="small">你在第一张牌发出之前下注，所以一轮当中看到的任何牌都改变不了这一轮的注额。这些牌只能改变你怎么打这手牌：指数打法和保险。保险在开局发牌后立刻询问，这时每个座位看到的牌都一样，所以与你坐在哪里无关。末位（“三垒”）多得到的，只是在你行动之前看到其他玩家要的牌。</p>
+    <p class="small">用多人桌的引擎实测：一位 Hi-Lo 算牌者坐在满桌的 7 号位，600 万轮，1–8 加倍阶梯。每个决策都做两次，一次按当时的计数，一次按其他六位玩家要牌之前的计数；两种打法不同时，比较它们精确的期望值。</p>
+    <div class="chart-wrap"><table class="chart"><tr><th>坐在满桌的末位</th><th>实测</th></tr>
+      <tr><td class="H" style="text-align:left">你行动前其他玩家要的牌</td><td class="H">每轮 3.9 张</td></tr>
+      <tr><td class="H" style="text-align:left">被这些牌改变的决策</td><td class="H">0.66%</td></tr>
+      <tr><td class="H" style="text-align:left">每轮收益（以最小注计）</td><td class="H">+0.010% ± 0.0004</td></tr>
+      <tr><td class="H" style="text-align:left">对比：算牌者的全部胜率</td><td class="H">每轮约 +1.0%</td></tr>
+    </table></div>
+    <p class="small">所以最好的座位只值算牌者盈利的百分之一左右：确实存在，但小到不值得为它挑桌子。对只用基本策略的玩家，座位毫无价值。</p>
+    <p class="small"><b>多打一个位置则是另一回事。</b>“打两个位置”是指在你旁边的空位上也下注，但只在计数高的时候这样做。这里同一位算牌者在真数达到 +2 或以上时就多占一个位置，每个位置要么下完整的阶梯注额，要么各下 75%。独自一桌 2000 万轮，与三位电脑玩家同桌 1200 万轮。</p>
+    <div class="chart-wrap"><table class="chart"><tr><th>牌桌</th><th>下注方式</th><th>每轮胜率</th><th>每轮标准差</th><th>每靴盈利</th></tr>
+      <tr><td class="H" style="text-align:left">独自一桌</td><td class="H" style="text-align:left">一个位置</td><td style="background:var(--c-d);color:var(--c-text)">+1.11% ± 0.06</td><td class="H">2.56</td><td style="background:var(--c-d);color:var(--c-text)">+48%</td></tr>
+      <tr><td class="H"></td><td class="H" style="text-align:left">+2 时多打一个位置，各下全额</td><td style="background:var(--c-d);color:var(--c-text)">+1.68% ± 0.08</td><td class="H">3.43</td><td style="background:var(--c-d);color:var(--c-text)">+69%</td></tr>
+      <tr><td class="H"></td><td class="H" style="text-align:left">+2 时多打一个位置，各下 75%</td><td style="background:var(--c-d);color:var(--c-text)">+1.18% ± 0.06</td><td class="H">2.67</td><td style="background:var(--c-d);color:var(--c-text)">+48%</td></tr>
+      <tr><td class="H" style="text-align:left">与 3 人同桌</td><td class="H" style="text-align:left">一个位置</td><td style="background:var(--c-d);color:var(--c-text)">+1.05% ± 0.07</td><td class="H">2.53</td><td style="background:var(--c-d);color:var(--c-text)">+19%</td></tr>
+      <tr><td class="H"></td><td class="H" style="text-align:left">+2 时多打一个位置，各下全额</td><td style="background:var(--c-d);color:var(--c-text)">+2.13% ± 0.11</td><td class="H">3.70</td><td style="background:var(--c-d);color:var(--c-text)">+37%</td></tr>
+      <tr><td class="H"></td><td class="H" style="text-align:left">+2 时多打一个位置，各下 75%</td><td style="background:var(--c-d);color:var(--c-text)">+1.40% ± 0.08</td><td class="H">2.87</td><td style="background:var(--c-d);color:var(--c-text)">+24%</td></tr>
+    </table></div>
+    <p class="small">全额多打一个位置，独自一桌时盈利增加约一半，与人同桌时翻倍，是最好座位价值的五十到一百倍。它也让波动增大三分之一到一半。每靴盈利以最小注计，是更公平的比较，因为打两个位置耗牌更快，每靴能打的轮数更少。</p>
+    <p class="small">75% 的做法是经典建议：两手牌面对同一位庄家，输赢常常同向，所以两注各 75 的风险与一注 100 大致相当。模拟结果在风险上与此相符（独自一桌相差 4% 以内，与人同桌 13% 以内），但也显示了盈利从哪里来。独自一桌时，第二手牌只是吃掉本来就会发给你的牌，每靴盈利没有增加。与人同桌时，它拿走了本来会发给其他玩家的好牌，盈利增加约 30%。与人同桌时就多打位置；独自一桌时，在一个位置上下更大的注效果相同。</p>
   </div>
   <div class="panel">
     <h3>如果你能看到不该看的牌？</h3>
