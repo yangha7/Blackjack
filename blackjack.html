@@ -101,11 +101,12 @@ label { display: inline-flex; align-items: center; gap: 6px; }
 .story td:first-child, .story th:first-child { text-align: left; }
 /* Table tab: seat 1 (first base) sits on the right, as seen from the players' side. */
 .tseats { display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; align-items: flex-start; }
-.tseat { flex: 1 1 80px; min-width: 80px; min-height: 168px; border: 1px dashed rgba(255,255,255,.4); border-radius: 8px; padding: 4px; font-size: 12px; }
+.tseat { flex: 1 1 80px; min-width: 80px; min-height: 268px; border: 1px dashed rgba(255,255,255,.4); border-radius: 8px; padding: 4px; font-size: 12px; }
 .tseat.empty { opacity: .55; }
 .tseat.you { border: 1px solid #ffd766; box-shadow: 0 0 0 1px #ffd766; }   /* the shadow thickens the line without narrowing the seat */
 .tseat-head { display: block; width: 100%; padding: 3px 4px; font-size: 12px; text-align: center; background: rgba(0,0,0,.3); color: inherit; border: 0; border-radius: 4px; }
 /* the seat number sits on its own line above the menu, so the role name fits a narrow seat */
+select.tseat-head:disabled { opacity: .9; cursor: default; }
 select.tseat-head { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 2px 0; font-size: 11px; cursor: pointer; }
 .tseat-num { text-align: center; font-size: 11px; opacity: .85; margin-bottom: 2px; }
 /* A dealt card slides in from the shoe side; --deal-ms follows the dealing speed. */
@@ -142,6 +143,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .thand .total { font-weight: 600; margin-right: 4px; }
 .thand .tag { display: inline-block; font-size: 11px; padding: 1px 4px; margin: 2px 2px 0 0; border-radius: 4px; background: rgba(0,0,0,.35); }
 .thand .tag.narrow-only { display: none; }
+#tab-table .infobar { min-height: 50px; align-content: flex-start; }   /* two lines reserved, so a longer line does not push the buttons down */
 @media (max-width: 820px) {   /* phone: four seats to a row, smaller cards, and the bet as a tag in place of chips */
   #tab-table .felt { padding: 10px 8px; min-height: 0; }
   #t-dealer-hand { min-height: 54px; margin-bottom: 4px; }
@@ -149,7 +151,10 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   #t-dealer-hand .card .s { font-size: 15px; }
   .tray-box { width: 30px; }
   .tseats { gap: 4px; justify-content: center; }
-  .tseat { flex: 0 0 calc(25% - 3px); min-width: 0; min-height: 96px; padding: 2px; }
+  .tseat { flex: 0 0 calc(25% - 3px); min-width: 0; min-height: 119px; padding: 2px; position: relative; margin-top: 4px; }
+  /* the seat number rides on the top border, like a legend, so it costs no height */
+  .tseat-num { position: absolute; top: -8px; left: 6px; margin: 0; padding: 0 3px; font-size: 10px; line-height: 12px; background: var(--felt); border-radius: 3px; opacity: 1; }
+  #t-rules-info { display: none; }   /* the rules are in Settings; the line is spent on keeping the seats a steady height */
   .tseat-head { font-size: 11px; padding: 2px 0; }
   .thand { margin-top: 3px; padding: 2px; }
   .thand .cards { min-height: 40px; }
@@ -157,9 +162,10 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   .thand .card .s { font-size: 12px; }
   .chips { display: none; }
   .thand .tag.narrow-only { display: inline-block; }
-  #tab-table .infobar { gap: 2px 12px; font-size: 12px; margin-top: 6px; }
+  #tab-table .infobar { gap: 2px 12px; font-size: 12px; margin-top: 6px; min-height: 36px; }
   #t-action-row { gap: 6px; margin: 8px 0; }
   #t-action-row button { flex: 1; padding: 9px 4px; }
+  #t-deal { order: -1; }   /* Deal first, so it stays on screen under the action buttons */
 }
 @media (min-width: 821px) {   /* a shallow arc, only while all seven seats fit on one row */
   .tseat:nth-child(2), .tseat:nth-child(6) { margin-top: 12px; }
@@ -180,7 +186,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.9 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.10 · 2026-12-01</span>
 </header>
 <main>
 
@@ -295,6 +301,19 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       </div>
     </div>
 
+    <div class="actions" id="t-action-row">
+      <button data-act="H">Hit</button>
+      <button data-act="S">Stand</button>
+      <button data-act="D">Double</button>
+      <button data-act="P">Split</button>
+      <button data-act="R">Surrender</button>
+    </div>
+    <div class="actions hidden" id="t-insurance-row">
+      <span>Insurance?</span>
+      <button data-ins="1">Take</button>
+      <button data-ins="0">Decline</button>
+    </div>
+
     <div class="betrow" id="t-bet-row">
       <label>Bet per spot <input type="number" id="t-bet" min="1" step="1"></label>
       <span><button data-mult="1">Min</button><button data-mult="2">×2</button><button data-mult="4">×4</button><button data-mult="8">×8</button><button data-mult="16">×16</button></span>
@@ -325,19 +344,6 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
         </div>
       </div>
     </div>
-    <div class="actions hidden" id="t-action-row">
-      <button data-act="H">Hit</button>
-      <button data-act="S">Stand</button>
-      <button data-act="D">Double</button>
-      <button data-act="P">Split</button>
-      <button data-act="R">Surrender</button>
-    </div>
-    <div class="actions hidden" id="t-insurance-row">
-      <span>Insurance?</span>
-      <button data-ins="1">Take</button>
-      <button data-ins="0">Decline</button>
-    </div>
-
     <div class="msg" id="t-msg">Use the menu on each seat to choose who sits there, set a bet and press Deal.</div>
     <div class="playopts small">
       <label><input type="checkbox" id="t-hint"> Bet hint from the count</label>
@@ -2705,9 +2711,10 @@ function tRender() {
   TS.seats.forEach((who, i) => {
     const el = document.createElement('div');
     el.className = 'tseat ' + who;
-    const head = document.createElement(editable ? 'select' : 'div');
+    const head = document.createElement('select');
     head.className = 'tseat-head';
-    if (editable) {
+    head.disabled = !editable;
+    {
       head.title = 'Who sits here';
       const num = document.createElement('div'); num.className = 'tseat-num'; num.textContent = `Seat ${i + 1}`;
       el.appendChild(num);
@@ -2717,7 +2724,7 @@ function tRender() {
         head.appendChild(o);
       }
       head.onchange = () => tSetSeat(i, head.value);
-    } else head.textContent = `${i + 1} · ${SEAT_LABEL[who]}`;
+    }
     el.appendChild(head);
     const spot = T.spots.find(s => s.seat === i);
     if (spot) for (const h of spot.hands) {
@@ -2754,7 +2761,7 @@ function tRender() {
   $('t-count-info').textContent = S.showCount ? tCountText() : '';
   $('t-bankroll-info').textContent = `Table bankroll: ${tBank}`;
 
-  $('t-bet-row').classList.toggle('hidden', !editable);
+  document.querySelectorAll('#t-bet-row input, #t-bet-row button').forEach(el => { el.disabled = !editable; });
   const quizOpen = editable && T.quiz, opening = quizOpen && $('t-quiz-row').classList.contains('hidden');
   $('t-quiz-row').classList.toggle('hidden', !quizOpen);
   if (opening) {
@@ -2766,16 +2773,15 @@ function tRender() {
   $('tq-title').textContent = T.needShuffle ? 'Last count of this shoe, before the shuffle' : 'Count check';
   $('tq-hilo').classList.toggle('hidden', !hasHiLo()); $('tq-acefive').classList.toggle('hidden', !hasAceFive());
   $('t-quiz-now').classList.toggle('hidden', !countingOn());
-  $('t-quiz-now').disabled = T.needShuffle;
-  $('t-action-row').classList.toggle('hidden', T.phase !== 'play');
+  $('t-quiz-now').disabled = T.needShuffle || !editable;
+  $('t-action-row').classList.toggle('hidden', T.phase === 'insurance');   // the insurance question takes its place, same height
   $('t-insurance-row').classList.toggle('hidden', T.phase !== 'insurance');
-  $('t-bet-hint').textContent = S.hints && editable ? tBetHint() : '';
+  if (!S.hints) $('t-bet-hint').textContent = '';
+  else if (editable) $('t-bet-hint').textContent = tBetHint();   // during a round the hint keeps what it said at the bet
   $('t-bet-suggest').classList.toggle('hidden', !(S.hints && countingOn()));
   $('t-shuffle').disabled = !editable;
-  if (T.phase === 'play') {
-    const o = tOptions(T.activeSpot, T.active);
-    document.querySelectorAll('#t-action-row button').forEach(b => { b.disabled = !tAllowed(o, b.dataset.act); });
-  }
+  const o = T.phase === 'play' ? tOptions(T.activeSpot, T.active) : null;
+  document.querySelectorAll('#t-action-row button').forEach(b => { b.disabled = !o || !tAllowed(o, b.dataset.act); });
 
   $('tst-rounds').textContent = tStats.rounds;
   $('tst-wlp').textContent = `${tStats.won} / ${tStats.lost} / ${tStats.push}` + tWinShare(tStats.won, tStats.lost, tStats.push);
