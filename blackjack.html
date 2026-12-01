@@ -152,7 +152,8 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .tinfo > div { display: flex; align-items: center; height: 20px; white-space: nowrap; overflow: hidden; }
 .tinfo .total { flex: none; }
 .tinfo .tag { flex: 0 1 auto; min-width: 0; margin: 0 2px 0 0; overflow: hidden; text-overflow: ellipsis; }
-.tinfo .tag.bet { flex: none; background: none; border: 1px solid #ffd766; padding: 0 3px; }   /* your stake, where there are no chips */
+/* your stake, where there are no chips: a bold number in a gold ring, like a chip seen from above */
+.tinfo .tag.bet { flex: none; box-sizing: border-box; min-width: 20px; height: 20px; padding: 0 3px; border: 2px solid #ffd766; border-radius: 999px; background: rgba(0,0,0,.35); color: #fff; font-weight: 800; font-size: 10px; line-height: 16px; text-align: center; }
 .tseat.split .thand .cards { min-height: 0; }
 .tseat.split .thand { margin-top: 3px; }
 .tseat.split .tinfo { display: flex; height: 20px; overflow: hidden; }
@@ -181,7 +182,6 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   .chips { display: none; }
   .thand .tag.narrow-only { display: inline-block; }
   .tinfo .tag { font-size: 10px; padding: 1px 3px; }
-  .tinfo .tag.bet { padding: 0 2px; }
   .tseat.split .thand { margin-top: 1px; padding-top: 1px; padding-bottom: 1px; }
   #tab-table .infobar { flex-direction: column; flex-wrap: nowrap; gap: 0; font-size: 12px; margin-top: 6px; min-height: 0; }
   #tab-table .infobar span { height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* one line each, whatever the width */
@@ -209,7 +209,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.14 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.15 · 2026-12-01</span>
 </header>
 <main>
 
