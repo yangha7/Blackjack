@@ -470,6 +470,15 @@ const PAIRS = [
   ['`You are playing ${n} spots: each needs a bet of at least ${floor}, twice the table minimum.` : n ? \'You are playing one spot.\' : \'Set a seat to You to sit down.\'', '`你在打 ${n} 个位置：每个位置至少下注 ${floor}，即两倍最小注。` : n ? \'你在打一个位置。\' : \'把一个座位设为“你”即可入座。\''],
   ['tSetMsg(\'Set a seat to You to sit down.\', \'bad\')', 'tSetMsg(\'把一个座位设为“你”即可入座。\', \'bad\')'],
   ['\'Who sits here\'', '\'谁坐在这里\''],
+  ['<h3>Which bet ramp makes the most money?</h3>', '<h3>哪种下注阶梯最赚钱？</h3>'],
+  ['Three ways to turn the Hi-Lo true count into a bet, all topping out at 8 times the minimum, played over the same 20M simulated rounds (same rules and index plays as the table above, heads-up). The true count is rounded down before the bet is chosen.', '把 Hi-Lo 真数换算成注额的三种方法，最高注都是最小注的 8 倍，在同样的 2000 万轮模拟牌局上比较（规则和指数打法与上表相同，单挑）。选注额之前先把真数向下取整。'],
+  ['<th>Ramp</th><th>Bet at true count +2 / +3 / +4 / +6</th><th>Win rate per round</th><th>Edge on money wagered</th><th>Avg bet</th><th>SD per round</th>', '<th>下注阶梯</th><th>真数 +2 / +3 / +4 / +6 时的注额</th><th>每轮胜率</th><th>下注金额优势</th><th>平均注额</th><th>每轮标准差</th>'],
+  ['<td class="H" style="text-align:left">Double for each +1 from +2 (bet hint, Count drill)</td>', '<td class="H" style="text-align:left">从 +2 起每 +1 加倍（下注提示、算牌练习所用）</td>'],
+  ['<td class="H" style="text-align:left">Bet = true count</td>', '<td class="H" style="text-align:left">注额 = 真数</td>'],
+  ['<td class="H" style="text-align:left">Bet = true count − 1</td>', '<td class="H" style="text-align:left">注额 = 真数 − 1</td>'],
+  ['<td class="H" style="text-align:left">Flat bet</td>', '<td class="H" style="text-align:left">平注</td>'],
+  ['Why doubling wins: only about 15% of rounds are dealt at a true count of +2 or better, so a ramp has few chances to bet big. The doubling ramp is at its top bet from +4; the other two do not reach it until +8 or +9, counts that are rare, so most of their spread goes unused. It earned about 3.4 times as much per round as true count − 1, and 1.8 times as much as betting the true count.', '加倍阶梯为什么赢：只有约 15% 的牌局是在真数 +2 或以上时发出的，所以下大注的机会不多。加倍阶梯从 +4 起就下最高注；另外两种要到 +8 或 +9 才达到，而这样的真数很少见，所以它们的注码幅度大部分用不上。加倍阶梯每轮的盈利约为“真数 − 1”的 3.4 倍，是“注额 = 真数”的 1.8 倍。'],
+  ['The price is bigger swings: its standard deviation per round is about 1.5 times that of true count − 1. Measured as win rate against variance it is still level with betting the true count and well ahead of true count − 1. What the simulation cannot show is the casino: going from 1 to 8 units over two counts is exactly the pattern a pit boss watches for.', '代价是波动更大：它每轮的标准差约为“真数 − 1”的 1.5 倍。按胜率与方差之比衡量，它仍与“注额 = 真数”持平，并明显优于“真数 − 1”。模拟无法体现的是赌场的反应：在两个真数之间从 1 个单位跳到 8 个单位，正是赌场主管盯防的下注模式。'],
   // ---------------------------------------------------------------- short tokens last
   [' vs ', ' 对 '],
 ];

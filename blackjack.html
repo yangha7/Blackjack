@@ -137,7 +137,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v1.15 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v1.16 · 2026-12-01</span>
 </header>
 <main>
 
@@ -425,6 +425,18 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <p class="small" id="facts-sim-note"></p>
     <div class="chart-wrap" id="facts-sim"></div>
     <p class="small">Edge on money wagered is the player's average profit per round divided by the amount bet: +1% means winning one cent per dollar bet, on average. It is the comparable number between rows. Win rate per round is in units of the minimum bet, so it also reflects how much is bet. Sitting out means not playing at all when the count or edge is negative, which real tables may not allow. Ramps: Hi-Lo bets 1 unit below true count +2, then 2, 4, 8, 16 at +2, +3, +4, +5; Ace-Five doubles the last bet at a count of +2 or more and resets to 1 unit below; the perfect player scales linearly from 1 unit at zero edge to the maximum at +1.5%. Bankroll unlimited, no table maximum, heads-up.</p>
+  </div>
+  <div class="panel">
+    <h3>Which bet ramp makes the most money?</h3>
+    <p class="small">Three ways to turn the Hi-Lo true count into a bet, all topping out at 8 times the minimum, played over the same 20M simulated rounds (same rules and index plays as the table above, heads-up). The true count is rounded down before the bet is chosen.</p>
+    <div class="chart-wrap"><table class="chart"><tr><th>Ramp</th><th>Bet at true count +2 / +3 / +4 / +6</th><th>Win rate per round</th><th>Edge on money wagered</th><th>Avg bet</th><th>SD per round</th></tr>
+      <tr><td class="H" style="text-align:left">Double for each +1 from +2 (bet hint, Count drill)</td><td class="H">2 / 4 / 8 / 8</td><td style="background:var(--c-d);color:var(--c-text)">+1.04% ± 0.06</td><td style="background:var(--c-d);color:var(--c-text)">+0.69%</td><td class="H">1.50</td><td class="H">2.45</td></tr>
+      <tr><td class="H" style="text-align:left">Bet = true count</td><td class="H">2 / 3 / 4 / 6</td><td style="background:var(--c-d);color:var(--c-text)">+0.59% ± 0.04</td><td style="background:var(--c-d);color:var(--c-text)">+0.44%</td><td class="H">1.33</td><td class="H">1.87</td></tr>
+      <tr><td class="H" style="text-align:left">Bet = true count − 1</td><td class="H">1 / 2 / 3 / 5</td><td style="background:var(--c-d);color:var(--c-text)">+0.30% ± 0.04</td><td style="background:var(--c-d);color:var(--c-text)">+0.26%</td><td class="H">1.18</td><td class="H">1.59</td></tr>
+      <tr><td class="H" style="text-align:left">Flat bet</td><td class="H">1 / 1 / 1 / 1</td><td style="background:var(--c-h);color:var(--c-text)">−0.30% ± 0.03</td><td style="background:var(--c-h);color:var(--c-text)">−0.30%</td><td class="H">1.00</td><td class="H">1.14</td></tr>
+    </table></div>
+    <p class="small">Why doubling wins: only about 15% of rounds are dealt at a true count of +2 or better, so a ramp has few chances to bet big. The doubling ramp is at its top bet from +4; the other two do not reach it until +8 or +9, counts that are rare, so most of their spread goes unused. It earned about 3.4 times as much per round as true count − 1, and 1.8 times as much as betting the true count.</p>
+    <p class="small">The price is bigger swings: its standard deviation per round is about 1.5 times that of true count − 1. Measured as win rate against variance it is still level with betting the true count and well ahead of true count − 1. What the simulation cannot show is the casino: going from 1 to 8 units over two counts is exactly the pattern a pit boss watches for.</p>
   </div>
   <div class="panel">
     <h3>What if you could see cards you should not?</h3>

@@ -137,7 +137,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v1.15 · 2026-12-01</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v1.16 · 2026-12-01</span>
 </header>
 <main>
 
@@ -425,6 +425,18 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <p class="small" id="facts-sim-note"></p>
     <div class="chart-wrap" id="facts-sim"></div>
     <p class="small">“下注金额优势”是玩家每轮平均盈利除以下注金额：+1% 表示平均每下注 1 元赢 1 分。这是各行之间可直接比较的数字。“每轮胜率”以最小注为单位，因此也反映了下注的多少。“不玩”指计数或优势为负时完全不下注，真实牌桌未必允许。注额阶梯：Hi-Lo 在真数 +2 以下下 1 单位，在 +2、+3、+4、+5 时分别下 2、4、8、16 单位；Ace-Five 在计数 +2 或以上时把上一注加倍，低于时回到 1 单位；完美记牌者从优势为零时的 1 单位线性增加到优势 +1.5% 时的最大注。资金无限，无桌面上限，与庄家单挑。</p>
+  </div>
+  <div class="panel">
+    <h3>哪种下注阶梯最赚钱？</h3>
+    <p class="small">把 Hi-Lo 真数换算成注额的三种方法，最高注都是最小注的 8 倍，在同样的 2000 万轮模拟牌局上比较（规则和指数打法与上表相同，单挑）。选注额之前先把真数向下取整。</p>
+    <div class="chart-wrap"><table class="chart"><tr><th>下注阶梯</th><th>真数 +2 / +3 / +4 / +6 时的注额</th><th>每轮胜率</th><th>下注金额优势</th><th>平均注额</th><th>每轮标准差</th></tr>
+      <tr><td class="H" style="text-align:left">从 +2 起每 +1 加倍（下注提示、算牌练习所用）</td><td class="H">2 / 4 / 8 / 8</td><td style="background:var(--c-d);color:var(--c-text)">+1.04% ± 0.06</td><td style="background:var(--c-d);color:var(--c-text)">+0.69%</td><td class="H">1.50</td><td class="H">2.45</td></tr>
+      <tr><td class="H" style="text-align:left">注额 = 真数</td><td class="H">2 / 3 / 4 / 6</td><td style="background:var(--c-d);color:var(--c-text)">+0.59% ± 0.04</td><td style="background:var(--c-d);color:var(--c-text)">+0.44%</td><td class="H">1.33</td><td class="H">1.87</td></tr>
+      <tr><td class="H" style="text-align:left">注额 = 真数 − 1</td><td class="H">1 / 2 / 3 / 5</td><td style="background:var(--c-d);color:var(--c-text)">+0.30% ± 0.04</td><td style="background:var(--c-d);color:var(--c-text)">+0.26%</td><td class="H">1.18</td><td class="H">1.59</td></tr>
+      <tr><td class="H" style="text-align:left">平注</td><td class="H">1 / 1 / 1 / 1</td><td style="background:var(--c-h);color:var(--c-text)">−0.30% ± 0.03</td><td style="background:var(--c-h);color:var(--c-text)">−0.30%</td><td class="H">1.00</td><td class="H">1.14</td></tr>
+    </table></div>
+    <p class="small">加倍阶梯为什么赢：只有约 15% 的牌局是在真数 +2 或以上时发出的，所以下大注的机会不多。加倍阶梯从 +4 起就下最高注；另外两种要到 +8 或 +9 才达到，而这样的真数很少见，所以它们的注码幅度大部分用不上。加倍阶梯每轮的盈利约为“真数 − 1”的 3.4 倍，是“注额 = 真数”的 1.8 倍。</p>
+    <p class="small">代价是波动更大：它每轮的标准差约为“真数 − 1”的 1.5 倍。按胜率与方差之比衡量，它仍与“注额 = 真数”持平，并明显优于“真数 − 1”。模拟无法体现的是赌场的反应：在两个真数之间从 1 个单位跳到 8 个单位，正是赌场主管盯防的下注模式。</p>
   </div>
   <div class="panel">
     <h3>如果你能看到不该看的牌？</h3>
