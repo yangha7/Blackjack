@@ -112,7 +112,7 @@ label { display: inline-flex; align-items: center; gap: 6px; }
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v1.12 · 2026-11-09</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v1.13 · 2026-12-01</span>
 </header>
 <main>
 
@@ -277,19 +277,24 @@ label { display: inline-flex; align-items: center; gap: 6px; }
       <label>毫秒/张 <input type="number" id="cd-ms" value="700" min="100" step="50"></label>
       <label>每次张数 <select id="cd-group"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
       <label>系统 <select id="cd-system"><option value="hilo">Hi-Lo</option><option value="acefive">Ace-Five</option></select></label>
+      <label><input type="checkbox" id="cd-bet" checked> 询问下注</label>
       <button class="primary" id="cd-start">开始</button>
     </div>
     <div class="actions hidden" id="cd-answer-row">
       <label>流水数 <input type="number" id="cd-answer" step="1"></label>
+      <span id="cd-scenario" style="flex-basis:100%"></span>
+      <label id="cd-tc-label">真数 <input type="number" id="cd-tc" step="0.5"> <span class="small">（选填）</span></label>
+      <label id="cd-bet-label">下注（× 最小注）<input type="number" id="cd-betans" min="1" step="1"></label>
       <button class="primary" id="cd-submit">检查</button>
     </div>
-    <div class="msg" id="cd-msg">牌会一组一组地闪现。按所选系统记流水数，结束后输入。</div>
+    <div class="msg" id="cd-msg">牌会一组一组地闪现。按所选系统记流水数，结束后输入，并输入该计数对应的下注。</div>
   </div>
   <aside>
     <div class="panel">
       <h3>算牌练习统计</h3>
       <div class="stat"><span>轮数</span><b id="cd-rounds">0</b></div>
       <div class="stat"><span>正确</span><b id="cd-ok">0</b></div>
+      <div class="stat"><span>下注答对</span><b id="cd-betok">–</b></div>
       <div class="stat"><span>最快速度（毫秒/张，答对时）</span><b id="cd-best">–</b></div>
       <div style="margin-top:8px"><button id="cd-reset">重置</button></div>
     </div>
@@ -299,6 +304,14 @@ label { display: inline-flex; align-items: center; gap: 6px; }
       <div class="stat"><span>7, 8, 9</span><b>0</b></div>
       <div class="stat"><span>10, J, Q, K, A</span><b>−1</b></div>
       <p class="small">真数 = 流水数 ÷ 剩余副数（取到最近的半副）。</p>
+    </div>
+    <div class="panel">
+      <h3>Hi-Lo 下注阶梯</h3>
+      <div class="stat"><span>真数低于 +2</span><b>1 × 最小注</b></div>
+      <div class="stat"><span>+2</span><b>2 × 最小注</b></div>
+      <div class="stat"><span>+3</span><b>4 × 最小注</b></div>
+      <div class="stat"><span>+4 或以上</span><b>8 × 最小注</b></div>
+      <p class="small">先把真数向下取整，从 +2 起真数每 +1 下注加倍，最高为最小注的 8 倍。这就是“趣味数据”页模拟所用、也是“牌桌”页下注提示所用的 1–8 注码幅度。在 2000 万轮的测试中，它每轮的盈利约为“真数每 +1 加一倍最小注”的三倍，因为它在 +4 就达到最高注，而 +4 仍会不时出现；后者要到 +9 才达到，而 +9 几乎不会出现。</p>
     </div>
     <div class="panel">
       <h3>Ace-Five 计数值</h3>
@@ -1250,11 +1263,13 @@ $('quiz-submit').onclick = () => {
 };
 $('quiz-continue').onclick = () => { $('quiz').classList.add('hidden'); startHand(); };
 
-function suggestedBet() {
-  // Hi-Lo: 1 unit at TC ≤ 1, then (TC − 1) units, capped at an 8-unit spread.
-  const tc = Math.floor(trueCount());
-  return S.minBet * Math.min(8, Math.max(1, tc - 1));
-}
+// Bet ramps in multiples of the minimum bet, shared by the Play-tab hint and the count drill.
+// Hi-Lo: 1 unit below TC +2, then 2, 4, 8 at +2, +3, +4 and up (true count floored). The same
+// doubling ramp as simulate.js's 'spread 1–8', so the hint and the drill match the simulated edge.
+function hiLoUnits(tc) { return Math.min(8, Math.max(1, Math.pow(2, Math.floor(tc) - 1))); }
+// Ace-Five: at +2 or more double the last bet, capped at 8 units; otherwise the minimum.
+function aceFiveUnits(count, lastUnits) { return count >= 2 ? Math.min(8, 2 * lastUnits) : 1; }
+function suggestedBet() { return S.minBet * hiLoUnits(trueCount()); }
 function aceFiveBet() {
   // Ace-Five: at +2 or more double the last bet, capped at 8 units; otherwise the minimum.
   return aceFiveCount >= 2 ? Math.min(8 * S.minBet, 2 * bet) : S.minBet;
@@ -1666,6 +1681,8 @@ document.querySelectorAll('#drill-actions [data-act]').forEach(b => b.onclick = 
 let cdStats = load('bj.countdrill', { rounds: 0, ok: 0, best: null }), cdRun = null;
 function renderCdStats() {
   $('cd-rounds').textContent = cdStats.rounds; $('cd-ok').textContent = cdStats.ok;
+  // bets/betOk are absent from stats saved before the bet step existed
+  $('cd-betok').textContent = cdStats.bets ? `${cdStats.betOk || 0} / ${cdStats.bets}` : '–';
   $('cd-best').textContent = cdStats.best === null ? '–' : cdStats.best;
 }
 $('cd-start').onclick = () => {
@@ -1677,11 +1694,24 @@ $('cd-start').onclick = () => {
   const cards = deck.slice(0, n);
   const system = $('cd-system').value, countFn = system === 'acefive' ? aceFive : hiLo;
   cdRun = { cards, i: 0, count: cards.reduce((a, c) => a + countFn(c), 0), ms, timer: null, system: system === 'acefive' ? 'Ace-Five' : 'Hi-Lo' };
+  // The bet question needs what the count alone does not give: the decks left (Hi-Lo) or the last
+  // bet (Ace-Five). Both are drawn at random, not from the cards flashed, so that a short run of
+  // cards still produces bets across the whole ramp.
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  cdRun.askBet = $('cd-bet').checked;
+  cdRun.hiLo = system !== 'acefive';
+  cdRun.decksLeft = pick([0.5, 1, 1.5, 2, 3, 4]);
+  cdRun.lastUnits = pick([1, 2, 4, 8]);
   $('cd-answer-row').classList.add('hidden'); $('cd-msg').textContent = '计数中…'; $('cd-msg').className = 'msg';
   const step = () => {
     const box = $('count-cards'); box.innerHTML = '';
     if (cdRun.i >= cards.length) {
       $('count-progress').textContent = '结束。请输入流水数。';
+      $('cd-scenario').classList.toggle('hidden', !cdRun.askBet);
+      $('cd-tc-label').classList.toggle('hidden', !(cdRun.askBet && cdRun.hiLo));
+      $('cd-bet-label').classList.toggle('hidden', !cdRun.askBet);
+      $('cd-scenario').textContent = cdRun.hiLo ? `牌靴中剩余 ${cdRun.decksLeft} 副。下一手你下多少？` : `你上一注是最小注的 ${cdRun.lastUnits} 倍。下一手你下多少？`;
+      $('cd-tc').value = ''; $('cd-betans').value = '';
       $('cd-answer-row').classList.remove('hidden'); $('cd-answer').value = ''; $('cd-answer').focus();
       return;
     }
@@ -1695,17 +1725,37 @@ $('cd-submit').onclick = () => {
   if (!cdRun) return;
   const ans = parseInt($('cd-answer').value, 10);
   if (Number.isNaN(ans)) return;
+  const betAns = parseInt($('cd-betans').value, 10);
+  if (cdRun.askBet && Number.isNaN(betAns)) { $('cd-betans').focus(); return; }
   const ok = ans === cdRun.count;
   cdStats.rounds++;
   if (ok) { cdStats.ok++; if (cdStats.best === null || cdRun.ms < cdStats.best) cdStats.best = cdRun.ms; }
-  $('cd-msg').textContent = (ok ? '✓ 正确。' : `✗ 你答的是 ${ans}。`) + `${cdRun.system} 在 ${cdRun.cards.length} 张牌后的流水数：${cdRun.count}。`;
-  $('cd-msg').className = 'msg ' + (ok ? 'good' : 'bad');
+  let text = (ok ? '✓ 正确。' : `✗ 你答的是 ${ans}。`) + `${cdRun.system} 在 ${cdRun.cards.length} 张牌后的流水数：${cdRun.count}。`;
+  let betOk = true;
+  if (cdRun.askBet) {
+    // Graded against the real count; a bet that only fits a miscounted total is still wrong at the table.
+    let right, fromOwnCount;
+    if (cdRun.hiLo) {
+      const tc = cdRun.count / cdRun.decksLeft, tcAns = parseFloat($('cd-tc').value);
+      right = hiLoUnits(tc); fromOwnCount = hiLoUnits(ans / cdRun.decksLeft);
+      text += `\n${Number.isNaN(tcAns) ? '' : Math.abs(tcAns - tc) <= 0.5 ? '✓ ' : '✗ '}真数：${cdRun.count} ÷ ${cdRun.decksLeft} = ${fmtTc(tc)}。`;
+    } else {
+      right = aceFiveUnits(cdRun.count, cdRun.lastUnits); fromOwnCount = aceFiveUnits(ans, cdRun.lastUnits);
+    }
+    betOk = betAns === right;
+    cdStats.bets = (cdStats.bets || 0) + 1; if (betOk) cdStats.betOk = (cdStats.betOk || 0) + 1;
+    text += `\n${betOk ? '✓' : '✗'} 下注：最小注的 ${right} 倍` + (betOk ? '。' : `；你答的是 ${betAns}。`);
+    if (!betOk && !ok && betAns === fromOwnCount) text += '你的下注与你输入的计数相符，所以该纠正的是计数。';
+    else if (!betOk) text += cdRun.hiLo ? '阶梯：真数低于 +2 时 1 倍，+2、+3、+4 及以上分别为 2、4、8 倍。' : '规则：计数达到 +2 或以上时把上一注加倍，最多 8 倍；否则下最小注。';
+  }
+  $('cd-msg').textContent = text;
+  $('cd-msg').className = 'msg ' + (ok && betOk ? 'good' : 'bad');
   $('cd-answer-row').classList.add('hidden');
   save('bj.countdrill', cdStats); renderCdStats();
   cdRun = null;
 };
-$('cd-answer').addEventListener('keydown', e => { if (e.key === 'Enter') $('cd-submit').click(); });
-$('cd-reset').onclick = () => { cdStats = { rounds: 0, ok: 0, best: null }; save('bj.countdrill', cdStats); renderCdStats(); };
+['cd-answer', 'cd-tc', 'cd-betans'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('cd-submit').click(); }));
+$('cd-reset').onclick = () => { cdStats = { rounds: 0, ok: 0, best: null, bets: 0, betOk: 0 }; save('bj.countdrill', cdStats); renderCdStats(); };
 
 // ---------------------------------------------------------------- settings
 function settingsToForm() {

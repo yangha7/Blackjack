@@ -112,7 +112,7 @@ label { display: inline-flex; align-items: center; gap: 6px; }
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v1.12 · 2026-11-09</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v1.13 · 2026-12-01</span>
 </header>
 <main>
 
@@ -277,19 +277,24 @@ label { display: inline-flex; align-items: center; gap: 6px; }
       <label>ms/card <input type="number" id="cd-ms" value="700" min="100" step="50"></label>
       <label>Cards at once <select id="cd-group"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
       <label>System <select id="cd-system"><option value="hilo">Hi-Lo</option><option value="acefive">Ace-Five</option></select></label>
+      <label><input type="checkbox" id="cd-bet" checked> Ask for the bet</label>
       <button class="primary" id="cd-start">Start</button>
     </div>
     <div class="actions hidden" id="cd-answer-row">
       <label>Running count <input type="number" id="cd-answer" step="1"></label>
+      <span id="cd-scenario" style="flex-basis:100%"></span>
+      <label id="cd-tc-label">True count <input type="number" id="cd-tc" step="0.5"> <span class="small">(optional)</span></label>
+      <label id="cd-bet-label">Bet (× minimum) <input type="number" id="cd-betans" min="1" step="1"></label>
       <button class="primary" id="cd-submit">Check</button>
     </div>
-    <div class="msg" id="cd-msg">Cards flash one group at a time. Keep the running count for the chosen system, then enter it at the end.</div>
+    <div class="msg" id="cd-msg">Cards flash one group at a time. Keep the running count for the chosen system, then enter it at the end, along with the bet that count calls for.</div>
   </div>
   <aside>
     <div class="panel">
       <h3>Count drill stats</h3>
       <div class="stat"><span>Rounds</span><b id="cd-rounds">0</b></div>
       <div class="stat"><span>Correct</span><b id="cd-ok">0</b></div>
+      <div class="stat"><span>Bets correct</span><b id="cd-betok">–</b></div>
       <div class="stat"><span>Best speed (ms/card, correct)</span><b id="cd-best">–</b></div>
       <div style="margin-top:8px"><button id="cd-reset">Reset</button></div>
     </div>
@@ -299,6 +304,14 @@ label { display: inline-flex; align-items: center; gap: 6px; }
       <div class="stat"><span>7, 8, 9</span><b>0</b></div>
       <div class="stat"><span>10, J, Q, K, A</span><b>−1</b></div>
       <p class="small">True count = running count ÷ decks remaining (to the nearest half deck).</p>
+    </div>
+    <div class="panel">
+      <h3>Hi-Lo bet ramp</h3>
+      <div class="stat"><span>True count below +2</span><b>1 × min</b></div>
+      <div class="stat"><span>+2</span><b>2 × min</b></div>
+      <div class="stat"><span>+3</span><b>4 × min</b></div>
+      <div class="stat"><span>+4 or more</span><b>8 × min</b></div>
+      <p class="small">Round the true count down, then double the bet for each +1 from +2 upward, to a top bet of 8 × the minimum. This is the 1–8 spread simulated on the Fun facts tab and the one behind the bet hint on the Play tab. In a 20M-round test it earned about three times as much per round as raising the bet by one minimum per +1, because it reaches the top bet at +4, a count that still comes up, not at +9, which almost never does.</p>
     </div>
     <div class="panel">
       <h3>Ace-Five values</h3>
@@ -1250,11 +1263,13 @@ $('quiz-submit').onclick = () => {
 };
 $('quiz-continue').onclick = () => { $('quiz').classList.add('hidden'); startHand(); };
 
-function suggestedBet() {
-  // Hi-Lo: 1 unit at TC ≤ 1, then (TC − 1) units, capped at an 8-unit spread.
-  const tc = Math.floor(trueCount());
-  return S.minBet * Math.min(8, Math.max(1, tc - 1));
-}
+// Bet ramps in multiples of the minimum bet, shared by the Play-tab hint and the count drill.
+// Hi-Lo: 1 unit below TC +2, then 2, 4, 8 at +2, +3, +4 and up (true count floored). The same
+// doubling ramp as simulate.js's 'spread 1–8', so the hint and the drill match the simulated edge.
+function hiLoUnits(tc) { return Math.min(8, Math.max(1, Math.pow(2, Math.floor(tc) - 1))); }
+// Ace-Five: at +2 or more double the last bet, capped at 8 units; otherwise the minimum.
+function aceFiveUnits(count, lastUnits) { return count >= 2 ? Math.min(8, 2 * lastUnits) : 1; }
+function suggestedBet() { return S.minBet * hiLoUnits(trueCount()); }
 function aceFiveBet() {
   // Ace-Five: at +2 or more double the last bet, capped at 8 units; otherwise the minimum.
   return aceFiveCount >= 2 ? Math.min(8 * S.minBet, 2 * bet) : S.minBet;
@@ -1666,6 +1681,8 @@ document.querySelectorAll('#drill-actions [data-act]').forEach(b => b.onclick = 
 let cdStats = load('bj.countdrill', { rounds: 0, ok: 0, best: null }), cdRun = null;
 function renderCdStats() {
   $('cd-rounds').textContent = cdStats.rounds; $('cd-ok').textContent = cdStats.ok;
+  // bets/betOk are absent from stats saved before the bet step existed
+  $('cd-betok').textContent = cdStats.bets ? `${cdStats.betOk || 0} / ${cdStats.bets}` : '–';
   $('cd-best').textContent = cdStats.best === null ? '–' : cdStats.best;
 }
 $('cd-start').onclick = () => {
@@ -1677,11 +1694,24 @@ $('cd-start').onclick = () => {
   const cards = deck.slice(0, n);
   const system = $('cd-system').value, countFn = system === 'acefive' ? aceFive : hiLo;
   cdRun = { cards, i: 0, count: cards.reduce((a, c) => a + countFn(c), 0), ms, timer: null, system: system === 'acefive' ? 'Ace-Five' : 'Hi-Lo' };
+  // The bet question needs what the count alone does not give: the decks left (Hi-Lo) or the last
+  // bet (Ace-Five). Both are drawn at random, not from the cards flashed, so that a short run of
+  // cards still produces bets across the whole ramp.
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  cdRun.askBet = $('cd-bet').checked;
+  cdRun.hiLo = system !== 'acefive';
+  cdRun.decksLeft = pick([0.5, 1, 1.5, 2, 3, 4]);
+  cdRun.lastUnits = pick([1, 2, 4, 8]);
   $('cd-answer-row').classList.add('hidden'); $('cd-msg').textContent = 'Counting…'; $('cd-msg').className = 'msg';
   const step = () => {
     const box = $('count-cards'); box.innerHTML = '';
     if (cdRun.i >= cards.length) {
       $('count-progress').textContent = 'Done. Enter the running count.';
+      $('cd-scenario').classList.toggle('hidden', !cdRun.askBet);
+      $('cd-tc-label').classList.toggle('hidden', !(cdRun.askBet && cdRun.hiLo));
+      $('cd-bet-label').classList.toggle('hidden', !cdRun.askBet);
+      $('cd-scenario').textContent = cdRun.hiLo ? `Decks left in the shoe: ${cdRun.decksLeft}. What do you bet on the next hand?` : `Your last bet was ${cdRun.lastUnits} × the minimum. What do you bet on the next hand?`;
+      $('cd-tc').value = ''; $('cd-betans').value = '';
       $('cd-answer-row').classList.remove('hidden'); $('cd-answer').value = ''; $('cd-answer').focus();
       return;
     }
@@ -1695,17 +1725,37 @@ $('cd-submit').onclick = () => {
   if (!cdRun) return;
   const ans = parseInt($('cd-answer').value, 10);
   if (Number.isNaN(ans)) return;
+  const betAns = parseInt($('cd-betans').value, 10);
+  if (cdRun.askBet && Number.isNaN(betAns)) { $('cd-betans').focus(); return; }
   const ok = ans === cdRun.count;
   cdStats.rounds++;
   if (ok) { cdStats.ok++; if (cdStats.best === null || cdRun.ms < cdStats.best) cdStats.best = cdRun.ms; }
-  $('cd-msg').textContent = (ok ? '✓ Correct. ' : `✗ You said ${ans}. `) + `${cdRun.system} running count after ${cdRun.cards.length} cards: ${cdRun.count}.`;
-  $('cd-msg').className = 'msg ' + (ok ? 'good' : 'bad');
+  let text = (ok ? '✓ Correct. ' : `✗ You said ${ans}. `) + `${cdRun.system} running count after ${cdRun.cards.length} cards: ${cdRun.count}.`;
+  let betOk = true;
+  if (cdRun.askBet) {
+    // Graded against the real count; a bet that only fits a miscounted total is still wrong at the table.
+    let right, fromOwnCount;
+    if (cdRun.hiLo) {
+      const tc = cdRun.count / cdRun.decksLeft, tcAns = parseFloat($('cd-tc').value);
+      right = hiLoUnits(tc); fromOwnCount = hiLoUnits(ans / cdRun.decksLeft);
+      text += `\n${Number.isNaN(tcAns) ? '' : Math.abs(tcAns - tc) <= 0.5 ? '✓ ' : '✗ '}True count: ${cdRun.count} ÷ ${cdRun.decksLeft} = ${fmtTc(tc)}.`;
+    } else {
+      right = aceFiveUnits(cdRun.count, cdRun.lastUnits); fromOwnCount = aceFiveUnits(ans, cdRun.lastUnits);
+    }
+    betOk = betAns === right;
+    cdStats.bets = (cdStats.bets || 0) + 1; if (betOk) cdStats.betOk = (cdStats.betOk || 0) + 1;
+    text += `\n${betOk ? '✓' : '✗'} Bet: ${right} × the minimum` + (betOk ? '.' : `; you said ${betAns}.`);
+    if (!betOk && !ok && betAns === fromOwnCount) text += ' Your bet fits the count you entered, so the count is what to fix.';
+    else if (!betOk) text += cdRun.hiLo ? ' Ramp: 1 below true count +2, then 2, 4, 8 at +2, +3, +4 and up.' : ' Rule: at +2 or more double the last bet, up to 8; otherwise bet the minimum.';
+  }
+  $('cd-msg').textContent = text;
+  $('cd-msg').className = 'msg ' + (ok && betOk ? 'good' : 'bad');
   $('cd-answer-row').classList.add('hidden');
   save('bj.countdrill', cdStats); renderCdStats();
   cdRun = null;
 };
-$('cd-answer').addEventListener('keydown', e => { if (e.key === 'Enter') $('cd-submit').click(); });
-$('cd-reset').onclick = () => { cdStats = { rounds: 0, ok: 0, best: null }; save('bj.countdrill', cdStats); renderCdStats(); };
+['cd-answer', 'cd-tc', 'cd-betans'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('cd-submit').click(); }));
+$('cd-reset').onclick = () => { cdStats = { rounds: 0, ok: 0, best: null, bets: 0, betOk: 0 }; save('bj.countdrill', cdStats); renderCdStats(); };
 
 // ---------------------------------------------------------------- settings
 function settingsToForm() {
