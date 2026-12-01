@@ -158,7 +158,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.0 · 2026-12-01</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.1 · 2026-12-01</span>
 </header>
 <main>
 
@@ -465,6 +465,18 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     </table></div>
     <p class="small">加倍阶梯为什么赢：只有约 15% 的牌局是在真数 +2 或以上时发出的，所以下大注的机会不多。加倍阶梯从 +4 起就下最高注；另外两种要到 +8 或 +9 才达到，而这样的真数很少见，所以它们的注码幅度大部分用不上。加倍阶梯每轮的盈利约为“真数 − 1”的 3.4 倍，是“注额 = 真数”的 1.8 倍。</p>
     <p class="small">代价是波动更大：它每轮的标准差约为“真数 − 1”的 1.5 倍。按胜率与方差之比衡量，它仍与“注额 = 真数”持平，并明显优于“真数 − 1”。模拟无法体现的是赌场的反应：在两个真数之间从 1 个单位跳到 8 个单位，正是赌场主管盯防的下注模式。</p>
+  </div>
+  <div class="panel">
+    <h3>计数有利时为什么不直接下最高注？</h3>
+    <p class="small">如果只看期望盈利，确实应该这样：优势为正的每一手都下最高注，其余都下最小注。下面是三种这样的“全有或全无”规则（注额只有最小注的 1 倍或 8 倍），与加倍阶梯在同样的 2000 万轮模拟牌局上比较。</p>
+    <div class="chart-wrap"><table class="chart"><tr><th>规则</th><th>每轮胜率</th><th>平均注额</th><th>每轮标准差</th><th>胜率 ÷ 方差</th></tr>
+      <tr><td class="H" style="text-align:left">真数 +1 或以上下最高注</td><td style="background:var(--c-d);color:var(--c-text)">+2.06% ± 0.11</td><td class="H">2.88</td><td class="H">4.77</td><td class="H">0.09</td></tr>
+      <tr><td class="H" style="text-align:left">真数 +2 或以上下最高注</td><td style="background:var(--c-d);color:var(--c-text)">+1.68% ± 0.08</td><td class="H">2.05</td><td class="H">3.64</td><td class="H">0.13</td></tr>
+      <tr><td class="H" style="text-align:left">真数 +3 或以上下最高注</td><td style="background:var(--c-d);color:var(--c-text)">+1.25% ± 0.06</td><td class="H">1.59</td><td class="H">2.83</td><td class="H">0.16</td></tr>
+      <tr><td class="H" style="text-align:left">加倍阶梯：+2、+3、+4 时下 2、4、8 倍</td><td style="background:var(--c-d);color:var(--c-text)">+1.03% ± 0.06</td><td class="H">1.51</td><td class="H">2.46</td><td class="H">0.17</td></tr>
+    </table></div>
+    <p class="small">跳得越早赢得越多：优势在真数约 +1 时转正，而每一手有优势的牌，押得越多就越值钱。从 +1 起下最高注的盈利是加倍阶梯的两倍。</p>
+    <p class="small">但在 +1 和 +2 时优势只有零点几个百分点，这时下最高注是用很大的波动换一点点盈利。从 +2 起下最高注，盈利是加倍阶梯的 1.6 倍，标准差是 1.5 倍，要把破产风险保持不变，大约需要两倍的资金。最后一列是每单位风险的盈利，这一项加倍阶梯最好：它把大注留给优势大的真数。从 1 个单位一下跳到 8 个单位，也是算牌者能给赌场的最明显的信号。资金雄厚又没人盯着，就早点跳；否则用阶梯。</p>
   </div>
   <div class="panel">
     <h3>如果你能看到不该看的牌？</h3>

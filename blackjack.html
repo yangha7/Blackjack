@@ -158,7 +158,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.0 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.1 · 2026-12-01</span>
 </header>
 <main>
 
@@ -465,6 +465,18 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     </table></div>
     <p class="small">Why doubling wins: only about 15% of rounds are dealt at a true count of +2 or better, so a ramp has few chances to bet big. The doubling ramp is at its top bet from +4; the other two do not reach it until +8 or +9, counts that are rare, so most of their spread goes unused. It earned about 3.4 times as much per round as true count − 1, and 1.8 times as much as betting the true count.</p>
     <p class="small">The price is bigger swings: its standard deviation per round is about 1.5 times that of true count − 1. Measured as win rate against variance it is still level with betting the true count and well ahead of true count − 1. What the simulation cannot show is the casino: going from 1 to 8 units over two counts is exactly the pattern a pit boss watches for.</p>
+  </div>
+  <div class="panel">
+    <h3>Why not just bet the maximum whenever the count is good?</h3>
+    <p class="small">For expected profit alone, you should: bet the maximum on every hand with a positive edge and the minimum on the rest. Here are three such all-or-nothing rules, betting 1 or 8 times the minimum, against the doubling ramp over the same 20M simulated rounds.</p>
+    <div class="chart-wrap"><table class="chart"><tr><th>Rule</th><th>Win rate per round</th><th>Avg bet</th><th>SD per round</th><th>Win rate ÷ variance</th></tr>
+      <tr><td class="H" style="text-align:left">Maximum at true count +1 or more</td><td style="background:var(--c-d);color:var(--c-text)">+2.06% ± 0.11</td><td class="H">2.88</td><td class="H">4.77</td><td class="H">0.09</td></tr>
+      <tr><td class="H" style="text-align:left">Maximum at true count +2 or more</td><td style="background:var(--c-d);color:var(--c-text)">+1.68% ± 0.08</td><td class="H">2.05</td><td class="H">3.64</td><td class="H">0.13</td></tr>
+      <tr><td class="H" style="text-align:left">Maximum at true count +3 or more</td><td style="background:var(--c-d);color:var(--c-text)">+1.25% ± 0.06</td><td class="H">1.59</td><td class="H">2.83</td><td class="H">0.16</td></tr>
+      <tr><td class="H" style="text-align:left">Doubling ramp: 2, 4, 8 at +2, +3, +4</td><td style="background:var(--c-d);color:var(--c-text)">+1.03% ± 0.06</td><td class="H">1.51</td><td class="H">2.46</td><td class="H">0.17</td></tr>
+    </table></div>
+    <p class="small">The earlier you jump, the more you win: the edge turns positive at about +1, and every hand with an edge is worth more with more money on it. Maximum from +1 earned twice what the ramp did.</p>
+    <p class="small">But at +1 and +2 the edge is only a fraction of a percent, so a maximum bet there buys a little profit with a lot of variance. Maximum from +2 earns 1.6 times what the ramp does at 1.5 times the standard deviation, which takes roughly twice the bankroll for the same risk of going broke. The last column is profit per unit of risk, and there the ramp is best: it saves the big bets for the counts where the edge is big. A single jump from 1 to 8 units is also the clearest signal a counter can give the casino. With a deep bankroll and nobody watching, jump early; otherwise ramp.</p>
   </div>
   <div class="panel">
     <h3>What if you could see cards you should not?</h3>

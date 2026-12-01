@@ -486,6 +486,15 @@ const PAIRS = [
   ['\'</div><div>Discards</div>\'', '\'</div><div>弃牌</div>\''],
   ['`<div><b>${used.toFixed(1)} used<br>${(S.decks - used).toFixed(1)} left</b></div>`', '`<div><b>已用 ${used.toFixed(1)} 副<br>还剩 ${(S.decks - used).toFixed(1)} 副</b></div>`'],
   ['\'Discard tray: one mark per deck. Click to check your estimate.\'', '\'弃牌盒：每副牌一道刻度。点击核对你的估计。\''],
+  ['<h3>Why not just bet the maximum whenever the count is good?</h3>', '<h3>计数有利时为什么不直接下最高注？</h3>'],
+  ['For expected profit alone, you should: bet the maximum on every hand with a positive edge and the minimum on the rest. Here are three such all-or-nothing rules, betting 1 or 8 times the minimum, against the doubling ramp over the same 20M simulated rounds.', '如果只看期望盈利，确实应该这样：优势为正的每一手都下最高注，其余都下最小注。下面是三种这样的“全有或全无”规则（注额只有最小注的 1 倍或 8 倍），与加倍阶梯在同样的 2000 万轮模拟牌局上比较。'],
+  ['<th>Rule</th><th>Win rate per round</th><th>Avg bet</th><th>SD per round</th><th>Win rate ÷ variance</th>', '<th>规则</th><th>每轮胜率</th><th>平均注额</th><th>每轮标准差</th><th>胜率 ÷ 方差</th>'],
+  ['<td class="H" style="text-align:left">Maximum at true count +1 or more</td>', '<td class="H" style="text-align:left">真数 +1 或以上下最高注</td>'],
+  ['<td class="H" style="text-align:left">Maximum at true count +2 or more</td>', '<td class="H" style="text-align:left">真数 +2 或以上下最高注</td>'],
+  ['<td class="H" style="text-align:left">Maximum at true count +3 or more</td>', '<td class="H" style="text-align:left">真数 +3 或以上下最高注</td>'],
+  ['<td class="H" style="text-align:left">Doubling ramp: 2, 4, 8 at +2, +3, +4</td>', '<td class="H" style="text-align:left">加倍阶梯：+2、+3、+4 时下 2、4、8 倍</td>'],
+  ['The earlier you jump, the more you win: the edge turns positive at about +1, and every hand with an edge is worth more with more money on it. Maximum from +1 earned twice what the ramp did.', '跳得越早赢得越多：优势在真数约 +1 时转正，而每一手有优势的牌，押得越多就越值钱。从 +1 起下最高注的盈利是加倍阶梯的两倍。'],
+  ['But at +1 and +2 the edge is only a fraction of a percent, so a maximum bet there buys a little profit with a lot of variance. Maximum from +2 earns 1.6 times what the ramp does at 1.5 times the standard deviation, which takes roughly twice the bankroll for the same risk of going broke. The last column is profit per unit of risk, and there the ramp is best: it saves the big bets for the counts where the edge is big. A single jump from 1 to 8 units is also the clearest signal a counter can give the casino. With a deep bankroll and nobody watching, jump early; otherwise ramp.', '但在 +1 和 +2 时优势只有零点几个百分点，这时下最高注是用很大的波动换一点点盈利。从 +2 起下最高注，盈利是加倍阶梯的 1.6 倍，标准差是 1.5 倍，要把破产风险保持不变，大约需要两倍的资金。最后一列是每单位风险的盈利，这一项加倍阶梯最好：它把大注留给优势大的真数。从 1 个单位一下跳到 8 个单位，也是算牌者能给赌场的最明显的信号。资金雄厚又没人盯着，就早点跳；否则用阶梯。'],
   // ---------------------------------------------------------------- short tokens last
   [' vs ', ' 对 '],
 ];
