@@ -141,6 +141,12 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .thand .card span:first-child { letter-spacing: -1.5px; }   /* so a 10 still reads inside the strip */
 .thand .card .s { font-size: 14px; }
 .thand .card { margin-left: -16px; }
+/* A doubled hand's one extra card lies sideways, as a dealer places it. A rotated card keeps its
+   upright layout box, so the side margins make up the difference between its height and width. */
+.card.sideways { transform: rotate(90deg); margin: 0 10px; }
+.thand .card.sideways { margin: 0 7px 0 -9px; }
+@keyframes deal-in-side { from { transform: translate(36px, -64px) rotate(100deg); opacity: 0; } to { transform: rotate(90deg); opacity: 1; } }
+.card.sideways.deal-in { animation-name: deal-in-side; }
 .thand .total { font-weight: 600; margin-right: 4px; }
 .thand .tag { display: inline-block; font-size: 11px; padding: 1px 4px; margin: 2px 2px 0 0; border-radius: 4px; background: rgba(0,0,0,.35); }
 .thand .tag.narrow-only { display: none; }
@@ -161,6 +167,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   .thand .cards { min-height: 40px; padding-left: 14px; }
   .thand .card { width: 28px; height: 40px; font-size: 11px; padding: 1px 2px; margin-left: -14px; }
   .thand .card span:first-child { letter-spacing: 0; }
+  .thand .card.sideways { margin: 0 6px 0 -8px; }
   .thand .card .s { font-size: 12px; }
   .chips { display: none; }
   .thand .tag.narrow-only { display: inline-block; }
@@ -188,7 +195,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.11 · 2026-12-01</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.12 · 2026-12-01</span>
 </header>
 <main>
 
@@ -1576,7 +1583,7 @@ function render() {
   hands.forEach((h, i) => {
     const el = document.createElement('div');
     el.className = 'hand' + (phase === 'play' && i === active ? ' active' : '');
-    h.cards.forEach(c => el.appendChild(cardEl(c)));
+    h.cards.forEach((c, k) => el.appendChild(cardEl(c, h.doubled && k === h.cards.length - 1 ? 'sideways' : '')));
     const { total, soft } = handTotal(h.cards);
     const tot = document.createElement('span'); tot.className = 'total';
     tot.textContent = (soft && total !== 21 ? '软' : '') + total;
@@ -2733,7 +2740,11 @@ function tRender() {
       const he = document.createElement('div');
       he.className = 'thand' + (h === T.active ? ' active' : '');
       const cards = document.createElement('div'); cards.className = 'cards';
-      h.cards.forEach(c => cards.appendChild(card(c)));
+      h.cards.forEach((c, k) => {
+        const ce = card(c);
+        if (h.doubled && k === h.cards.length - 1) ce.classList.add('sideways');
+        cards.appendChild(ce);
+      });
       he.appendChild(cards);
       const info = document.createElement('div');
       const tags = [];
