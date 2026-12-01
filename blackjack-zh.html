@@ -101,7 +101,7 @@ label { display: inline-flex; align-items: center; gap: 6px; }
 .story td:first-child, .story th:first-child { text-align: left; }
 /* Table tab: seat 1 (first base) sits on the right, as seen from the players' side. */
 .tseats { display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; align-items: flex-start; }
-.tseat { flex: 1 1 80px; min-width: 80px; min-height: 268px; border: 1px dashed rgba(255,255,255,.4); border-radius: 8px; padding: 4px; font-size: 12px; }
+.tseat { flex: 1 1 80px; min-width: 80px; min-height: 268px; border: 1px dashed rgba(255,255,255,.4); border-radius: 8px; padding: 3px; font-size: 12px; }
 .tseat.empty { opacity: .55; }
 .tseat.you { border: 1px solid #ffd766; box-shadow: 0 0 0 1px #ffd766; }   /* the shadow thickens the line without narrowing the seat */
 .tseat-head { display: block; width: 100%; padding: 3px 4px; font-size: 12px; text-align: center; background: rgba(0,0,0,.3); color: inherit; border: 0; border-radius: 4px; }
@@ -134,12 +134,13 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .tray-mark span { position: absolute; left: 11px; top: -8px; }
 .tray-copy { background: var(--felt); color: var(--felt-text); border-radius: 8px; padding: 8px 6px 6px 12px; }
 @media (prefers-reduced-motion: reduce) { .card.deal-in, .chipstack.chip-in, .chipstack.chip-pay { animation: none; } .chipstack.chip-take { animation: none; visibility: hidden; } }
-.thand { margin-top: 6px; padding: 3px 2px; border-radius: 6px; }
+.thand { margin-top: 6px; padding: 3px 1px; border-radius: 6px; }
 .thand.active { outline: 2px solid #ffd766; }
-.thand .cards { display: flex; flex-wrap: wrap; row-gap: 2px; min-height: 46px; padding-left: 14px; }
-.thand .card { width: 32px; height: 46px; font-size: 13px; padding: 2px 3px; border-radius: 4px; }
+.thand .cards { display: flex; flex-wrap: wrap; row-gap: 2px; min-height: 44px; padding-left: 16px; }
+.thand .card { width: 30px; height: 44px; font-size: 12px; padding: 2px 2px 2px 1px; border-radius: 4px; }
+.thand .card span:first-child { letter-spacing: -1.5px; }   /* so a 10 still reads inside the strip */
 .thand .card .s { font-size: 14px; }
-.thand .card { margin-left: -14px; }
+.thand .card { margin-left: -16px; }
 .thand .total { font-weight: 600; margin-right: 4px; }
 .thand .tag { display: inline-block; font-size: 11px; padding: 1px 4px; margin: 2px 2px 0 0; border-radius: 4px; background: rgba(0,0,0,.35); }
 .thand .tag.narrow-only { display: none; }
@@ -157,8 +158,9 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   #t-rules-info { display: none; }   /* the rules are in Settings; the line is spent on keeping the seats a steady height */
   .tseat-head { font-size: 11px; padding: 2px 0; }
   .thand { margin-top: 3px; padding: 2px; }
-  .thand .cards { min-height: 40px; }
-  .thand .card { width: 28px; height: 40px; font-size: 11px; padding: 1px 2px; }
+  .thand .cards { min-height: 40px; padding-left: 14px; }
+  .thand .card { width: 28px; height: 40px; font-size: 11px; padding: 1px 2px; margin-left: -14px; }
+  .thand .card span:first-child { letter-spacing: 0; }
   .thand .card .s { font-size: 12px; }
   .chips { display: none; }
   .thand .tag.narrow-only { display: inline-block; }
@@ -186,7 +188,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.10 · 2026-12-01</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.11 · 2026-12-01</span>
 </header>
 <main>
 
