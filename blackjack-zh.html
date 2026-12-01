@@ -131,6 +131,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .tray-pile { position: absolute; left: 0; right: 0; bottom: 0; background: repeating-linear-gradient(to top, #f6f6f6 0 1px, #b9b9b9 1px 2px); }
 .tray-mark { position: absolute; left: 100%; width: 8px; border-top: 2px solid rgba(255,255,255,.9); }
 .tray-mark span { position: absolute; left: 11px; top: -8px; }
+.tray-copy { background: var(--felt); color: var(--felt-text); border-radius: 8px; padding: 8px 6px 6px 12px; }
 @media (prefers-reduced-motion: reduce) { .card.deal-in, .chipstack.chip-in, .chipstack.chip-pay { animation: none; } .chipstack.chip-take { animation: none; visibility: hidden; } }
 .thand { margin-top: 6px; padding: 3px; border-radius: 6px; }
 .thand.active { outline: 2px solid #ffd766; }
@@ -179,7 +180,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.7 · 2026-12-01</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.8 · 2026-12-01</span>
 </header>
 <main>
 
@@ -302,12 +303,27 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <button id="t-quiz-now">检查我的计数</button>
       <button class="primary" id="t-deal">发牌</button>
     </div>
-    <div class="betrow hidden" id="t-quiz-row">
-      <b id="tq-title">计数检查</b>
-      <span id="tq-hilo"><label>Hi-Lo 流水数 <input type="number" id="tq-rc" step="1"></label> <label>Hi-Lo 真数 <input type="number" id="tq-tc" step="0.5"></label> <span class="small">（选填）</span></span>
-      <span id="tq-acefive"><label>Ace-Five 计数 <input type="number" id="tq-af" step="1"></label></span>
-      <button class="primary" id="tq-submit">检查</button>
-      <button id="tq-skip">跳过</button>
+    <div class="modal hidden" id="t-quiz-row">
+      <div class="box">
+        <h2 id="tq-title">计数检查</h2>
+        <div style="display:flex;gap:14px;align-items:flex-start">
+          <div class="settings" style="flex:1">
+            <div id="tq-hilo">
+              <div class="row"><label>Hi-Lo 流水数 <input type="number" id="tq-rc" step="1"></label></div>
+              <div class="row"><label>Hi-Lo 真数 <input type="number" id="tq-tc" step="0.5"></label> <span class="small">（选填）</span></div>
+            </div>
+            <div class="row" id="tq-acefive"><label>Ace-Five 计数 <input type="number" id="tq-af" step="1"></label></div>
+          </div>
+          <!-- the pop-up covers the table, so it carries its own copy of the discard tray -->
+          <div class="tray-copy"><div class="tray" id="tq-tray" style="cursor:default"></div></div>
+        </div>
+        <div id="tq-result" class="msg hidden" style="margin:10px 0"></div>
+        <div class="actions">
+          <button class="primary" id="tq-submit">检查</button>
+          <button id="tq-skip">跳过</button>
+          <button class="primary hidden" id="tq-continue">继续</button>
+        </div>
+      </div>
     </div>
     <div class="actions hidden" id="t-action-row">
       <button data-act="H">要牌</button>
@@ -2433,8 +2449,7 @@ function tGrade(s, h, a, opts) {
   return ok;
 }
 
-// Count check between rounds: every S.quizEvery rounds while the box is ticked, or on demand. It
-// sits in the page, not in a dialog, so the table and the discard tray stay readable.
+// Count check between rounds: every S.quizEvery rounds while the box is ticked, or on demand.
 function tQuizDue() {
   // every quizEvery rounds, and always when the cut card has just come out: the shoe's last count
   return TS.quiz !== false && countingOn() && S.quizEvery > 0 && (T.needShuffle || tStats.rounds % S.quizEvery === 0);
@@ -2442,7 +2457,6 @@ function tQuizDue() {
 function tQuizOpen() {
   if ((T.phase !== 'bet' && T.phase !== 'done') || !countingOn() || T.needShuffle) return;
   T.quiz = true; tRender();
-  if (!tNarrow()) (hasHiLo() ? $('tq-rc') : $('tq-af')).focus();   // on a phone the keyboard would cover the tray
 }
 function tQuizSubmit() {
   let ok = true;
@@ -2466,9 +2480,12 @@ function tQuizSubmit() {
   }
   tStats.quizzes = (tStats.quizzes || 0) + 1; if (ok) tStats.quizCorrect = (tStats.quizCorrect || 0) + 1;
   save('bj.tablestats', tStats);
-  T.quiz = false;
   T.log.push('计数检查\n' + lines.join('\n'));
   tShowLog(null, ok ? 'good' : 'bad'); tRender();
+  // the answer stays up in the pop-up until Continue; it is also in the log under the table
+  const r = $('tq-result'); r.textContent = lines.join('\n'); r.className = 'msg ' + (ok ? 'good' : 'bad');
+  $('tq-submit').classList.add('hidden'); $('tq-skip').classList.add('hidden');
+  $('tq-continue').classList.remove('hidden'); $('tq-continue').focus();
 }
 async function tDealRound() {
   if (T.quiz) return;   // answer or skip the count check first
@@ -2670,6 +2687,7 @@ function tRenderTray() {
   let html = `<div class="tray-box" style="height:${unit * S.decks + 6}px"><div class="tray-pile" style="height:${(T.discards / 52 * unit).toFixed(1)}px"></div>`;
   for (let d = 1; d <= S.decks; d++) html += `<div class="tray-mark" style="bottom:${d * unit - 1}px"><span>${d}</span></div>`;
   const used = T.discards / 52;
+  $('tq-tray').innerHTML = html + '</div><div>弃牌</div>';   // the count check's copy never shows the answer
   tray.innerHTML = html + '</div><div>弃牌</div>' + (T.peek ? `<div><b>已用 ${used.toFixed(1)} 副<br>还剩 ${(S.decks - used).toFixed(1)} 副</b></div>` : '');
   tray.title = '弃牌盒：每副牌一道刻度。点击核对你的估计。';
 }
@@ -2736,10 +2754,15 @@ function tRender() {
   $('t-count-info').textContent = S.showCount ? tCountText() : '';
   $('t-bankroll-info').textContent = `多人桌资金：${tBank}`;
 
-  $('t-bet-row').classList.toggle('hidden', !editable || T.quiz);
-  const quizOpen = editable && T.quiz;
-  if (quizOpen && $('t-quiz-row').classList.contains('hidden')) for (const id of ['tq-rc', 'tq-tc', 'tq-af']) $(id).value = '';
+  $('t-bet-row').classList.toggle('hidden', !editable);
+  const quizOpen = editable && T.quiz, opening = quizOpen && $('t-quiz-row').classList.contains('hidden');
   $('t-quiz-row').classList.toggle('hidden', !quizOpen);
+  if (opening) {
+    for (const id of ['tq-rc', 'tq-tc', 'tq-af']) $(id).value = '';
+    $('tq-result').classList.add('hidden'); $('tq-continue').classList.add('hidden');
+    $('tq-submit').classList.remove('hidden'); $('tq-skip').classList.remove('hidden');
+    if (!tNarrow()) (hasHiLo() ? $('tq-rc') : $('tq-af')).focus();   // on a phone the keyboard would cover the pop-up
+  }
   $('tq-title').textContent = T.needShuffle ? '洗牌前这一靴的最后一次计数' : '计数检查';
   $('tq-hilo').classList.toggle('hidden', !hasHiLo()); $('tq-acefive').classList.toggle('hidden', !hasAceFive());
   $('t-quiz-now').classList.toggle('hidden', !countingOn());
@@ -2789,7 +2812,7 @@ $('t-speed').onchange = () => { TS.speed = +$('t-speed').value; save('bj.table',
 $('t-quiz').onchange = () => { TS.quiz = $('t-quiz').checked; save('bj.table', TS); };
 $('t-quiz-now').onclick = tQuizOpen;
 $('tq-submit').onclick = tQuizSubmit;
-$('tq-skip').onclick = () => { T.quiz = false; tRender(); };
+$('tq-skip').onclick = $('tq-continue').onclick = () => { T.quiz = false; tRender(); };
 for (const id of ['tq-rc', 'tq-tc', 'tq-af']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') tQuizSubmit(); });
 $('t-animate').onchange = () => { TS.animate = $('t-animate').checked; save('bj.table', TS); };
 // The bet hint can be switched from either table without a trip to Settings.
