@@ -179,7 +179,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.3 · 2026-12-01</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.4 · 2026-12-01</span>
 </header>
 <main>
 
@@ -501,6 +501,21 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <p class="small">但在 +1 和 +2 时优势只有零点几个百分点，这时下最高注是用很大的波动换一点点盈利。从 +2 起下最高注，盈利是加倍阶梯的 1.6 倍，标准差是 1.5 倍，要把破产风险保持不变，大约需要两倍的资金。最后一列是每单位风险的盈利，这一项加倍阶梯最好：它把大注留给优势大的真数。从 1 个单位一下跳到 8 个单位，也是算牌者能给赌场的最明显的信号。资金雄厚又没人盯着，就早点跳；否则用阶梯。</p>
   </div>
   <div class="panel">
+    <h3>数错牌要付出多少代价？</h3>
+    <p class="small">比你担心的要少。同一位使用 1–8 加倍阶梯的 Hi-Lo 玩家，在 4000 万轮模拟牌局中，按偏差 1 或 2 的流水数下注。只有下注用了错误的计数；指数打法和保险仍用真实计数。</p>
+    <div class="chart-wrap"><table class="chart"><tr><th>下注所用的流水数</th><th>每轮胜率</th><th>变化</th><th>每轮标准差</th></tr>
+      <tr><td class="H" style="text-align:left">准确</td><td style="background:var(--c-d);color:var(--c-text)">+1.02%</td><td class="H">–</td><td class="H">2.46</td></tr>
+      <tr><td class="H" style="text-align:left">每靴数错 1 次、偏差 1，时刻和方向随机</td><td style="background:var(--c-d);color:var(--c-text)">+1.01%</td><td class="H">测不出差别</td><td class="H">2.47</td></tr>
+      <tr><td class="H" style="text-align:left">每靴数错 1 次、偏差 2，时刻和方向随机</td><td style="background:var(--c-d);color:var(--c-text)">+1.01%</td><td class="H">测不出差别</td><td class="H">2.51</td></tr>
+      <tr><td class="H" style="text-align:left">整靴都少算 1</td><td style="background:var(--c-d);color:var(--c-text)">+0.84%</td><td class="H">−17%</td><td class="H">2.25</td></tr>
+      <tr><td class="H" style="text-align:left">整靴都少算 2</td><td style="background:var(--c-d);color:var(--c-text)">+0.69%</td><td class="H">−32%</td><td class="H">2.06</td></tr>
+      <tr><td class="H" style="text-align:left">整靴都多算 1</td><td style="background:var(--c-d);color:var(--c-text)">+1.19%</td><td class="H">+17%</td><td class="H">2.68</td></tr>
+      <tr><td class="H" style="text-align:left">整靴都多算 2</td><td style="background:var(--c-d);color:var(--c-text)">+1.35%</td><td class="H">+33%</td><td class="H">2.92</td></tr>
+    </table></div>
+    <p class="small">随机数错一次会被抵消：偏高和偏低的可能性一样大，而且平均发生在牌靴的中段。少算会损失盈利，因为好牌靴上你下的注比应下的少，但即使每靴都少算两张，也还能保住约三分之二的胜率。多算完全不损失盈利，它增加的是风险，这与更早下最高注是同一种取舍。偏差之所以影响不大，是因为还剩三四副牌时，流水数差 2 只让真数变动约半点。它在牌靴接近尾声时影响最大。</p>
+    <p class="small">所以不要因为觉得漏看了一张牌就乱了阵脚。按最可能的数继续，如果想少冒险就往低里估。真正伤人的是完全丢掉计数，或者偏差总往一个方向累积。</p>
+  </div>
+  <div class="panel">
     <h3>如果你能看到不该看的牌？</h3>
     <p class="small">规则和引擎相同，每行 100 万轮，除非注明均为固定注额，四人桌上的其他座位按基本策略打牌。这位玩家能看到牌靴中的下一张牌、庄家的暗牌，或两者都能看到，并据此按期望值打每一手。“偏离基本策略”是推翻策略表答案的决策所占比例。这两种“超能力”都对应赌场会起诉的真实作弊手段；这里只是思想实验。</p>
     <div class="chart-wrap" id="facts-sp"></div>
@@ -552,6 +567,13 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   <div class="panel">
     <h3>故事与解答</h3>
     <p class="small">做这个训练器时提出的问题，用文字回答。点击标题展开。</p>
+    <details class="story">
+      <summary>训练器的发牌速度和真实赌场一样吗？</summary>
+      <p>就发牌本身来说，大致一样。在“正常”速度下，多人桌大约每 0.4 秒发一张牌，所以满桌开局的十六张牌约需六秒半。熟练的牌靴荷官大致就是这个速度，手快的更接近训练器的“快”档。</p>
+      <p><b>真实的一轮总体上长得多。</b>常被引用的数字是：七人满桌每小时约 50 到 60 轮，算上洗牌、赔付和慢吞吞的玩家，每轮超过一分钟；单挑则每小时约 200 轮。训练器里的电脑玩家每个动作约一秒，所以满桌一轮约 13 秒，再加上你自己思考的时间。牌与牌之间的空闲比赌场里少得多。</p>
+      <p><b>有的方面更难，有的方面更容易。</b>这里的牌一张一张地来，没有干扰。真实的荷官开局发牌很快，你要一眼扫完整桌的牌，周围还有筹码、聊天和赌场主管。如果你在“快”档下能从容地保持计数，上真实牌桌就绰绰有余了。</p>
+      <p><b>哪些要自己算。</b>不用管其他玩家的点数：算牌只需要每张牌落下时的计数值，一张 10 挨着一张 5 正好抵消。自己的点数要记住，因为你的打法取决于它。庄家的点数和输赢结算交给荷官，但要看一眼自己的赔付，尤其是软牌和黑杰克。当重新加点数和保持流水数顾不过来时，先保住流水数：点数可以再从桌面上读出来，丢掉的计数却找不回来。</p>
+    </details>
     <details class="story">
       <summary>什么是期望值（EV）？</summary>
       <p>EV 即期望值：如果在完全相同的局面下反复采取该动作许多次，由庄家打完这手牌、剩余的牌从当前牌靴中抽取，你平均每单位原始注额会赢或输的金额。例如在新牌靴下硬 13 对庄家 4：</p>

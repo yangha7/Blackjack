@@ -179,7 +179,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.3 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.4 · 2026-12-01</span>
 </header>
 <main>
 
@@ -501,6 +501,21 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <p class="small">But at +1 and +2 the edge is only a fraction of a percent, so a maximum bet there buys a little profit with a lot of variance. Maximum from +2 earns 1.6 times what the ramp does at 1.5 times the standard deviation, which takes roughly twice the bankroll for the same risk of going broke. The last column is profit per unit of risk, and there the ramp is best: it saves the big bets for the counts where the edge is big. A single jump from 1 to 8 units is also the clearest signal a counter can give the casino. With a deep bankroll and nobody watching, jump early; otherwise ramp.</p>
   </div>
   <div class="panel">
+    <h3>What does a miscount cost?</h3>
+    <p class="small">Less than you would fear. The same Hi-Lo player with the 1–8 doubling ramp, over 40M simulated rounds, betting from a running count that is wrong by one or two. Only the bets use the wrong count; index plays and insurance still use the true one.</p>
+    <div class="chart-wrap"><table class="chart"><tr><th>Running count used for betting</th><th>Win rate per round</th><th>Change</th><th>SD per round</th></tr>
+      <tr><td class="H" style="text-align:left">Accurate</td><td style="background:var(--c-d);color:var(--c-text)">+1.02%</td><td class="H">–</td><td class="H">2.46</td></tr>
+      <tr><td class="H" style="text-align:left">One slip of 1 per shoe, at a random moment, either direction</td><td style="background:var(--c-d);color:var(--c-text)">+1.01%</td><td class="H">none measurable</td><td class="H">2.47</td></tr>
+      <tr><td class="H" style="text-align:left">One slip of 2 per shoe, at a random moment, either direction</td><td style="background:var(--c-d);color:var(--c-text)">+1.01%</td><td class="H">none measurable</td><td class="H">2.51</td></tr>
+      <tr><td class="H" style="text-align:left">Too low by 1 for the whole shoe</td><td style="background:var(--c-d);color:var(--c-text)">+0.84%</td><td class="H">−17%</td><td class="H">2.25</td></tr>
+      <tr><td class="H" style="text-align:left">Too low by 2 for the whole shoe</td><td style="background:var(--c-d);color:var(--c-text)">+0.69%</td><td class="H">−32%</td><td class="H">2.06</td></tr>
+      <tr><td class="H" style="text-align:left">Too high by 1 for the whole shoe</td><td style="background:var(--c-d);color:var(--c-text)">+1.19%</td><td class="H">+17%</td><td class="H">2.68</td></tr>
+      <tr><td class="H" style="text-align:left">Too high by 2 for the whole shoe</td><td style="background:var(--c-d);color:var(--c-text)">+1.35%</td><td class="H">+33%</td><td class="H">2.92</td></tr>
+    </table></div>
+    <p class="small">A random slip washes out: it is as likely to leave you too high as too low, and on average it happens halfway through the shoe. Counting too low costs profit, because you bet less than you should on good shoes, yet two cards low on every shoe still keeps about two thirds of the win rate. Counting too high does not cost profit at all; it adds risk, the same trade as betting the maximum earlier. The error is small because with three or four decks left a running count that is off by 2 moves the true count by only about half a point. It matters most near the end of the shoe.</p>
+    <p class="small">So do not freeze over a card you think you missed. Take your best guess, lean low if you want less risk, and carry on. What really hurts is losing the count altogether, or errors that pile up in one direction.</p>
+  </div>
+  <div class="panel">
     <h3>What if you could see cards you should not?</h3>
     <p class="small">Same rules and engine, 1M rounds per row, flat bets unless stated, other seats at a four-player table playing basic strategy. A player who sees the next card off the shoe, the dealer's hole card, or both, and plays each hand by expected value with that knowledge. "Differs from basic" is the share of decisions where the chart answer was overridden. Both powers correspond to real cheating methods that casinos prosecute; this is a thought experiment.</p>
     <div class="chart-wrap" id="facts-sp"></div>
@@ -552,6 +567,13 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   <div class="panel">
     <h3>Stories and explanations</h3>
     <p class="small">Questions that came up while building this trainer, answered in prose. Click a title to expand it.</p>
+    <details class="story">
+      <summary>Is the trainer's dealing speed like a real casino?</summary>
+      <p>For the dealing itself, roughly yes. At normal speed the Table tab deals a card about every 0.4 seconds, so the opening sixteen cards at a full table take about six and a half seconds. A competent shoe dealer works in that range, and a quick one is closer to the trainer's fast setting.</p>
+      <p><b>A real round is much longer overall.</b> The commonly quoted pace for a full seven-player table is about 50 to 60 rounds an hour, more than a minute a round once shuffling, payouts and slow players are included; heads-up it is around 200. The trainer's computer players take about a second per action, so a full-table round lasts about 13 seconds plus your own thinking. You get far less dead time between cards than in a casino.</p>
+      <p><b>Harder in one way, easier in another.</b> Here the cards arrive one at a time with no distractions. A real dealer puts the opening deal down quickly and you count a whole layout in one sweep, with chips, talk and a pit boss around you. If you can hold the count comfortably at the fast setting, you have margin to spare at a real table.</p>
+      <p><b>What to add up yourself.</b> Ignore the other players' totals: for the count you only need each card's value as it lands, and a ten beside a five simply cancels. Keep your own total, since your play depends on it. Let the dealer total their own hand and settle the bets, but glance at your own payouts, especially soft hands and blackjacks. When re-adding a hand competes with holding the running count, hold the count: a total can be read again from the felt, a lost count cannot.</p>
+    </details>
     <details class="story">
       <summary>What does EV mean?</summary>
       <p>EV is expected value: the average amount you would win or lose per unit of your original bet if you took that action in exactly this situation many times, with the dealer finishing the hand and the remaining cards drawn from the current shoe. For example, hard 13 against a dealer 4 at a fresh shoe:</p>
