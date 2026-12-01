@@ -179,7 +179,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.5 · 2026-12-01</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.6 · 2026-12-01</span>
 </header>
 <main>
 
@@ -299,7 +299,15 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <span><button data-mult="1">最小注</button><button data-mult="2">×2</button><button data-mult="4">×4</button><button data-mult="8">×8</button><button data-mult="16">×16</button></span>
       <button id="t-bet-suggest">按提示下注</button>
       <span id="t-bet-hint" class="small"></span>
+      <button id="t-quiz-now">检查我的计数</button>
       <button class="primary" id="t-deal">发牌</button>
+    </div>
+    <div class="betrow hidden" id="t-quiz-row">
+      <b>计数检查</b>
+      <span id="tq-hilo"><label>Hi-Lo 流水数 <input type="number" id="tq-rc" step="1"></label> <label>Hi-Lo 真数 <input type="number" id="tq-tc" step="0.5"></label> <span class="small">（选填）</span></span>
+      <span id="tq-acefive"><label>Ace-Five 计数 <input type="number" id="tq-af" step="1"></label></span>
+      <button class="primary" id="tq-submit">检查</button>
+      <button id="tq-skip">跳过</button>
     </div>
     <div class="actions hidden" id="t-action-row">
       <button data-act="H">要牌</button>
@@ -317,6 +325,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <div class="msg" id="t-msg">用每个座位上的下拉菜单选择谁坐在那里，设好注额后按“发牌”。</div>
     <div class="playopts small">
       <label><input type="checkbox" id="t-hint"> 按计数提示下注</label>
+      <label title="多久问一次在“设置”里定：每 N 手询问一次计数"><input type="checkbox" id="t-quiz"> 算牌测验</label>
     </div>
     <p class="small">按键：H 要牌，S 停牌，D 加倍，P 分牌，R 投降，N / Enter 发牌，Y / N 保险。</p>
   </div>
@@ -338,6 +347,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <div class="stat"><span>全桌：赢 / 输 / 平</span><b id="tst-all">0 / 0 / 0</b></div>
       <div class="stat"><span>净胜</span><b id="tst-net">0</b></div>
       <div class="stat"><span>策略正确率</span><b id="tst-strat">–</b></div>
+      <div class="stat"><span>算牌测验正确率</span><b id="tst-quiz">–</b></div>
       <div class="stat"><span>保险决策</span><b id="tst-ins">–</b></div>
       <div style="margin-top:8px"><button id="t-reset-stats">重置统计</button></div>
     </div>
@@ -2272,7 +2282,7 @@ function renderFacts() {
 const SEAT_LABEL = { empty: '空位', other: '电脑', you: '你' };
 const SEATS = 7, MAX_SPOTS = 3;
 let TS = load('bj.table', { seats: ['other', 'empty', 'other', 'you', 'empty', 'other', 'empty'], speed: 800 });
-const TSTATS0 = { rounds: 0, won: 0, lost: 0, push: 0, allWon: 0, allLost: 0, allPush: 0, net: 0, decisions: 0, correct: 0, ins: 0, insCorrect: 0 };
+const TSTATS0 = { rounds: 0, won: 0, lost: 0, push: 0, allWon: 0, allLost: 0, allPush: 0, net: 0, decisions: 0, correct: 0, ins: 0, insCorrect: 0, quizzes: 0, quizCorrect: 0 };
 let tStats = load('bj.tablestats', TSTATS0);
 let tBank = load('bj.tablebank', { bankroll: S.bankroll }).bankroll;
 // phase: bet | dealing | insurance | play | others | dealer | done. `gen` is bumped to abandon a
@@ -2280,7 +2290,8 @@ let tBank = load('bj.tablebank', { bankroll: S.bankroll }).bankroll;
 const T = { shoe: [], rc: 0, af: 0, cut: 0, needShuffle: true, midShuffle: false, dealer: [], holeHidden: true,
             spots: [], phase: 'bet', active: null, activeSpot: null, bet: S.minBet, log: [], lastAnalysis: null, gen: 0, resolve: null,
             fresh: [],     // cards drawn and chip stacks moved in the latest step, which the next render animates
-            discards: 0, peek: false };   // cards in the discard tray; whether its exact figure is showing
+            discards: 0, peek: false,
+            quiz: false };   // the count check is showing in place of the bet row   // cards in the discard tray; whether its exact figure is showing
 
 function tShuffle() {
   T.shoe = []; T.rc = 0; T.af = 0; T.needShuffle = false; T.discards = 0;
@@ -2417,7 +2428,44 @@ function tGrade(s, h, a, opts) {
   return ok;
 }
 
+// Count check between rounds: every S.quizEvery rounds while the box is ticked, or on demand. It
+// sits in the page, not in a dialog, so the table and the discard tray stay readable.
+function tQuizDue() {
+  return TS.quiz !== false && countingOn() && S.quizEvery > 0 && tStats.rounds % S.quizEvery === 0 && !T.needShuffle;
+}
+function tQuizOpen() {
+  if ((T.phase !== 'bet' && T.phase !== 'done') || !countingOn() || T.needShuffle) return;
+  T.quiz = true; tRender();
+  if (!tNarrow()) (hasHiLo() ? $('tq-rc') : $('tq-af')).focus();   // on a phone the keyboard would cover the tray
+}
+function tQuizSubmit() {
+  let ok = true;
+  const lines = [];
+  if (hasHiLo()) {
+    const rc = parseInt($('tq-rc').value, 10);
+    if (Number.isNaN(rc)) { $('tq-rc').focus(); return; }
+    const tcAns = parseFloat($('tq-tc').value), decks = tDecksRemaining(), tc = T.rc / decks;
+    const rcOk = rc === T.rc;
+    ok = ok && rcOk;
+    lines.push((rcOk ? '✓ ' : `✗ 你答的是 ${rc}。`) + `Hi-Lo 流水数是 ${T.rc}。`);
+    // read off the tray, the decks left are an estimate, so the true count is allowed one point either way
+    lines.push((Number.isNaN(tcAns) ? '' : Math.abs(tcAns - tc) <= 1 ? '✓ ' : `✗ 你答的是 ${tcAns}。`) + `真数是 ${fmtTc(tc)}：${T.rc} ÷ 剩余 ${decks} 副。`);
+  }
+  if (hasAceFive()) {
+    const af = parseInt($('tq-af').value, 10);
+    if (Number.isNaN(af)) { $('tq-af').focus(); return; }
+    const afOk = af === T.af;
+    ok = ok && afOk;
+    lines.push((afOk ? '✓ ' : `✗ 你答的是 ${af}。`) + `Ace-Five 计数是 ${T.af}。`);
+  }
+  tStats.quizzes = (tStats.quizzes || 0) + 1; if (ok) tStats.quizCorrect = (tStats.quizCorrect || 0) + 1;
+  save('bj.tablestats', tStats);
+  T.quiz = false;
+  T.log.push('计数检查\n' + lines.join('\n'));
+  tShowLog(null, ok ? 'good' : 'bad'); tRender();
+}
 async function tDealRound() {
+  if (T.quiz) return;   // answer or skip the count check first
   if (T.phase !== 'bet' && T.phase !== 'done') return;
   const mine = tMine(), n = mine.length;
   if (!n) { tSetMsg('把一个座位设为“你”即可入座。', 'bad'); return; }
@@ -2526,6 +2574,7 @@ function tSettle() {
   tStats.rounds++; tStats.net += net;
   tBank = Math.round(tBank * 100) / 100;
   T.phase = 'done';
+  T.quiz = tQuizDue();
   if (S.decks) T.discards = 52 * S.decks - T.shoe.length;   // the dealer collects the round into the tray
   if (T.midShuffle) lines.push('牌靴在这一手中途用完并已重洗；计数从 0 重新开始。');
   if (T.shoe.length <= T.cut) { T.needShuffle = true; lines.push('已到切牌位：下一手前洗牌。'); }
@@ -2556,7 +2605,7 @@ function tAbort() {
   if (T.phase !== 'bet' && T.phase !== 'done') {
     for (const s of T.spots) if (s.who === 'you') for (const x of s.hands) tBank += (x.surrendered ? x.bet / 2 : x.bet) + x.insured;
   }
-  T.gen++; T.resolve = null; T.spots = []; T.dealer = []; T.phase = 'bet'; T.active = T.activeSpot = null; T.lastAnalysis = null; T.log = []; T.fresh = [];
+  T.gen++; T.resolve = null; T.spots = []; T.dealer = []; T.phase = 'bet'; T.active = T.activeSpot = null; T.lastAnalysis = null; T.log = []; T.fresh = []; T.quiz = false;
 }
 
 function tSuggestedBet() {   // the Play-tab ramps, raised to the multi-spot minimum
@@ -2681,7 +2730,13 @@ function tRender() {
   $('t-count-info').textContent = S.showCount ? tCountText() : '';
   $('t-bankroll-info').textContent = `多人桌资金：${tBank}`;
 
-  $('t-bet-row').classList.toggle('hidden', !editable);
+  $('t-bet-row').classList.toggle('hidden', !editable || T.quiz);
+  const quizOpen = editable && T.quiz;
+  if (quizOpen && $('t-quiz-row').classList.contains('hidden')) for (const id of ['tq-rc', 'tq-tc', 'tq-af']) $(id).value = '';
+  $('t-quiz-row').classList.toggle('hidden', !quizOpen);
+  $('tq-hilo').classList.toggle('hidden', !hasHiLo()); $('tq-acefive').classList.toggle('hidden', !hasAceFive());
+  $('t-quiz-now').classList.toggle('hidden', !countingOn());
+  $('t-quiz-now').disabled = T.needShuffle;
   $('t-action-row').classList.toggle('hidden', T.phase !== 'play');
   $('t-insurance-row').classList.toggle('hidden', T.phase !== 'insurance');
   $('t-bet-hint').textContent = S.hints && editable ? tBetHint() : '';
@@ -2697,6 +2752,7 @@ function tRender() {
   $('tst-all').textContent = `${tStats.allWon} / ${tStats.allLost} / ${tStats.allPush}` + tWinShare(tStats.allWon, tStats.allLost, tStats.allPush);
   $('tst-net').textContent = (tStats.net >= 0 ? '+' : '') + tStats.net;
   $('tst-strat').textContent = tStats.decisions ? `${tStats.correct} / ${tStats.decisions} (${Math.round(100 * tStats.correct / tStats.decisions)}%)` : '–';
+  $('tst-quiz').textContent = tStats.quizzes ? `${tStats.quizCorrect || 0} / ${tStats.quizzes}` : '–';
   $('tst-ins').textContent = tStats.ins ? `${tStats.insCorrect} / ${tStats.ins}` : '–';
   tRenderAnalysis();
 }
@@ -2723,6 +2779,11 @@ document.querySelectorAll('#t-action-row button').forEach(b => b.onclick = () =>
 document.querySelectorAll('#t-insurance-row button').forEach(b => b.onclick = () => { if (T.phase === 'insurance') tInput(b.dataset.ins === '1'); });
 $('t-tray').onclick = () => { T.peek = !T.peek; tRenderTray(); };
 $('t-speed').onchange = () => { TS.speed = +$('t-speed').value; save('bj.table', TS); };
+$('t-quiz').onchange = () => { TS.quiz = $('t-quiz').checked; save('bj.table', TS); };
+$('t-quiz-now').onclick = tQuizOpen;
+$('tq-submit').onclick = tQuizSubmit;
+$('tq-skip').onclick = () => { T.quiz = false; tRender(); };
+for (const id of ['tq-rc', 'tq-tc', 'tq-af']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') tQuizSubmit(); });
 $('t-animate').onchange = () => { TS.animate = $('t-animate').checked; save('bj.table', TS); };
 // The bet hint can be switched from either table without a trip to Settings.
 for (const id of ['p-hint', 't-hint']) $(id).onchange = () => {
@@ -2773,7 +2834,7 @@ $('bet').value = S.minBet;
 renderChart(); render(); renderDrillStats(); renderCdStats();
 if (!Array.isArray(TS.seats) || TS.seats.length !== SEATS) TS.seats = ['other', 'empty', 'other', 'you', 'empty', 'other', 'empty'];
 if (![1400, 800, 400, 0].includes(TS.speed)) TS.speed = 800;   // speeds saved by v1.14 used other values
-$('t-animate').checked = TS.animate !== false;
+$('t-animate').checked = TS.animate !== false; $('t-quiz').checked = TS.quiz !== false;
 $('t-speed').value = String(TS.speed); $('t-bet').value = tMinBet(tMine().length);
 tRender();
 </script>
