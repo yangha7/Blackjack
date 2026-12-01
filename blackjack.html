@@ -179,7 +179,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.4 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.5 · 2026-12-01</span>
 </header>
 <main>
 
@@ -418,8 +418,10 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     </div>
     <div class="actions">
       <label>Cards <input type="number" id="cd-n" value="26" min="4" max="416"></label>
-      <label>ms/card <input type="number" id="cd-ms" value="700" min="100" step="50"></label>
-      <label>Cards at once <select id="cd-group"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+      <label>Speed <select id="cd-speed"><option value="700">slow</option><option value="400">normal</option><option value="200">fast</option><option value="custom">custom</option></select></label>
+      <label id="cd-ms-label" class="hidden">ms/card <input type="number" id="cd-ms" value="700" min="100" step="50"></label>
+      <label><input type="checkbox" id="cd-animate" checked> Animation</label>
+      <label>Cards at once <select id="cd-group"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>
       <label>System <select id="cd-system"><option value="hilo">Hi-Lo</option><option value="acefive">Ace-Five</option></select></label>
       <label><input type="checkbox" id="cd-bet" checked> Ask for the bet</label>
       <button class="primary" id="cd-start">Start</button>
@@ -1881,7 +1883,11 @@ function renderCdStats() {
 }
 $('cd-start').onclick = () => {
   if (cdRun) clearTimeout(cdRun.timer);
-  const n = Math.max(4, +$('cd-n').value || 26), ms = Math.max(100, +$('cd-ms').value || 700), group = +$('cd-group').value;
+  const n = Math.max(4, +$('cd-n').value || 26), group = +$('cd-group').value;
+  // slow / normal / fast are the Table tab's dealing pace per card; custom takes the typed figure
+  const ms = $('cd-speed').value === 'custom' ? Math.max(100, +$('cd-ms').value || 700) : +$('cd-speed').value;
+  const animate = $('cd-animate').checked;
+  $('count-cards').style.setProperty('--deal-ms', Math.round(Math.min(350, ms * 0.45)) + 'ms');
   const deck = [];
   for (let d = 0; d < Math.ceil(n / 52); d++) for (const s of SUITS) for (const r of RANKS) deck.push({ rank: r, suit: s });
   for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
@@ -1909,7 +1915,7 @@ $('cd-start').onclick = () => {
       $('cd-answer-row').classList.remove('hidden'); $('cd-answer').value = ''; $('cd-answer').focus();
       return;
     }
-    for (let k = 0; k < group && cdRun.i < cards.length; k++, cdRun.i++) box.appendChild(cardEl(cards[cdRun.i], 'flash'));
+    for (let k = 0; k < group && cdRun.i < cards.length; k++, cdRun.i++) box.appendChild(cardEl(cards[cdRun.i], animate ? 'flash deal-in' : 'flash'));
     $('count-progress').textContent = `${cdRun.i} / ${cards.length}`;
     cdRun.timer = setTimeout(step, ms * group);
   };
@@ -1949,6 +1955,16 @@ $('cd-submit').onclick = () => {
   cdRun = null;
 };
 ['cd-answer', 'cd-tc', 'cd-betans'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('cd-submit').click(); }));
+// Speed and animation choices are remembered between visits.
+const cdOpts = load('bj.cdopts', { speed: '400', ms: 700, animate: true });
+function cdOptsChanged() {
+  cdOpts.speed = $('cd-speed').value; cdOpts.ms = +$('cd-ms').value || 700; cdOpts.animate = $('cd-animate').checked;
+  $('cd-ms-label').classList.toggle('hidden', cdOpts.speed !== 'custom');
+  save('bj.cdopts', cdOpts);
+}
+$('cd-speed').value = cdOpts.speed; $('cd-ms').value = cdOpts.ms; $('cd-animate').checked = cdOpts.animate;
+$('cd-ms-label').classList.toggle('hidden', cdOpts.speed !== 'custom');
+for (const id of ['cd-speed', 'cd-ms', 'cd-animate']) $(id).onchange = cdOptsChanged;
 $('cd-reset').onclick = () => { cdStats = { rounds: 0, ok: 0, best: null, bets: 0, betOk: 0 }; save('bj.countdrill', cdStats); renderCdStats(); };
 
 // ---------------------------------------------------------------- settings

@@ -122,7 +122,9 @@ const PAIRS = [
 
   // ---------------------------------------------------------------- count drill markup
   ['<label>Cards <input type="number" id="cd-n"', '<label>张数 <input type="number" id="cd-n"'],
-  ['<label>ms/card <input', '<label>毫秒/张 <input'],
+  ['<label>Speed <select id="cd-speed"><option value="700">slow</option><option value="400">normal</option><option value="200">fast</option><option value="custom">custom</option></select></label>', '<label>速度 <select id="cd-speed"><option value="700">慢</option><option value="400">正常</option><option value="200">快</option><option value="custom">自定义</option></select></label>'],
+  ['<label id="cd-ms-label" class="hidden">ms/card <input', '<label id="cd-ms-label" class="hidden">毫秒/张 <input'],
+  ['<label><input type="checkbox" id="cd-animate" checked> Animation</label>', '<label><input type="checkbox" id="cd-animate" checked> 动画</label>'],
   ['<label>Cards at once <select', '<label>每次张数 <select'],
   ['<label>System <select id="cd-system">', '<label>系统 <select id="cd-system">'],
   ['<button class="primary" id="cd-start">Start</button>', '<button class="primary" id="cd-start">开始</button>'],
