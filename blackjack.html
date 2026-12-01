@@ -101,7 +101,7 @@ label { display: inline-flex; align-items: center; gap: 6px; }
 .story td:first-child, .story th:first-child { text-align: left; }
 /* Table tab: seat 1 (first base) sits on the right, as seen from the players' side. */
 .tseats { display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; align-items: flex-start; }
-.tseat { flex: 1 1 80px; min-width: 80px; min-height: 128px; border: 1px dashed rgba(255,255,255,.4); border-radius: 8px; padding: 4px; font-size: 12px; }
+.tseat { flex: 1 1 80px; min-width: 80px; min-height: 168px; border: 1px dashed rgba(255,255,255,.4); border-radius: 8px; padding: 4px; font-size: 12px; }
 .tseat.empty { opacity: .55; }
 .tseat.you { border: 2px solid #ffd766; }
 .tseat-head { display: block; width: 100%; padding: 3px 4px; font-size: 12px; text-align: center; background: rgba(0,0,0,.3); color: inherit; border: 0; border-radius: 4px; }
@@ -111,7 +111,26 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 /* A dealt card slides in from the shoe side; --deal-ms follows the dealing speed. */
 @keyframes deal-in { from { transform: translate(36px, -64px) rotate(10deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .card.deal-in { animation: deal-in var(--deal-ms, 300ms) ease-out; }
-@media (prefers-reduced-motion: reduce) { .card.deal-in { animation: none; } }
+/* Chips: each stack is seen from the side, one ellipse per chip, with its amount underneath. */
+.chips { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px 6px; min-height: 34px; margin-top: 4px; }
+.chipstack { display: inline-flex; flex-direction: column-reverse; align-items: center; }
+.chipstack i { display: block; width: 22px; height: 9px; margin-top: -4px; border-radius: 50%; background: var(--chip); border: 1px solid rgba(255,255,255,.8); box-shadow: inset 0 0 0 2px rgba(255,255,255,.3); }
+.chipstack b { font-size: 10px; font-weight: 600; margin-top: 1px; }
+@keyframes chip-in { from { transform: translateY(26px); opacity: 0; } to { transform: none; opacity: 1; } }      /* from the player */
+@keyframes chip-pay { from { transform: translateY(-80px); opacity: 0; } to { transform: none; opacity: 1; } }   /* from the dealer */
+@keyframes chip-take { from { transform: none; opacity: 1; } to { transform: translateY(-80px); opacity: 0; } }  /* to the dealer */
+.chipstack.chip-in { animation: chip-in var(--deal-ms, 300ms) ease-out; }
+.chipstack.chip-pay { animation: chip-pay var(--deal-ms, 300ms) ease-out; }
+.chipstack.chip-take { animation: chip-take var(--deal-ms, 300ms) ease-in forwards; }
+/* Discard tray: the pile grows from the bottom past one mark per deck. */
+.tdealer { display: flex; gap: 12px; align-items: flex-start; }
+.tdealer > :first-child { flex: 1; min-width: 0; }
+.tray { flex: none; text-align: center; font-size: 11px; cursor: pointer; }
+.tray-box { position: relative; width: 40px; margin: 0 22px 2px 0; border: 2px solid rgba(255,255,255,.75); border-top: 0; border-radius: 0 0 4px 4px; background: rgba(0,0,0,.25); }
+.tray-pile { position: absolute; left: 0; right: 0; bottom: 0; background: repeating-linear-gradient(to top, #f6f6f6 0 1px, #b9b9b9 1px 2px); }
+.tray-mark { position: absolute; left: 100%; width: 8px; border-top: 2px solid rgba(255,255,255,.9); }
+.tray-mark span { position: absolute; left: 11px; top: -8px; }
+@media (prefers-reduced-motion: reduce) { .card.deal-in, .chipstack.chip-in, .chipstack.chip-pay { animation: none; } .chipstack.chip-take { animation: none; visibility: hidden; } }
 .thand { margin-top: 6px; padding: 3px; border-radius: 6px; }
 .thand.active { outline: 2px solid #ffd766; }
 .thand .cards { display: flex; flex-wrap: wrap; row-gap: 2px; min-height: 46px; padding-left: 14px; }
@@ -139,7 +158,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v1.17 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.0 · 2026-12-01</span>
 </header>
 <main>
 
@@ -238,8 +257,13 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 <div class="layout">
   <div>
     <div class="felt">
-      <div class="label">Dealer <span id="t-dealer-total"></span></div>
-      <div class="hand" id="t-dealer-hand"></div>
+      <div class="tdealer">
+        <div>
+          <div class="label">Dealer <span id="t-dealer-total"></span></div>
+          <div class="hand" id="t-dealer-hand"></div>
+        </div>
+        <div class="tray" id="t-tray"></div>
+      </div>
       <div class="tseats" id="t-seats"></div>
       <div class="infobar">
         <span id="t-rules-info"></span>
@@ -280,6 +304,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <div class="panel">
       <h3>Table</h3>
       <p class="small" style="margin-top:0">Seven seats; seat 1 is dealt and played first. Between hands, the menu at the top of each seat sets it to empty, a computer player, or you. The computer players bet the minimum and play basic strategy, one card at a time and with every card face up, so you can keep the count as at a real table.</p>
+      <p class="small">The discard tray beside the dealer holds the cards already played, with a mark for each deck. Read the pile against the marks to judge how many decks are left, then divide the running count by that to get the true count. The pile grows when a round is settled. Click the tray to check your estimate.</p>
       <p class="small">To play more than one spot, take a seat next to yours, up to three in a row. Each spot then needs at least twice the table minimum, the usual casino rule. Rules, minimum bet and counting options come from Settings; the bankroll here is separate from the Play tab.</p>
       <label class="small">Dealing speed <select id="t-speed"><option value="1400">slow</option><option value="800">normal</option><option value="400">fast</option><option value="0">instant</option></select></label>
       <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="t-shuffle">Shuffle</button><button id="t-reset">New shoe + bankroll</button></div>
@@ -998,6 +1023,10 @@ function makeExactAnalyzer(S) {
     return ev;
   }
   function actions(counts0, t, soft, up, opts) {
+    // The memos are keyed by shoe composition, which changes with every card, so in play they are
+    // rarely hit again and only grow: about 2000 entries per decision, until the page runs out of
+    // memory. Dropping them between calls once they are large costs nothing but a recomputation.
+    if (dealerMemo.size + playerMemo.size > 300000) { dealerMemo.clear(); playerMemo.clear(); }
     counts = counts0.slice(); total = 0;
     for (let v = 1; v <= 10; v++) total += counts[v];
     const out = { S: standEV(t, dealerDist(up)) };
@@ -2178,10 +2207,11 @@ let tBank = load('bj.tablebank', { bankroll: S.bankroll }).bankroll;
 // round in progress; `resolve` is the pending promise of a decision the round is waiting on.
 const T = { shoe: [], rc: 0, af: 0, cut: 0, needShuffle: true, midShuffle: false, dealer: [], holeHidden: true,
             spots: [], phase: 'bet', active: null, activeSpot: null, bet: S.minBet, log: [], lastAnalysis: null, gen: 0, resolve: null,
-            fresh: [] };   // cards drawn in the latest step, which the next render animates
+            fresh: [],     // cards drawn and chip stacks moved in the latest step, which the next render animates
+            discards: 0, peek: false };   // cards in the discard tray; whether its exact figure is showing
 
 function tShuffle() {
-  T.shoe = []; T.rc = 0; T.af = 0; T.needShuffle = false;
+  T.shoe = []; T.rc = 0; T.af = 0; T.needShuffle = false; T.discards = 0;
   if (S.decks === 0) { T.cut = -1; return; }   // infinite: nothing to shuffle
   for (let d = 0; d < S.decks; d++) for (const s of SUITS) for (const r of RANKS) T.shoe.push({ rank: r, suit: s });
   for (let i = T.shoe.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [T.shoe[i], T.shoe[j]] = [T.shoe[j], T.shoe[i]]; }
@@ -2255,7 +2285,10 @@ function tBasic(s, h) {
   const o = tOptions(s, h), a = basicAction(h.cards, T.dealer[0], o);
   return tAllowed(o, a) ? a : o.canHit && handTotal(h.cards).total < 17 ? 'H' : 'S';
 }
-const tNewHand = (bet, card, fromSplit, splitAces) => ({ cards: card ? [card] : [], bet, fromSplit: !!fromSplit, splitAces: !!splitAces, doubled: false, surrendered: false, bust: false, done: false, insured: 0, result: '' });
+const tNewHand = (bet, card, fromSplit, splitAces) => ({ cards: card ? [card] : [], bet, fromSplit: !!fromSplit, splitAces: !!splitAces, doubled: false, surrendered: false, bust: false, done: false, insured: 0, result: '',
+  stacks: [{ amount: bet }], chipMove: 0 });   // chip stacks on the hand's bet spot; what settling does to them
+// Put a stack on a hand's spot; `pay` marks one that comes from the dealer.
+function tChip(h, amount, pay) { const st = { amount, pay: !!pay }; h.stacks.push(st); T.fresh.push(st); }
 function tApply(s, hi, a) {
   const h = s.hands[hi], pay = x => { if (s.who === 'you') tBank -= x; };
   if (a === 'H') {
@@ -2265,7 +2298,7 @@ function tApply(s, hi, a) {
   } else if (a === 'S') {
     h.done = true;
   } else if (a === 'D') {
-    pay(h.bet); h.bet *= 2; h.doubled = true;
+    pay(h.bet); tChip(h, h.bet); h.bet *= 2; h.doubled = true;
     h.cards.push(tDraw(true));
     if (handTotal(h.cards).total > 21) h.bust = true;
     h.done = true;
@@ -2273,6 +2306,7 @@ function tApply(s, hi, a) {
     pay(h.bet);
     const aces = h.cards[0].rank === 'A';
     const h2 = tNewHand(h.bet, h.cards[1], true, aces);
+    T.fresh.push(h2.stacks[0]);
     h.cards = [h.cards[0]]; h.fromSplit = true; h.splitAces = aces;
     s.hands.splice(hi + 1, 0, h2);
     h.cards.push(tDraw(true)); h2.cards.push(tDraw(true));
@@ -2280,6 +2314,7 @@ function tApply(s, hi, a) {
     else for (const x of [h, h2]) if (handTotal(x.cards).total === 21) x.done = true;
   } else if (a === 'R') {
     pay(-h.bet / 2); h.surrendered = true; h.done = true;
+    h.stacks = [{ amount: h.bet / 2 }];   // the dealer keeps half
   }
 }
 // Grade one of your decisions against basic strategy (or the index play), as the Play tab does.
@@ -2319,8 +2354,10 @@ async function tDealRound() {
   tBank -= bet * n;
   T.spots = TS.seats.map((who, seat) => ({ who, seat })).filter(s => s.who !== 'empty')
     .map(s => Object.assign(s, { hands: [tNewHand(s.who === 'you' ? bet : S.minBet)] }));
-  T.dealer = []; T.holeHidden = true; T.phase = 'dealing'; T.active = T.activeSpot = null;
+  T.dealer = []; T.holeHidden = true; T.phase = 'dealing'; T.active = T.activeSpot = null; T.peek = false;
+  T.fresh = T.spots.map(s => s.hands[0].stacks[0]);
   tShowLog(); tRender();
+  await tPause(0.8); if (stale()) return;
   for (let pass = 0; pass < 2; pass++) {
     for (const s of T.spots) { T.fresh = []; s.hands[0].cards.push(tDraw(true)); tRender(); await tPause(0.5); if (stale()) return; }
     T.fresh = []; T.dealer.push(tDraw(pass === 0)); tRender(); await tPause(0.5); if (stale()) return;
@@ -2376,7 +2413,7 @@ async function tDealRound() {
       T.fresh = []; T.dealer.push(tDraw(true)); tRender();
     }
   }
-  tSettle();
+  await tSettle();
 }
 
 function tSettle() {
@@ -2399,6 +2436,8 @@ function tSettle() {
     else if (t < d) { result = 'lose'; delta = -h.bet; }
     else { result = 'push'; payout = h.bet; tally = 'push'; }
     h.result = result;
+    // chips: a win is paid beside the bet, a loss is taken, a push or a surrender leaves the spot as it is
+    h.chipMove = h.surrendered || tally === 'push' ? 0 : tally === 'won' ? (natural ? h.bet * S.bjPays : h.bet) : -1;
     tStats[{ won: 'allWon', lost: 'allLost', push: 'allPush' }[tally]]++;
     if (s.who !== 'you') return;
     if (h.insured) {
@@ -2411,12 +2450,30 @@ function tSettle() {
   tStats.rounds++; tStats.net += net;
   tBank = Math.round(tBank * 100) / 100;
   T.phase = 'done';
+  if (S.decks) T.discards = 52 * S.decks - T.shoe.length;   // the dealer collects the round into the tray
   if (T.midShuffle) lines.push('Shoe ran out mid-hand and was reshuffled; the count restarted from 0.');
   if (T.shoe.length <= T.cut) { T.needShuffle = true; lines.push('Cut card reached: shuffle before next hand.'); }
   T.log.push(lines.join('\n') + `\nNet this round: ${net >= 0 ? '+' : ''}${net}`);
   tShowLog(null, net > 0 ? 'good' : net < 0 ? 'bad' : '');
   save('bj.tablestats', tStats); save('bj.tablebank', { bankroll: tBank });
   tRender();
+  return tMoveChips();
+}
+// The money is already settled; this only shows it, seat by seat from third base back to first.
+// A new deal bumps T.gen and so cuts it short.
+async function tMoveChips() {
+  const gen = T.gen;
+  for (const s of T.spots.slice().reverse()) {
+    T.fresh = [];
+    for (const x of s.hands) {
+      if (x.chipMove > 0) tChip(x, x.chipMove, true);
+      else if (x.chipMove < 0) for (const st of x.stacks) { st.taken = true; T.fresh.push(st); }
+    }
+    if (!T.fresh.length) continue;
+    tRender();
+    await tPause(0.6); if (gen !== T.gen) return;
+  }
+  T.fresh = [];
 }
 // Stop a round in progress and hand back what is still staked on it.
 function tAbort() {
@@ -2451,6 +2508,34 @@ function tCountText() {
 }
 const tTotalText = cards => { const { total, soft } = handTotal(cards); return (soft && total !== 21 ? 'soft ' : '') + total; };
 
+const CHIP_COLORS = [[500, '#6a3d9a'], [100, '#222'], [25, '#2e8b57'], [5, '#c62f2a'], [2.5, '#e88ab0'], [1, '#f3f0ea'], [0.5, '#d9a400']];
+// One stack of chips for an amount, largest denominations at the bottom. A taken stack is drawn
+// only while it is leaving; null otherwise.
+function tStackEl(st) {
+  const fresh = TS.speed > 0 && T.fresh.includes(st);
+  if (st.taken && !fresh) return null;
+  const el = document.createElement('span');
+  el.className = 'chipstack' + (st.taken ? ' chip-take' : fresh ? (st.pay ? ' chip-pay' : ' chip-in') : '');
+  let rest = st.amount, n = 0;
+  for (const [value, color] of CHIP_COLORS) {
+    for (; rest >= value - 1e-9 && n < 12; rest -= value, n++) { const c = document.createElement('i'); c.style.setProperty('--chip', color); el.appendChild(c); }
+  }
+  const label = document.createElement('b'); label.textContent = st.amount;
+  el.insertBefore(label, el.firstChild);   // column-reverse: the first child sits at the bottom
+  return el;
+}
+// The discard tray: a pile whose height is the cards played, against one mark per deck.
+function tRenderTray() {
+  const tray = $('t-tray');
+  tray.classList.toggle('hidden', S.decks === 0);
+  if (S.decks === 0) return;
+  const unit = Math.round(Math.min(40, 132 / S.decks));   // px per deck
+  let html = `<div class="tray-box" style="height:${unit * S.decks + 6}px"><div class="tray-pile" style="height:${(T.discards / 52 * unit).toFixed(1)}px"></div>`;
+  for (let d = 1; d <= S.decks; d++) html += `<div class="tray-mark" style="bottom:${d * unit - 1}px"><span>${d}</span></div>`;
+  const used = T.discards / 52;
+  tray.innerHTML = html + '</div><div>Discards</div>' + (T.peek ? `<div><b>${used.toFixed(1)} used<br>${(S.decks - used).toFixed(1)} left</b></div>` : '');
+  tray.title = 'Discard tray: one mark per deck. Click to check your estimate.';
+}
 // Share of hands won, shown after the counts once there is something to divide by.
 const tWinShare = (w, l, p) => (w + l + p ? ` (${Math.round(100 * w / (w + l + p))}%)` : '');
 function tRender() {
@@ -2490,7 +2575,6 @@ function tRender() {
       const tags = [];
       if (!h.result && !h.fromSplit && h.cards.length === 2 && handTotal(h.cards).total === 21) tags.push('blackjack');   // the result names it once settled
       if (h.doubled) tags.push('doubled');
-      if (spot.who === 'you') tags.push('bet ' + h.bet);
       if (h.result) tags.push(h.result);
       else if (h.bust) tags.push('bust');
       else if (h.surrendered) tags.push('surrendered');
@@ -2498,6 +2582,9 @@ function tRender() {
       if (h.cards.length > 1) { const tot = document.createElement('span'); tot.className = 'total'; tot.textContent = tTotalText(h.cards); info.appendChild(tot); }
       for (const t of tags) { const sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = t; info.appendChild(sp); }
       he.appendChild(info);
+      const chips = document.createElement('div'); chips.className = 'chips';
+      for (const st of h.stacks) { const ce = tStackEl(st); if (ce) chips.appendChild(ce); }
+      he.appendChild(chips);
       el.appendChild(he);
     }
     box.appendChild(el);
@@ -2505,7 +2592,8 @@ function tRender() {
 
   $('t-rules-info').textContent = $('rules-info').textContent;   // same rules line as the Play tab
   $('t-shoe-info').textContent = S.decks === 0 ? 'Shoe: infinite, every card drawn with replacement'
-    : T.needShuffle ? `Shoe: fresh ${S.decks}-deck shoe on the next deal` : `Shoe: ${T.shoe.length} cards left (${tDecksRemaining()} decks unseen)`;
+    : T.needShuffle ? `Shoe: fresh ${S.decks}-deck shoe on the next deal` : `Shoe: ${S.decks} deck${S.decks > 1 ? 's' : ''}; read the discard tray for how much is left`;
+  tRenderTray();
   $('t-count-info').textContent = S.showCount ? tCountText() : '';
   $('t-bankroll-info').textContent = `Table bankroll: ${tBank}`;
 
@@ -2549,6 +2637,7 @@ document.querySelectorAll('#t-bet-row [data-mult]').forEach(b => b.onclick = () 
 $('t-bet-suggest').onclick = () => { $('t-bet').value = tSuggestedBet(); };
 document.querySelectorAll('#t-action-row button').forEach(b => b.onclick = () => { if (T.phase === 'play') tInput(b.dataset.act); });
 document.querySelectorAll('#t-insurance-row button').forEach(b => b.onclick = () => { if (T.phase === 'insurance') tInput(b.dataset.ins === '1'); });
+$('t-tray').onclick = () => { T.peek = !T.peek; tRenderTray(); };
 $('t-speed').onchange = () => { TS.speed = +$('t-speed').value; save('bj.table', TS); };
 // The bet hint can be switched from either table without a trip to Settings.
 for (const id of ['p-hint', 't-hint']) $(id).onchange = () => {

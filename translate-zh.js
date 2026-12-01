@@ -454,7 +454,6 @@ const PAIRS = [
   ['`Hi-Lo RC ${T.rc >= 0 ? \'+\' : \'\'}${T.rc} · TC ${fmtTc(tTrueCount())}`', '`Hi-Lo 流水数 ${T.rc >= 0 ? \'+\' : \'\'}${T.rc} · 真数 ${fmtTc(tTrueCount())}`'],
   ['return (soft && total !== 21 ? \'soft \' : \'\') + total; };', 'return (soft && total !== 21 ? \'软\' : \'\') + total; };'],
   ['`(${T.holeHidden ? \'shows \' : \'\'}${tTotalText(T.holeHidden ? [T.dealer[0]] : T.dealer)})`', '`（${T.holeHidden ? \'明牌 \' : \'\'}${tTotalText(T.holeHidden ? [T.dealer[0]] : T.dealer)}）`'],
-  ['`Shoe: fresh ${S.decks}-deck shoe on the next deal` : `Shoe: ${T.shoe.length} cards left (${tDecksRemaining()} decks unseen)`', '`牌靴：下次发牌时换用新的 ${S.decks} 副牌靴` : `牌靴：剩 ${T.shoe.length} 张（未见约 ${tDecksRemaining()} 副）`'],
   ['`Table bankroll: ${tBank}`', '`多人桌资金：${tBank}`'],
   ['title = `Now: ${tCtx(T.active)}`', 'title = `当前：${tCtx(T.active)}`'],
   ['title = `Last decision: ${T.lastAnalysis.ctx}`', 'title = `上一次决策：${T.lastAnalysis.ctx}`'],
@@ -482,6 +481,11 @@ const PAIRS = [
   ['<span>You: won / lost / push</span>', '<span>你：赢 / 输 / 平</span>'],
   ['<span>Whole table: won / lost / push</span>', '<span>全桌：赢 / 输 / 平</span>'],
   ['num.textContent = `Seat ${i + 1}`', 'num.textContent = `${i + 1} 号位`'],
+  ['The discard tray beside the dealer holds the cards already played, with a mark for each deck. Read the pile against the marks to judge how many decks are left, then divide the running count by that to get the true count. The pile grows when a round is settled. Click the tray to check your estimate.', '庄家旁边的弃牌盒里放着已经打过的牌，每副牌有一道刻度。对照刻度看牌堆的厚度，估计还剩几副牌，再用流水数除以它得到真数。每轮结算时牌堆会增高。点击弃牌盒可以核对你的估计。'],
+  ['`Shoe: fresh ${S.decks}-deck shoe on the next deal` : `Shoe: ${S.decks} deck${S.decks > 1 ? \'s\' : \'\'}; read the discard tray for how much is left`', '`牌靴：下次发牌时换用新的 ${S.decks} 副牌靴` : `牌靴：共 ${S.decks} 副；还剩多少请看弃牌盒`'],
+  ['\'</div><div>Discards</div>\'', '\'</div><div>弃牌</div>\''],
+  ['`<div><b>${used.toFixed(1)} used<br>${(S.decks - used).toFixed(1)} left</b></div>`', '`<div><b>已用 ${used.toFixed(1)} 副<br>还剩 ${(S.decks - used).toFixed(1)} 副</b></div>`'],
+  ['\'Discard tray: one mark per deck. Click to check your estimate.\'', '\'弃牌盒：每副牌一道刻度。点击核对你的估计。\''],
   // ---------------------------------------------------------------- short tokens last
   [' vs ', ' 对 '],
 ];
