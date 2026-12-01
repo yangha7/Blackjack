@@ -179,7 +179,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.6 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.7 · 2026-12-01</span>
 </header>
 <main>
 
@@ -303,7 +303,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <button class="primary" id="t-deal">Deal</button>
     </div>
     <div class="betrow hidden" id="t-quiz-row">
-      <b>Count check</b>
+      <b id="tq-title">Count check</b>
       <span id="tq-hilo"><label>Hi-Lo running count <input type="number" id="tq-rc" step="1"></label> <label>Hi-Lo true count <input type="number" id="tq-tc" step="0.5"></label> <span class="small">(optional)</span></span>
       <span id="tq-acefive"><label>Ace-Five count <input type="number" id="tq-af" step="1"></label></span>
       <button class="primary" id="tq-submit">Check</button>
@@ -1143,8 +1143,11 @@ let bankroll = load('bj.bank', { bankroll: S.bankroll }).bankroll;
 
 // ---------------------------------------------------------------- shoe
 let shoe = [], runningCount = 0, aceFiveCount = 0, cutIndex = 0, needShuffle = true;
+// True from the cut card coming out until the shuffle: the shoe's final count is still standing,
+// unlike a fresh start or a settings change, which also leave needShuffle set.
+let shoeEnded = false;
 function shuffle() {
-  shoe = [];
+  shoe = []; shoeEnded = false;
   if (S.decks === 0) { cutIndex = -1; runningCount = 0; aceFiveCount = 0; needShuffle = false; return; }   // infinite: nothing to shuffle
   for (let d = 0; d < S.decks; d++) for (const s of SUITS) for (const r of RANKS) shoe.push({ rank: r, suit: s });
   for (let i = shoe.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [shoe[i], shoe[j]] = [shoe[j], shoe[i]]; }
@@ -1419,7 +1422,7 @@ function settle() {
   bankroll = Math.round(bankroll * 100) / 100;
   phase = 'done';
   if (midShuffle) lines.push('Shoe ran out mid-hand and was reshuffled; the count restarted from 0.');
-  if (shoe.length <= cutIndex) { needShuffle = true; lines.push('Cut card reached: shuffle before next hand.'); }
+  if (shoe.length <= cutIndex) { needShuffle = true; shoeEnded = true; lines.push('Cut card reached: shuffle before next hand.'); }
   roundLog.push(lines.join('\n') + `\nNet this round: ${net >= 0 ? '+' : ''}${net}`);
   showLog(null, net > 0 ? 'good' : net < 0 ? 'bad' : '');
   history.unshift({ n: stats.hands, bet, net, mistakes: roundMistakes.slice(), log: roundLog.join('\n') });
@@ -1430,11 +1433,13 @@ function settle() {
 }
 
 function quizDue() {
-  return S.quiz && countingOn() && S.quizEvery > 0 && stats.hands > 0 && stats.hands % S.quizEvery === 0 && lastQuizAt !== stats.hands && !needShuffle;
+  // every quizEvery hands, and always once more for the last count of a shoe, just before it is shuffled
+  const due = shoeEnded || (stats.hands % S.quizEvery === 0 && !needShuffle);
+  return S.quiz && countingOn() && S.quizEvery > 0 && stats.hands > 0 && lastQuizAt !== stats.hands && due;
 }
 function showQuiz() {
   lastQuizAt = stats.hands;
-  $('quiz-info').textContent = `${S.decks}-deck shoe, about ${decksRemaining(0)} deck${decksRemaining(0) !== 1 ? 's' : ''} remaining.`;
+  $('quiz-info').textContent = (shoeEnded ? 'Last count of this shoe, before the shuffle. ' : '') + `${S.decks}-deck shoe, about ${decksRemaining(0)} deck${decksRemaining(0) !== 1 ? 's' : ''} remaining.`;
   $('quiz-rc').value = ''; $('quiz-tc').value = ''; $('quiz-af').value = '';
   $('quiz-hilo-row').classList.toggle('hidden', !hasHiLo()); $('quiz-tc-row').classList.toggle('hidden', !hasHiLo());
   $('quiz-af-row').classList.toggle('hidden', !hasAceFive());
@@ -2002,7 +2007,7 @@ $('s-apply').onclick = () => {
     betStyle: $('s-betstyle').value, quiz: S.quiz,
   };
   save('bj.settings', S);
-  needShuffle = true; hands = []; dealer = []; phase = 'bet';
+  needShuffle = true; shoeEnded = false; hands = []; dealer = []; phase = 'bet';
   $('bet').value = S.minBet;
   tAbort(); T.needShuffle = true; $('t-bet').value = tMinBet(tMine().length);
   $('p-hint').checked = $('t-hint').checked = S.hints;
@@ -2431,7 +2436,8 @@ function tGrade(s, h, a, opts) {
 // Count check between rounds: every S.quizEvery rounds while the box is ticked, or on demand. It
 // sits in the page, not in a dialog, so the table and the discard tray stay readable.
 function tQuizDue() {
-  return TS.quiz !== false && countingOn() && S.quizEvery > 0 && tStats.rounds % S.quizEvery === 0 && !T.needShuffle;
+  // every quizEvery rounds, and always when the cut card has just come out: the shoe's last count
+  return TS.quiz !== false && countingOn() && S.quizEvery > 0 && (T.needShuffle || tStats.rounds % S.quizEvery === 0);
 }
 function tQuizOpen() {
   if ((T.phase !== 'bet' && T.phase !== 'done') || !countingOn() || T.needShuffle) return;
@@ -2444,7 +2450,7 @@ function tQuizSubmit() {
   if (hasHiLo()) {
     const rc = parseInt($('tq-rc').value, 10);
     if (Number.isNaN(rc)) { $('tq-rc').focus(); return; }
-    const tcAns = parseFloat($('tq-tc').value), decks = tDecksRemaining(), tc = T.rc / decks;
+    const tcAns = parseFloat($('tq-tc').value), decks = Math.max(0.5, Math.round(T.shoe.length / 26) / 2), tc = T.rc / decks;
     const rcOk = rc === T.rc;
     ok = ok && rcOk;
     lines.push((rcOk ? '✓ ' : `✗ You said ${rc}. `) + `Hi-Lo running count is ${T.rc}.`);
@@ -2574,10 +2580,10 @@ function tSettle() {
   tStats.rounds++; tStats.net += net;
   tBank = Math.round(tBank * 100) / 100;
   T.phase = 'done';
-  T.quiz = tQuizDue();
   if (S.decks) T.discards = 52 * S.decks - T.shoe.length;   // the dealer collects the round into the tray
   if (T.midShuffle) lines.push('Shoe ran out mid-hand and was reshuffled; the count restarted from 0.');
   if (T.shoe.length <= T.cut) { T.needShuffle = true; lines.push('Cut card reached: shuffle before next hand.'); }
+  T.quiz = tQuizDue();
   T.log.push(lines.join('\n') + `\nNet this round: ${net >= 0 ? '+' : ''}${net}`);
   tShowLog(null, net > 0 ? 'good' : net < 0 ? 'bad' : '');
   save('bj.tablestats', tStats); save('bj.tablebank', { bankroll: tBank });
@@ -2734,6 +2740,7 @@ function tRender() {
   const quizOpen = editable && T.quiz;
   if (quizOpen && $('t-quiz-row').classList.contains('hidden')) for (const id of ['tq-rc', 'tq-tc', 'tq-af']) $(id).value = '';
   $('t-quiz-row').classList.toggle('hidden', !quizOpen);
+  $('tq-title').textContent = T.needShuffle ? 'Last count of this shoe, before the shuffle' : 'Count check';
   $('tq-hilo').classList.toggle('hidden', !hasHiLo()); $('tq-acefive').classList.toggle('hidden', !hasAceFive());
   $('t-quiz-now').classList.toggle('hidden', !countingOn());
   $('t-quiz-now').disabled = T.needShuffle;
