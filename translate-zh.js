@@ -497,6 +497,7 @@ const PAIRS = [
   ['But at +1 and +2 the edge is only a fraction of a percent, so a maximum bet there buys a little profit with a lot of variance. Maximum from +2 earns 1.6 times what the ramp does at 1.5 times the standard deviation, which takes roughly twice the bankroll for the same risk of going broke. The last column is profit per unit of risk, and there the ramp is best: it saves the big bets for the counts where the edge is big. A single jump from 1 to 8 units is also the clearest signal a counter can give the casino. With a deep bankroll and nobody watching, jump early; otherwise ramp.', '但在 +1 和 +2 时优势只有零点几个百分点，这时下最高注是用很大的波动换一点点盈利。从 +2 起下最高注，盈利是加倍阶梯的 1.6 倍，标准差是 1.5 倍，要把破产风险保持不变，大约需要两倍的资金。最后一列是每单位风险的盈利，这一项加倍阶梯最好：它把大注留给优势大的真数。从 1 个单位一下跳到 8 个单位，也是算牌者能给赌场的最明显的信号。资金雄厚又没人盯着，就早点跳；否则用阶梯。'],
   ['{ won: \'win\', lost: \'lose\', push: \'push\' }[h.tally]', '{ won: \'赢\', lost: \'输\', push: \'平局\' }[h.tally]'],
   ['bt.textContent = \'bet \' + h.bet', 'bt.textContent = \'注 \' + h.bet'],
+  ['<input type="checkbox" id="t-animate"> Animate cards and chips</label>', '<input type="checkbox" id="t-animate"> 发牌和筹码动画</label>'],
   // ---------------------------------------------------------------- short tokens last
   [' vs ', ' 对 '],
 ];

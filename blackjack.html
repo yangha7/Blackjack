@@ -179,7 +179,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.2 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.3 · 2026-12-01</span>
 </header>
 <main>
 
@@ -328,6 +328,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <p class="small">The discard tray beside the dealer holds the cards already played, with a mark for each deck. Read the pile against the marks to judge how many decks are left, then divide the running count by that to get the true count. The pile grows when a round is settled. Click the tray to check your estimate.</p>
       <p class="small">To play more than one spot, take a seat next to yours, up to three in a row. Each spot then needs at least twice the table minimum, the usual casino rule. Rules, minimum bet and counting options come from Settings; the bankroll here is separate from the Play tab.</p>
       <label class="small">Dealing speed <select id="t-speed"><option value="1400">slow</option><option value="800">normal</option><option value="400">fast</option><option value="0">instant</option></select></label>
+      <label class="small" style="margin-left:10px"><input type="checkbox" id="t-animate"> Animate cards and chips</label>
       <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="t-shuffle">Shuffle</button><button id="t-reset">New shoe + bankroll</button></div>
     </div>
     <div class="panel">
@@ -2277,6 +2278,8 @@ const tNarrow = () => window.matchMedia('(max-width: 820px)').matches;
 const tMine = () => TS.seats.map((who, i) => (who === 'you' ? i : -1)).filter(i => i >= 0);
 // The usual casino rule: playing more than one spot takes twice the table minimum on each.
 const tMinBet = spots => (spots > 1 ? 2 : 1) * S.minBet;
+// Animation can be switched off on its own: the cards then simply appear, at the same pace.
+const tAnimated = () => TS.speed > 0 && TS.animate !== false;
 const tPause = f => (TS.speed > 0 ? new Promise(r => setTimeout(r, TS.speed * f)) : Promise.resolve());
 const tWait = () => new Promise(r => { T.resolve = r; });
 function tInput(v) { if (T.resolve) { const r = T.resolve; T.resolve = null; r(v); } }
@@ -2548,7 +2551,7 @@ const CHIP_COLORS = [[500, '#6a3d9a'], [100, '#222'], [25, '#2e8b57'], [5, '#c62
 // One stack of chips for an amount, largest denominations at the bottom. A taken stack is drawn
 // only while it is leaving; null otherwise.
 function tStackEl(st) {
-  const fresh = TS.speed > 0 && T.fresh.includes(st);
+  const fresh = tAnimated() && T.fresh.includes(st);
   if (st.taken && !fresh) return null;
   const el = document.createElement('span');
   el.className = 'chipstack' + (st.taken ? ' chip-take' : fresh ? (st.pay ? ' chip-pay' : ' chip-in') : '');
@@ -2581,7 +2584,7 @@ function tRenderTray() {
 const tWinShare = (w, l, p) => (w + l + p ? ` (${Math.round(100 * w / (w + l + p))}%)` : '');
 function tRender() {
   $('tab-table').style.setProperty('--deal-ms', Math.round(Math.min(350, TS.speed * 0.45)) + 'ms');
-  const card = (c, faceDown) => { const el = cardEl(faceDown ? null : c); if (TS.speed > 0 && T.fresh.includes(c)) el.classList.add('deal-in'); return el; };
+  const card = (c, faceDown) => { const el = cardEl(faceDown ? null : c); if (tAnimated() && T.fresh.includes(c)) el.classList.add('deal-in'); return el; };
   const dh = $('t-dealer-hand'); dh.innerHTML = '';
   T.dealer.forEach((c, i) => dh.appendChild(card(c, i === 1 && T.holeHidden)));
   $('t-dealer-total').textContent = T.dealer.length ? `(${T.holeHidden ? 'shows ' : ''}${tTotalText(T.holeHidden ? [T.dealer[0]] : T.dealer)})` : '';
@@ -2682,6 +2685,7 @@ document.querySelectorAll('#t-action-row button').forEach(b => b.onclick = () =>
 document.querySelectorAll('#t-insurance-row button').forEach(b => b.onclick = () => { if (T.phase === 'insurance') tInput(b.dataset.ins === '1'); });
 $('t-tray').onclick = () => { T.peek = !T.peek; tRenderTray(); };
 $('t-speed').onchange = () => { TS.speed = +$('t-speed').value; save('bj.table', TS); };
+$('t-animate').onchange = () => { TS.animate = $('t-animate').checked; save('bj.table', TS); };
 // The bet hint can be switched from either table without a trip to Settings.
 for (const id of ['p-hint', 't-hint']) $(id).onchange = () => {
   S.hints = $(id).checked; save('bj.settings', S);
@@ -2731,6 +2735,7 @@ $('bet').value = S.minBet;
 renderChart(); render(); renderDrillStats(); renderCdStats();
 if (!Array.isArray(TS.seats) || TS.seats.length !== SEATS) TS.seats = ['other', 'empty', 'other', 'you', 'empty', 'other', 'empty'];
 if (![1400, 800, 400, 0].includes(TS.speed)) TS.speed = 800;   // speeds saved by v1.14 used other values
+$('t-animate').checked = TS.animate !== false;
 $('t-speed').value = String(TS.speed); $('t-bet').value = tMinBet(tMine().length);
 tRender();
 </script>
