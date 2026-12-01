@@ -440,7 +440,6 @@ const PAIRS = [
   ['<button id="t-shuffle">Shuffle</button><button id="t-reset">New shoe + bankroll</button>', '<button id="t-shuffle">洗牌</button><button id="t-reset">新牌靴 + 重置资金</button>'],
   ['<h3>Table session</h3>', '<h3>多人桌统计</h3>'],
   ['<button id="t-reset-stats">Reset session</button>', '<button id="t-reset-stats">重置统计</button>'],
-  ['{ empty: \'Empty\', other: \'Player\', you: \'You\' }', '{ empty: \'空位\', other: \'玩家\', you: \'你\' }'],
   ['\'Give up an end spot first, so your spots stay next to each other.\'', '\'请先放弃两端的位置，让你的位置保持相邻。\''],
   ['`Playing ${n} spots takes a bet of at least ${floor} on each, twice the table minimum.` : `The table minimum is ${floor}.`', '`打 ${n} 个位置时每个位置至少下注 ${floor}，即两倍最小注。` : `本桌最小注是 ${floor}。`'],
   ['\'Bets exceed bankroll.\'', '\'注额超过资金。\''],
@@ -463,7 +462,6 @@ const PAIRS = [
   ['<label><input type="checkbox" id="p-hint"> Bet hint from the count</label>', '<label><input type="checkbox" id="p-hint"> 按计数提示下注</label>'],
   ['<label><input type="checkbox" id="t-hint"> Bet hint from the count</label>', '<label><input type="checkbox" id="t-hint"> 按计数提示下注</label>'],
   ['Use the menu on each seat to choose who sits there, set a bet and press Deal.', '用每个座位上的下拉菜单选择谁坐在那里，设好注额后按“发牌”。'],
-  ['Seven seats; seat 1 is dealt and played first. Between hands, the menu at the top of each seat sets it to empty, another player, or you. The other players bet the minimum and play basic strategy, one card at a time and with every card face up, so you can keep the count as at a real table.', '共七个座位；1 号位最先发牌、最先行动。两手之间，用每个座位顶部的下拉菜单把它设为空位、其他玩家或你。其他玩家下最小注并按基本策略打牌，牌一张一张地发，而且都是明牌，让你像在真实牌桌上一样算牌。'],
   ['<label class="small">Dealing speed <select id="t-speed"><option value="1400">slow</option><option value="800">normal</option><option value="400">fast</option><option value="0">instant</option></select></label>', '<label class="small">发牌速度 <select id="t-speed"><option value="1400">慢</option><option value="800">正常</option><option value="400">快</option><option value="0">瞬间</option></select></label>'],
   ['`You can play at most ${MAX_SPOTS} spots.`', '`你最多只能打 ${MAX_SPOTS} 个位置。`'],
   ['\'Extra spots must be next to your seat, so this one cannot be yours.\'', '\'额外的位置必须紧邻你的座位，所以这个座位不能归你。\''],
@@ -479,6 +477,11 @@ const PAIRS = [
   ['<td class="H" style="text-align:left">Flat bet</td>', '<td class="H" style="text-align:left">平注</td>'],
   ['Why doubling wins: only about 15% of rounds are dealt at a true count of +2 or better, so a ramp has few chances to bet big. The doubling ramp is at its top bet from +4; the other two do not reach it until +8 or +9, counts that are rare, so most of their spread goes unused. It earned about 3.4 times as much per round as true count − 1, and 1.8 times as much as betting the true count.', '加倍阶梯为什么赢：只有约 15% 的牌局是在真数 +2 或以上时发出的，所以下大注的机会不多。加倍阶梯从 +4 起就下最高注；另外两种要到 +8 或 +9 才达到，而这样的真数很少见，所以它们的注码幅度大部分用不上。加倍阶梯每轮的盈利约为“真数 − 1”的 3.4 倍，是“注额 = 真数”的 1.8 倍。'],
   ['The price is bigger swings: its standard deviation per round is about 1.5 times that of true count − 1. Measured as win rate against variance it is still level with betting the true count and well ahead of true count − 1. What the simulation cannot show is the casino: going from 1 to 8 units over two counts is exactly the pattern a pit boss watches for.', '代价是波动更大：它每轮的标准差约为“真数 − 1”的 1.5 倍。按胜率与方差之比衡量，它仍与“注额 = 真数”持平，并明显优于“真数 − 1”。模拟无法体现的是赌场的反应：在两个真数之间从 1 个单位跳到 8 个单位，正是赌场主管盯防的下注模式。'],
+  ['Seven seats; seat 1 is dealt and played first. Between hands, the menu at the top of each seat sets it to empty, a computer player, or you. The computer players bet the minimum and play basic strategy, one card at a time and with every card face up, so you can keep the count as at a real table.', '共七个座位；1 号位最先发牌、最先行动。两手之间，用每个座位顶部的下拉菜单把它设为空位、电脑玩家或你。电脑玩家下最小注并按基本策略打牌，牌一张一张地发，而且都是明牌，让你像在真实牌桌上一样算牌。'],
+  ['{ empty: \'Empty\', other: \'Computer\', you: \'You\' }', '{ empty: \'空位\', other: \'电脑\', you: \'你\' }'],
+  ['<span>You: won / lost / push</span>', '<span>你：赢 / 输 / 平</span>'],
+  ['<span>Whole table: won / lost / push</span>', '<span>全桌：赢 / 输 / 平</span>'],
+  ['num.textContent = `Seat ${i + 1}`', 'num.textContent = `${i + 1} 号位`'],
   // ---------------------------------------------------------------- short tokens last
   [' vs ', ' 对 '],
 ];

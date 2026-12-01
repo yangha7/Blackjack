@@ -105,7 +105,9 @@ label { display: inline-flex; align-items: center; gap: 6px; }
 .tseat.empty { opacity: .55; }
 .tseat.you { border: 2px solid #ffd766; }
 .tseat-head { display: block; width: 100%; padding: 3px 4px; font-size: 12px; text-align: center; background: rgba(0,0,0,.3); color: inherit; border: 0; border-radius: 4px; }
-select.tseat-head { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 2px; text-align-last: center; cursor: pointer; }
+/* the seat number sits on its own line above the menu, so the role name fits a narrow seat */
+select.tseat-head { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 2px 0; font-size: 11px; cursor: pointer; }
+.tseat-num { text-align: center; font-size: 11px; opacity: .85; margin-bottom: 2px; }
 /* A dealt card slides in from the shoe side; --deal-ms follows the dealing speed. */
 @keyframes deal-in { from { transform: translate(36px, -64px) rotate(10deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .card.deal-in { animation: deal-in var(--deal-ms, 300ms) ease-out; }
@@ -137,7 +139,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v1.16 · 2026-12-01</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v1.17 · 2026-12-01</span>
 </header>
 <main>
 
@@ -277,7 +279,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   <aside>
     <div class="panel">
       <h3>多人桌</h3>
-      <p class="small" style="margin-top:0">共七个座位；1 号位最先发牌、最先行动。两手之间，用每个座位顶部的下拉菜单把它设为空位、其他玩家或你。其他玩家下最小注并按基本策略打牌，牌一张一张地发，而且都是明牌，让你像在真实牌桌上一样算牌。</p>
+      <p class="small" style="margin-top:0">共七个座位；1 号位最先发牌、最先行动。两手之间，用每个座位顶部的下拉菜单把它设为空位、电脑玩家或你。电脑玩家下最小注并按基本策略打牌，牌一张一张地发，而且都是明牌，让你像在真实牌桌上一样算牌。</p>
       <p class="small">想同时打多个位置，就占用紧邻你的座位，最多连续三个。此时每个位置至少要下两倍最小注，这是赌场的通行规则。规则、最小注和算牌选项取自“设置”；这里的资金与“牌桌”页分开计算。</p>
       <label class="small">发牌速度 <select id="t-speed"><option value="1400">慢</option><option value="800">正常</option><option value="400">快</option><option value="0">瞬间</option></select></label>
       <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="t-shuffle">洗牌</button><button id="t-reset">新牌靴 + 重置资金</button></div>
@@ -285,7 +287,8 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <div class="panel">
       <h3>多人桌统计</h3>
       <div class="stat"><span>轮数</span><b id="tst-rounds">0</b></div>
-      <div class="stat"><span>赢 / 输 / 平</span><b id="tst-wlp">0 / 0 / 0</b></div>
+      <div class="stat"><span>你：赢 / 输 / 平</span><b id="tst-wlp">0 / 0 / 0</b></div>
+      <div class="stat"><span>全桌：赢 / 输 / 平</span><b id="tst-all">0 / 0 / 0</b></div>
       <div class="stat"><span>净胜</span><b id="tst-net">0</b></div>
       <div class="stat"><span>策略正确率</span><b id="tst-strat">–</b></div>
       <div class="stat"><span>保险决策</span><b id="tst-ins">–</b></div>
@@ -2165,10 +2168,10 @@ function renderFacts() {
 // A full table with its own shoe, count, bankroll and stats, so the heads-up Play tab is untouched.
 // Seat 1 is first base: dealt and played first. Every player card is face up, as in a shoe game,
 // so the count takes in the whole table. Other players bet the minimum and play basic strategy.
-const SEAT_LABEL = { empty: '空位', other: '玩家', you: '你' };
+const SEAT_LABEL = { empty: '空位', other: '电脑', you: '你' };
 const SEATS = 7, MAX_SPOTS = 3;
 let TS = load('bj.table', { seats: ['other', 'empty', 'other', 'you', 'empty', 'other', 'empty'], speed: 800 });
-const TSTATS0 = { rounds: 0, won: 0, lost: 0, push: 0, net: 0, decisions: 0, correct: 0, ins: 0, insCorrect: 0 };
+const TSTATS0 = { rounds: 0, won: 0, lost: 0, push: 0, allWon: 0, allLost: 0, allPush: 0, net: 0, decisions: 0, correct: 0, ins: 0, insCorrect: 0 };
 let tStats = load('bj.tablestats', TSTATS0);
 let tBank = load('bj.tablebank', { bankroll: S.bankroll }).bankroll;
 // phase: bet | dealing | insurance | play | others | dealer | done. `gen` is bumped to abandon a
@@ -2396,6 +2399,7 @@ function tSettle() {
     else if (t < d) { result = '输'; delta = -h.bet; }
     else { result = '平局'; payout = h.bet; tally = 'push'; }
     h.result = result;
+    tStats[{ won: 'allWon', lost: 'allLost', push: 'allPush' }[tally]]++;
     if (s.who !== 'you') return;
     if (h.insured) {
       if (dealerBJ) { payout += h.insured * 3; delta += h.insured * 2; result += '，保险赔付'; }
@@ -2447,6 +2451,8 @@ function tCountText() {
 }
 const tTotalText = cards => { const { total, soft } = handTotal(cards); return (soft && total !== 21 ? '软' : '') + total; };
 
+// Share of hands won, shown after the counts once there is something to divide by.
+const tWinShare = (w, l, p) => (w + l + p ? ` (${Math.round(100 * w / (w + l + p))}%)` : '');
 function tRender() {
   $('tab-table').style.setProperty('--deal-ms', Math.round(Math.min(350, TS.speed * 0.45)) + 'ms');
   const card = (c, faceDown) => { const el = cardEl(faceDown ? null : c); if (TS.speed > 0 && T.fresh.includes(c)) el.classList.add('deal-in'); return el; };
@@ -2463,9 +2469,11 @@ function tRender() {
     head.className = 'tseat-head';
     if (editable) {
       head.title = '谁坐在这里';
+      const num = document.createElement('div'); num.className = 'tseat-num'; num.textContent = `${i + 1} 号位`;
+      el.appendChild(num);
       for (const role of ['empty', 'other', 'you']) {
         const o = document.createElement('option');
-        o.value = role; o.textContent = `${i + 1} · ${SEAT_LABEL[role]}`; o.selected = role === who;
+        o.value = role; o.textContent = SEAT_LABEL[role]; o.selected = role === who;
         head.appendChild(o);
       }
       head.onchange = () => tSetSeat(i, head.value);
@@ -2513,7 +2521,8 @@ function tRender() {
   }
 
   $('tst-rounds').textContent = tStats.rounds;
-  $('tst-wlp').textContent = `${tStats.won} / ${tStats.lost} / ${tStats.push}`;
+  $('tst-wlp').textContent = `${tStats.won} / ${tStats.lost} / ${tStats.push}` + tWinShare(tStats.won, tStats.lost, tStats.push);
+  $('tst-all').textContent = `${tStats.allWon} / ${tStats.allLost} / ${tStats.allPush}` + tWinShare(tStats.allWon, tStats.allLost, tStats.allPush);
   $('tst-net').textContent = (tStats.net >= 0 ? '+' : '') + tStats.net;
   $('tst-strat').textContent = tStats.decisions ? `${tStats.correct} / ${tStats.decisions} (${Math.round(100 * tStats.correct / tStats.decisions)}%)` : '–';
   $('tst-ins').textContent = tStats.ins ? `${tStats.insCorrect} / ${tStats.ins}` : '–';

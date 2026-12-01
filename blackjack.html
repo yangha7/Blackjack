@@ -105,7 +105,9 @@ label { display: inline-flex; align-items: center; gap: 6px; }
 .tseat.empty { opacity: .55; }
 .tseat.you { border: 2px solid #ffd766; }
 .tseat-head { display: block; width: 100%; padding: 3px 4px; font-size: 12px; text-align: center; background: rgba(0,0,0,.3); color: inherit; border: 0; border-radius: 4px; }
-select.tseat-head { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 2px; text-align-last: center; cursor: pointer; }
+/* the seat number sits on its own line above the menu, so the role name fits a narrow seat */
+select.tseat-head { background: var(--panel); color: var(--text); border: 1px solid var(--border); padding: 2px 0; font-size: 11px; cursor: pointer; }
+.tseat-num { text-align: center; font-size: 11px; opacity: .85; margin-bottom: 2px; }
 /* A dealt card slides in from the shoe side; --deal-ms follows the dealing speed. */
 @keyframes deal-in { from { transform: translate(36px, -64px) rotate(10deg); opacity: 0; } to { transform: none; opacity: 1; } }
 .card.deal-in { animation: deal-in var(--deal-ms, 300ms) ease-out; }
@@ -137,7 +139,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v1.16 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v1.17 · 2026-12-01</span>
 </header>
 <main>
 
@@ -277,7 +279,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   <aside>
     <div class="panel">
       <h3>Table</h3>
-      <p class="small" style="margin-top:0">Seven seats; seat 1 is dealt and played first. Between hands, the menu at the top of each seat sets it to empty, another player, or you. The other players bet the minimum and play basic strategy, one card at a time and with every card face up, so you can keep the count as at a real table.</p>
+      <p class="small" style="margin-top:0">Seven seats; seat 1 is dealt and played first. Between hands, the menu at the top of each seat sets it to empty, a computer player, or you. The computer players bet the minimum and play basic strategy, one card at a time and with every card face up, so you can keep the count as at a real table.</p>
       <p class="small">To play more than one spot, take a seat next to yours, up to three in a row. Each spot then needs at least twice the table minimum, the usual casino rule. Rules, minimum bet and counting options come from Settings; the bankroll here is separate from the Play tab.</p>
       <label class="small">Dealing speed <select id="t-speed"><option value="1400">slow</option><option value="800">normal</option><option value="400">fast</option><option value="0">instant</option></select></label>
       <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button id="t-shuffle">Shuffle</button><button id="t-reset">New shoe + bankroll</button></div>
@@ -285,7 +287,8 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <div class="panel">
       <h3>Table session</h3>
       <div class="stat"><span>Rounds</span><b id="tst-rounds">0</b></div>
-      <div class="stat"><span>Won / Lost / Push</span><b id="tst-wlp">0 / 0 / 0</b></div>
+      <div class="stat"><span>You: won / lost / push</span><b id="tst-wlp">0 / 0 / 0</b></div>
+      <div class="stat"><span>Whole table: won / lost / push</span><b id="tst-all">0 / 0 / 0</b></div>
       <div class="stat"><span>Net</span><b id="tst-net">0</b></div>
       <div class="stat"><span>Strategy accuracy</span><b id="tst-strat">–</b></div>
       <div class="stat"><span>Insurance decisions</span><b id="tst-ins">–</b></div>
@@ -2165,10 +2168,10 @@ function renderFacts() {
 // A full table with its own shoe, count, bankroll and stats, so the heads-up Play tab is untouched.
 // Seat 1 is first base: dealt and played first. Every player card is face up, as in a shoe game,
 // so the count takes in the whole table. Other players bet the minimum and play basic strategy.
-const SEAT_LABEL = { empty: 'Empty', other: 'Player', you: 'You' };
+const SEAT_LABEL = { empty: 'Empty', other: 'Computer', you: 'You' };
 const SEATS = 7, MAX_SPOTS = 3;
 let TS = load('bj.table', { seats: ['other', 'empty', 'other', 'you', 'empty', 'other', 'empty'], speed: 800 });
-const TSTATS0 = { rounds: 0, won: 0, lost: 0, push: 0, net: 0, decisions: 0, correct: 0, ins: 0, insCorrect: 0 };
+const TSTATS0 = { rounds: 0, won: 0, lost: 0, push: 0, allWon: 0, allLost: 0, allPush: 0, net: 0, decisions: 0, correct: 0, ins: 0, insCorrect: 0 };
 let tStats = load('bj.tablestats', TSTATS0);
 let tBank = load('bj.tablebank', { bankroll: S.bankroll }).bankroll;
 // phase: bet | dealing | insurance | play | others | dealer | done. `gen` is bumped to abandon a
@@ -2396,6 +2399,7 @@ function tSettle() {
     else if (t < d) { result = 'lose'; delta = -h.bet; }
     else { result = 'push'; payout = h.bet; tally = 'push'; }
     h.result = result;
+    tStats[{ won: 'allWon', lost: 'allLost', push: 'allPush' }[tally]]++;
     if (s.who !== 'you') return;
     if (h.insured) {
       if (dealerBJ) { payout += h.insured * 3; delta += h.insured * 2; result += ' + insurance pays'; }
@@ -2447,6 +2451,8 @@ function tCountText() {
 }
 const tTotalText = cards => { const { total, soft } = handTotal(cards); return (soft && total !== 21 ? 'soft ' : '') + total; };
 
+// Share of hands won, shown after the counts once there is something to divide by.
+const tWinShare = (w, l, p) => (w + l + p ? ` (${Math.round(100 * w / (w + l + p))}%)` : '');
 function tRender() {
   $('tab-table').style.setProperty('--deal-ms', Math.round(Math.min(350, TS.speed * 0.45)) + 'ms');
   const card = (c, faceDown) => { const el = cardEl(faceDown ? null : c); if (TS.speed > 0 && T.fresh.includes(c)) el.classList.add('deal-in'); return el; };
@@ -2463,9 +2469,11 @@ function tRender() {
     head.className = 'tseat-head';
     if (editable) {
       head.title = 'Who sits here';
+      const num = document.createElement('div'); num.className = 'tseat-num'; num.textContent = `Seat ${i + 1}`;
+      el.appendChild(num);
       for (const role of ['empty', 'other', 'you']) {
         const o = document.createElement('option');
-        o.value = role; o.textContent = `${i + 1} · ${SEAT_LABEL[role]}`; o.selected = role === who;
+        o.value = role; o.textContent = SEAT_LABEL[role]; o.selected = role === who;
         head.appendChild(o);
       }
       head.onchange = () => tSetSeat(i, head.value);
@@ -2513,7 +2521,8 @@ function tRender() {
   }
 
   $('tst-rounds').textContent = tStats.rounds;
-  $('tst-wlp').textContent = `${tStats.won} / ${tStats.lost} / ${tStats.push}`;
+  $('tst-wlp').textContent = `${tStats.won} / ${tStats.lost} / ${tStats.push}` + tWinShare(tStats.won, tStats.lost, tStats.push);
+  $('tst-all').textContent = `${tStats.allWon} / ${tStats.allLost} / ${tStats.allPush}` + tWinShare(tStats.allWon, tStats.allLost, tStats.allPush);
   $('tst-net').textContent = (tStats.net >= 0 ? '+' : '') + tStats.net;
   $('tst-strat').textContent = tStats.decisions ? `${tStats.correct} / ${tStats.decisions} (${Math.round(100 * tStats.correct / tStats.decisions)}%)` : '–';
   $('tst-ins').textContent = tStats.ins ? `${tStats.insCorrect} / ${tStats.ins}` : '–';
