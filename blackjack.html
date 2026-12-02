@@ -209,7 +209,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.20 · 2026-12-02</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.21 · 2026-12-02</span>
 </header>
 <main>
 
@@ -678,6 +678,13 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   <div class="panel">
     <h3>Stories and explanations</h3>
     <p class="small">Questions that came up while building this trainer, answered in prose. Click a title to expand it.</p>
+    <details class="story">
+      <summary>What Rain Man gets right, and why memory is not the whole trick</summary>
+      <p>In Rain Man (1988), Charlie Babbitt owes $80,000 and takes his brother Raymond, an autistic savant with an extraordinary memory, to Caesars Palace. They leave with about $86,000 from the blackjack tables. On a first viewing it looks like a magic gift for cards. Once you know how counting works, it is a man keeping a flawless count while his brother handles the bets.</p>
+      <p><b>What he does is counting, not calculating.</b> A perfect memory of the cards is the input, not the answer. Raymond does not need the order of the cards, only how many of each rank are left, and Charlie supplies the rule for using it: when plenty of tens and face cards remain, bet more. That is a counter's method carried out without errors. It is better than Hi-Lo, which squeezes the whole shoe into one number, but it is still far from the "perfect memory" player in the table at the top of this page.</p>
+      <p><b>The perfect player needs a computer, not a memory.</b> That player works out the expected value of every option from the exact cards left, before every decision: the dealer's chances of each final total, then the value of standing, of each possible hit and what follows it, of doubling and of splitting. It is thousands of small sums per hand. This trainer does it in a few milliseconds to draw the EV table; no person can do it at a table, which is why casinos ban devices and not memory. Counting's real achievement is the shortcut: one number, a short list of index plays and a bet ramp, for about 60% of the perfect player's edge.</p>
+      <p><b>Where the film stretches things is the result, not the method.</b> A counter's edge is around 1%, so winning $86,000 in one short session is mostly luck with large bets; an equally skilled pair could as easily have lost that night. In the film the surveillance room dismisses the idea at first, because nobody can count into a six-deck shoe. In fact counters do exactly that, with a running count and a division. The ending is true to life: the casino works out what they are doing and asks them to leave. Counting is not cheating, but a casino may stop serving you.</p>
+    </details>
     <details class="story">
       <summary>Is the trainer's dealing speed like a real casino?</summary>
       <p>For the dealing itself, roughly yes. At normal speed the Table tab deals a card about every 0.4 seconds, so the opening sixteen cards at a full table take about six and a half seconds. A competent shoe dealer works in that range, and a quick one is closer to the trainer's fast setting.</p>
