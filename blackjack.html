@@ -209,7 +209,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.19 · 2026-12-01</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.20 · 2026-12-02</span>
 </header>
 <main>
 
@@ -609,6 +609,22 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <p class="small"><b>So the rules are short.</b> Hot shoe and already at your top bet: add a second spot at the full bet; this is the gain worth having. Hot shoe at a shared table, below your top bet: about 75% on each of two spots gets more money out for slightly larger swings, though raising one bet does much the same. Hot shoe, alone, below your top bet: just bet more on one spot. Never split the same bet over two spots.</p>
     <p class="small"><b>A cold shoe cannot be rescued.</b> The count has no pull back toward zero: the best forecast of the true count later in the shoe is its value now. Playing extra hands to burn through the bad cards is the arithmetic above turned against you, more hands played at a disadvantage. Raising the bet to win back losses only loses faster. In the simulation the rounds below +2 cost about 0.27 minimum bets per shoe at the minimum bet, against 0.70 won in the rounds at +2 or better.</p>
     <p class="small">The only cure is to put less money through it: one spot at the minimum, or no bet at all. The table at the top of this page shows what that is worth: the 1–8 spread earns +1.09% per round, and +1.69% when it sits out below a true count of zero. The whole game is lopsided this way. When the shoe is hot you want more money and more of the cards; when it is cold, less of both.</p>
+  </div>
+  <div class="panel">
+    <h3>If the count ends very negative, did you probably win?</h3>
+    <p class="small">A little, yes. A negative count at the end of a shoe means more tens and aces than small cards were dealt, and hands dealt from high cards favour the player: more blackjacks, better doubles, more dealer busts. Here are 12M flat-bet rounds of basic strategy, alone at the table, about 278,000 six-deck shoes, grouped by the running count when the cut card came out.</p>
+    <div class="chart-wrap"><table class="chart"><tr><th>Final running count</th><th>Share of shoes</th><th>Average result for the shoe</th><th>Shoes finished ahead</th></tr>
+      <tr><td class="H">−15 or lower</td><td class="H">1.5%</td><td style="background:var(--c-d);color:var(--c-text)">+0.77 ± 0.12</td><td class="H">53%</td></tr>
+      <tr><td class="H">−14 to −8</td><td class="H">11.6%</td><td style="background:var(--c-d);color:var(--c-text)">+0.38 ± 0.04</td><td class="H">50%</td></tr>
+      <tr><td class="H">−7 to −3</td><td class="H">22.3%</td><td style="background:var(--c-d);color:var(--c-text)">+0.07 ± 0.03</td><td class="H">49%</td></tr>
+      <tr><td class="H">−2 to +2</td><td class="H">29.2%</td><td style="background:var(--c-h);color:var(--c-text)">−0.15 ± 0.03</td><td class="H">48%</td></tr>
+      <tr><td class="H">+3 to +7</td><td class="H">22.4%</td><td style="background:var(--c-h);color:var(--c-text)">−0.44 ± 0.03</td><td class="H">46%</td></tr>
+      <tr><td class="H">+8 to +14</td><td class="H">11.5%</td><td style="background:var(--c-h);color:var(--c-text)">−0.76 ± 0.04</td><td class="H">45%</td></tr>
+      <tr><td class="H">+15 or higher</td><td class="H">1.4%</td><td style="background:var(--c-h);color:var(--c-text)">−0.94 ± 0.12</td><td class="H">44%</td></tr>
+    </table></div>
+    <p class="small"><b>How to read it.</b> Each row is a group of shoes that ended with a similar count. <i>Final running count</i> is the Hi-Lo count just before the shuffle, the one the last count quiz asks for. <i>Share of shoes</i> is how many of all the shoes ended in that range. <i>Average result for the shoe</i> is the player's total profit or loss from the first hand to the shuffle, in minimum bets with one minimum bet on every hand, averaged over the row; the ± is the uncertainty of that average, not the swing of one shoe. <i>Shoes finished ahead</i> is the share of shoes in the row that ended with the player up. So the top row says: 1.5% of shoes ended at −15 or lower; in those the player made 0.77 of a bet over the whole shoe on average, and finished ahead in 53% of them.</p>
+    <p class="small">The effect is real and small: each point of final count is worth about 0.05 of a bet over the whole shoe, while a single shoe swings by about 7.5 bets either way. A shoe that ends at −15 is still won only 53% of the time, against 48% for a neutral one. And it says nothing good about what is left: the same count means the remaining cards are poor.</p>
+    <p class="small">The mirror image is the frustrating one. A shoe that ends very positive was, on average, a losing shoe: the good cards you were waiting for stayed behind the cut card. That is ordinary bad luck, not a sign that you miscounted. This is flat betting, which isolates the effect of the cards; with a bet ramp the picture changes, because the big bets go out only when the count is high.</p>
   </div>
   <div class="panel">
     <h3>What if you could see cards you should not?</h3>
