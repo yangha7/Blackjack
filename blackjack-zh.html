@@ -209,7 +209,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.18 · 2026-12-01</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.19 · 2026-12-01</span>
 </header>
 <main>
 
@@ -822,6 +822,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <div id="quiz-result" class="msg hidden" style="margin:10px 0"></div>
     <div class="actions">
       <button class="primary" id="quiz-submit">检查</button>
+      <button id="quiz-skip">跳过</button>
       <button class="hidden" id="quiz-continue">继续</button>
     </div>
   </div>
@@ -1526,7 +1527,7 @@ function showQuiz() {
   $('quiz-rc').value = ''; $('quiz-tc').value = ''; $('quiz-af').value = '';
   $('quiz-hilo-row').classList.toggle('hidden', !hasHiLo()); $('quiz-tc-row').classList.toggle('hidden', !hasHiLo());
   $('quiz-af-row').classList.toggle('hidden', !hasAceFive());
-  $('quiz-result').classList.add('hidden'); $('quiz-submit').classList.remove('hidden'); $('quiz-continue').classList.add('hidden');
+  $('quiz-result').classList.add('hidden'); $('quiz-submit').classList.remove('hidden'); $('quiz-skip').classList.remove('hidden'); $('quiz-continue').classList.add('hidden');
   $('quiz').classList.remove('hidden');
   (hasHiLo() ? $('quiz-rc') : $('quiz-af')).focus();
 }
@@ -1553,9 +1554,10 @@ $('quiz-submit').onclick = () => {
   stats.quizzes++; if (ok) stats.quizCorrect++;
   save('bj.stats', stats);
   const r = $('quiz-result'); r.textContent = text; r.className = 'msg ' + (ok ? 'good' : 'bad');
-  $('quiz-submit').classList.add('hidden'); $('quiz-continue').classList.remove('hidden'); $('quiz-continue').focus();
+  $('quiz-submit').classList.add('hidden'); $('quiz-skip').classList.add('hidden'); $('quiz-continue').classList.remove('hidden'); $('quiz-continue').focus();
 };
-$('quiz-continue').onclick = () => { $('quiz').classList.add('hidden'); startHand(); };
+// Skip deals the hand without grading; like Continue, it does not ask again for this hand.
+$('quiz-continue').onclick = $('quiz-skip').onclick = () => { $('quiz').classList.add('hidden'); startHand(); };
 
 // Bet ramps in multiples of the minimum bet, shared by the Play-tab hint and the count drill.
 // Hi-Lo: 1 unit below TC +2, then 2, 4, 8 at +2, +3, +4 and up (true count floored). The same
