@@ -243,7 +243,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.24 · 2026-12-06</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.25 · 2026-12-06</span>
 </header>
 <main>
 
@@ -3219,6 +3219,30 @@ if (![1400, 800, 400, 0].includes(TS.speed)) TS.speed = 800;   // speeds saved b
 $('t-animate').checked = TS.animate !== false; $('t-quiz').checked = TS.quiz !== false;
 $('t-speed').value = String(TS.speed); $('t-bet').value = tMinBet(tMine().length);
 tRender();
+
+// ---------------------------------------------------------------- language switch
+// The two languages are separate pages, so switching loads the other one. The open tab and the
+// reading position travel in the URL hash as tab:panel:fraction, the panel at the top of the window
+// and how far through it, because the same text has a different height in each language.
+const viewPanels = tab => [...$('tab-' + tab).querySelectorAll('.panel, .felt')];
+function viewToHash() {
+  const tab = document.querySelector('.tabs button.on').dataset.tab, list = viewPanels(tab);
+  const i = list.findIndex(el => el.getBoundingClientRect().bottom > 0), r = i < 0 ? null : list[i].getBoundingClientRect();
+  return '#' + tab + ':' + i + ':' + (r ? (-r.top / Math.max(1, r.height)).toFixed(3) : 0);
+}
+function viewFromHash() {
+  const m = location.hash.match(/^#(\w+):(-?\d+):(-?[\d.]+)$/);
+  if (!m || !$('tab-' + m[1])) return;
+  showTab(m[1]);
+  const place = () => { const el = viewPanels(m[1])[+m[2]]; if (el) { const r = el.getBoundingClientRect(); scrollTo(0, Math.max(0, scrollY + r.top + +m[3] * r.height)); } };
+  place(); requestAnimationFrame(place); setTimeout(place, 400); setTimeout(place, 1200);   // again once late-rendered content has its height
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* not allowed on file:// pages; the hash just stays */ }
+}
+if (typeof location !== 'undefined') {
+  const langLink = document.querySelector('header a[href^="blackjack"]');
+  if (langLink && langLink.addEventListener) langLink.addEventListener('click', () => { langLink.href = langLink.getAttribute('href').split('#')[0] + viewToHash(); });
+  viewFromHash();
+}
 </script>
 </body>
 </html>
