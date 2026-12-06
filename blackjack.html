@@ -213,7 +213,8 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .tut-hand.hl .card { box-shadow: 0 0 0 3px #ffd766; }   /* the ace: the one card with two values */
 .tut-hand.grp .hand { border: 2px dashed rgba(255,255,255,.75); border-radius: 8px; padding: 4px; }   /* the ten-value cards, as one group */
 .tut-break { flex-basis: 100%; height: 0; }
-.tut-arrow { font-size: 22px; line-height: 1; margin: 0 0 4px 12px; }
+.tut-arrow { font-size: 22px; line-height: 1; margin: 0 0 4px 12px; display: flex; align-items: center; gap: 8px; }
+.tut-act { font-size: 13px; white-space: nowrap; }   /* the action, named beside the arrow */
 .tut-hand.stack { width: min-content; }   /* as wide as its widest row of cards; the label wraps to fit */
 .tut-hand.stack .hand { flex-wrap: nowrap; }
 .tut .tut-cap { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 2px 0 12px; }
@@ -245,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.26 · 2026-12-06</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.27 · 2026-12-06</span>
 </header>
 <main>
 
@@ -568,10 +569,10 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <p>This trainer teaches blackjack from the rules up to card counting, and grades each decision as it is made. It is intended for practice; it involves no real money.</p>
     <ol>
       <li><b>Read the sections below</b> on the rules and on basic strategy. They take about ten minutes.</li>
-      <li><b>Strategy drill tab.</b> One hand at a time, with no money involved. Continue until the accuracy stays close to 100%.</li>
       <li><b>Play tab.</b> Complete hands against the dealer, with a bankroll. Each decision is graded, and the expected value of every option is shown afterwards.</li>
-      <li><b>Count drill tab.</b> Cards are shown one at a time; keep the running count and enter it at the end.</li>
       <li><b>Table tab.</b> A seven-seat table with computer players. Count every card, read the discard tray, and size the bet from the count.</li>
+      <li><b>Strategy drill tab.</b> One hand at a time, with no money involved. Continue until the accuracy stays close to 100%.</li>
+      <li><b>Count drill tab.</b> Cards are shown one at a time; keep the running count and enter it at the end.</li>
     </ol>
     <p>The Settings tab holds the table rules. Set them to match the table you intend to play; the strategy chart, the grading and the edge figures follow the settings. The Fun facts tab holds simulation results and longer explanations for readers who already know the game.</p>
   </div>
@@ -597,12 +598,12 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <tr><td>Surrender</td><td>Give up the hand on the first two cards and lose half the bet. Not offered at every table.</td></tr>
       <tr><td>Insurance</td><td>When the dealer shows an ace, a side bet of half the original bet that the hole card is a ten. It pays 2 to 1.</td></tr>
     </table></div>
-    <div class="tut-fig"><div class="tut-hand" data-cards="10♥ 4♣ > 10♥ 4♣ 5♦"><span>Hit: 14 becomes 19</span></div><div class="tut-hand" data-cards="6♠ 5♥ > 6♠ 5♥ K♣*"><span>Double: the bet is doubled and 11 takes one card, placed sideways</span></div><div class="tut-hand" data-cards="8♠ 8♥ > 8♠ 3♦ | 8♥ 10♣"><span>Split: a pair of eights becomes two hands, each with its own bet</span></div><div class="tut-hand" data-cards="10♠ 6♦ > 10♠ 6♦ 9♣"><span>Hit and bust: 16 becomes 25 and loses at once</span></div></div>
-    <p class="tut-cap">Figure 4. Four of the player's options, each shown before (above the arrow) and after (below it). The sideways card marks a doubled hand here and on the Play and Table tabs.</p>
+    <div class="tut-fig"><div class="tut-hand" data-cards="10♥ 4♣ > 10♥ 4♣ 5♦"><b class="tut-act">Hit</b><span>14 becomes 19</span></div><div class="tut-hand" data-cards="6♠ 5♥ > 6♠ 5♥ K♣*"><b class="tut-act">Double</b><span>The bet is doubled and 11 takes one card, placed sideways</span></div><div class="tut-hand" data-cards="8♠ 8♥ > 8♠ 3♦ | 8♥ 10♣"><b class="tut-act">Split</b><span>A pair of eights becomes two hands, each with its own bet</span></div><div class="tut-hand" data-cards="10♠ 6♦ > 10♠ 6♦ 9♣"><b class="tut-act">Hit</b><span>Bust: 16 becomes 25 and loses at once</span></div></div>
+    <p class="tut-cap">Figure 4. Four of the player's options. The hand before the action is above the arrow, the action is named beside the arrow, and the hand after it is below, with the outcome underneath. The sideways card marks a doubled hand here and on the Play and Table tabs.</p>
     <p><b>The dealer's turn.</b> After all players have acted, the dealer turns over the hole card and draws by a fixed rule: hit on 16 or less, stand on 17 or more. The dealer makes no choices. If the dealer busts, every hand still in play wins.</p>
     <p><b>Settlement.</b> A winning hand is paid an amount equal to its bet. A losing hand loses its bet. Equal totals are a tie, called a push, and the bet is returned. The house gains its advantage from one asymmetry: the player acts first, so a player who busts loses even if the dealer busts afterwards.</p>
-    <div class="tut-fig"><div class="tut-hand" data-cards="10♣ 7♦"><span>Dealer: 17</span></div><div class="tut-hand" data-cards="9♠ K♥"><span>19: wins</span></div><div class="tut-hand" data-cards="10♦ 7♠"><span>17: push</span></div><div class="tut-hand" data-cards="10♥ 6♣"><span>16: loses</span></div></div>
-    <p class="tut-cap">Figure 5. A finished round with three player hands against a dealer total of 17.</p>
+    <div class="tut-fig"><div class="tut-hand" data-cards="10♣ 7♦"><span>Dealer: 17</span></div><div class="tut-break"></div><div class="tut-hand" data-cards="A♠ K♦"><span>Blackjack: wins, paid 3 to 2</span></div><div class="tut-hand" data-cards="9♠ K♥"><span>19: wins</span></div><div class="tut-hand" data-cards="10♦ 7♠"><span>17: push</span></div><div class="tut-hand" data-cards="10♥ 6♣"><span>16: loses</span></div><div class="tut-hand" data-cards="9♥ 5♣ 8♦"><span>22: bust, loses</span></div></div>
+    <p class="tut-cap">Figure 5. A finished round: the dealer's hand above, five player hands below. The blackjack wins and is paid 3 to 2. The hand of 22 is a bust; it lost when its third card was drawn, before the dealer played, and would have lost even if the dealer had busted afterwards.</p>
   </div>
   <div class="panel">
     <h3>Rule variations</h3>
@@ -683,18 +684,20 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   </div>
   <div class="panel">
     <h3>How much is luck: one million shoes</h3>
-    <p>The figures quoted so far are long-run averages. To show what a single shoe looks like, each of four strategies was played for one million shoes by simulation: six decks, the default rules, one player against the dealer, a minimum bet of 10 and about 44 rounds per shoe. The histograms give the player's result at the end of one shoe.</p>
+    <p>The figures quoted so far are long-run averages. To show what a single shoe looks like, each of five strategies was played by simulation, one million shoes each for the first four and 717,901 shoes for the perfect-memory player, whose every decision is a calculation: six decks, the default rules, one player against the dealer, a minimum bet of 10 and about 44 rounds per shoe. The histograms give the player's result at the end of one shoe.</p>
     <div class="shoe-chart" id="shoe-chart"></div>
-    <p class="tut-cap">Figure 6. Result of one shoe, with a minimum bet of 10, for four strategies; one million simulated shoes each (six decks, default rules, one player). Each bar is the share of shoes that ended in an interval 20 wide: red for losing shoes, blue for winning shoes, grey for the interval around zero. The outermost bars collect every result beyond ±600. The horizontal scale is the same in all four panels, so their widths can be compared directly. The vertical scale is set separately for each panel and is marked on its left; bar heights are not comparable between panels.</p>
+    <p class="tut-cap">Figure 6. Result of one shoe, with a minimum bet of 10, for five strategies; one million simulated shoes each, and 717,901 for the perfect-memory player (six decks, default rules, one player). Each bar is the share of shoes that ended in an interval 20 wide: red for losing shoes, blue for winning shoes, grey for the interval around zero. The outermost bars collect every result beyond ±600. The horizontal scale is the same in all five panels, so their widths can be compared directly. The vertical scale is set separately for each panel and is marked on its left; bar heights are not comparable between panels.</p>
     <div class="chart-wrap"><table class="chart tut-table">
       <tr><th>Strategy</th><th>Average bet</th><th>Average result per shoe</th><th>Standard deviation</th><th>Shoes ahead / behind</th><th>Middle 90% of shoes</th></tr>
       <tr><td>Playing like the dealer</td><td>10.0</td><td>−24.48 ± 0.06</td><td>64</td><td>33.7% / 63.4%</td><td>−130 to +80</td></tr>
       <tr><td>Basic strategy, flat bet</td><td>10.0</td><td>−1.57 ± 0.08</td><td>75</td><td>47.8% / 49.6%</td><td>−125 to +120</td></tr>
       <tr><td>Ace-Five count</td><td>26.6</td><td>+1.72 ± 0.29</td><td>294</td><td>49.5% / 49.1%</td><td>−495 to +495</td></tr>
       <tr><td>Hi-Lo count with index plays</td><td>15.0</td><td>+4.33 ± 0.16</td><td>162</td><td>50.0% / 48.0%</td><td>−230 to +245</td></tr>
+      <tr><td>Perfect memory, exact play</td><td>20.8</td><td>+9.89 ± 0.27</td><td>230</td><td>51.2% / 47.3%</td><td>−360 to +390</td></tr>
     </table></div>
     <p><b>No strategy wins every shoe.</b> A Hi-Lo counter who makes no errors still finishes behind in 48% of shoes. Counting moves the average result of a shoe from −1.57 to +4.33, while the result of any one shoe varies with a standard deviation of 162. The gain therefore becomes distinguishable from chance only over a long series: on these figures it takes about 5,600 shoes, some 240,000 rounds, before the expected gain exceeds two standard deviations of the total.</p>
-    <p><b>Counting raises the swings as well as the average,</b> because the bets are larger. The Ace-Five count shows this most clearly: its rule of doubling the previous bet keeps large bets on the table for long stretches (an average bet of 26.6), so its results are the most widely spread of the four while its average gain is the smallest of the two counts.</p>
+    <p><b>A perfect memory still loses almost half of the shoes.</b> The last panel is a player who remembers every card, plays each hand by exact calculation from the cards left, and raises the bet from 10 to 80 as the computed edge rises. The average result is +9.89 per shoe, a little more than twice that of the Hi-Lo counter, yet 47% of shoes still finish behind and the standard deviation is 230. Complete knowledge of the cards already dealt does not remove the uncertainty about the order of the cards still to come.</p>
+    <p><b>Counting raises the swings as well as the average,</b> because the bets are larger. The Ace-Five count shows this most clearly: its rule of doubling the previous bet keeps large bets on the table for long stretches (an average bet of 26.6), so its results are the most widely spread of the five while its average gain is the smallest of the two counts.</p>
     <p><b>Without basic strategy the result is worse in every respect.</b> Playing like the dealer, which is a common instinctive approach (hit until 17, never double or split), loses 24 per shoe on average, about 16 times the loss under basic strategy, and finishes ahead in only one shoe in three. Because basic strategy is by construction the best play when the count is unknown, any departure from it by instinct can only lower the average. A player who neither counts nor follows basic strategy has all of the variance shown here and a larger expected loss.</p>
   </div>
   <div class="panel">
@@ -876,6 +879,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <p>In Rain Man (1988), Charlie Babbitt owes $80,000 and takes his brother Raymond, an autistic savant with an extraordinary memory, to Caesars Palace. They leave with about $86,000 from the blackjack tables. On a first viewing it looks like a magic gift for cards. Once you know how counting works, it is a man keeping a flawless count while his brother handles the bets.</p>
       <p><b>What he does is counting, not calculating.</b> A perfect memory of the cards is the input, not the answer. Raymond does not need the order of the cards, only how many of each rank are left, and Charlie supplies the rule for using it: when plenty of tens and face cards remain, bet more. That is a counter's method carried out without errors. It is better than Hi-Lo, which squeezes the whole shoe into one number, but it is still far from the "perfect memory" player in the table at the top of this page.</p>
       <p><b>The perfect player needs a computer, not a memory.</b> That player works out the expected value of every option from the exact cards left, before every decision: the dealer's chances of each final total, then the value of standing, of each possible hit and what follows it, of doubling and of splitting. It is thousands of small sums per hand. This trainer does it in a few milliseconds to draw the EV table; no person can do it at a table, which is why casinos ban devices and not memory. Counting's real achievement is the shortcut: one number, a short list of index plays and a bet ramp, for about 60% of the perfect player's edge.</p>
+      <p><b>How long the computer takes.</b> In the simulations behind this page the perfect player needs about 0.3 milliseconds per hand on one processor core of a laptop: the edge before the bet, then the value of every option at each decision. That is about 3,000 hands per second, where a player at a table has a few seconds for one decision. The cost shows only in bulk. The 717,901 shoes of the perfect player in the histogram on the Tutorial tab, about 31 million hands, kept ten processor cores busy for 65 minutes. One million shoes of a Hi-Lo counter, whose decisions are looked up and not computed, took 25 seconds on one core.</p>
       <p><b>Where the film stretches things is the result, not the method.</b> A counter's edge is around 1%, so winning $86,000 in one short session is mostly luck with large bets; an equally skilled pair could as easily have lost that night. In the film the surveillance room dismisses the idea at first, because nobody can count into a six-deck shoe. In fact counters do exactly that, with a running count and a division. The ending is true to life: the casino works out what they are doing and asks them to leave. Counting is not cheating, but a casino may stop serving you.</p>
     </details>
     <details class="story">
@@ -3135,23 +3139,24 @@ function renderTutFigures() {
     el.dataset.done = '1';
     // a > starts a second row under the first, with a down arrow between: before above, after below
     const parts = [], newRow = () => { const r = document.createElement('div'); r.className = 'hand'; parts.push(r); return r; };
+    const act = el.querySelector('.tut-act');   // the name of the action goes beside the arrow
     let row = newRow();
     for (const tok of el.dataset.cards.split(' ')) {
       if (tok === '|') { const gap = document.createElement('span'); gap.style.width = '14px'; row.appendChild(gap); continue; }
-      if (tok === '>') { const arrow = document.createElement('div'); arrow.className = 'tut-arrow'; arrow.textContent = '↓'; parts.push(arrow); el.classList.add('stack'); row = newRow(); continue; }
+      if (tok === '>') { const arrow = document.createElement('div'); arrow.className = 'tut-arrow'; arrow.textContent = '↓'; if (act) arrow.appendChild(act); parts.push(arrow); el.classList.add('stack'); row = newRow(); continue; }
       if (tok === '?') { row.appendChild(cardEl(null)); continue; }
       const side = tok.endsWith('*'), t = side ? tok.slice(0, -1) : tok;
       row.appendChild(cardEl({ rank: t.slice(0, -1), suit: t.slice(-1) }, side ? 'sideways' : ''));
     }
-    const label = el.firstChild;
+    const label = el.querySelector(':scope > span');
     for (const p of parts) el.insertBefore(p, label);
   });
 }
-// Results of one shoe for four strategies: one million shoes each from the per-shoe simulation
+// Results of one shoe for five strategies: one million shoes each (717,901 for the perfect player) from the per-shoe simulation
 // (6 decks, S17, DAS, late surrender, 75% penetration, heads-up, minimum bet 10). `bins` holds the
 // percentage of shoes in 61 intervals of 20 centred on -600 ... +600; the end bins collect the tails.
-const SHOE_SIM = [{"key":"mimic","mean":-24.48,"se":0.06,"sd":64,"ahead":33.7,"behind":63.4,"p5":-130,"p95":80,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.002,0.013,0.036,0.112,0.285,0.661,1.354,2.522,4.204,6.284,8.65,10.641,11.917,12.294,11.458,9.671,7.479,5.267,3.361,1.923,1.025,0.503,0.211,0.082,0.03,0.01,0.002,0.001,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"basic","mean":-1.57,"se":0.08,"sd":75,"ahead":47.8,"behind":49.6,"p5":-125,"p95":120,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.003,0.01,0.025,0.062,0.147,0.315,0.616,1.139,1.974,3.104,4.589,6.231,7.865,9.286,10.245,10.59,10.145,9.068,7.524,5.868,4.267,2.881,1.839,1.061,0.587,0.305,0.146,0.062,0.028,0.009,0.004,0.002,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"acefive","mean":1.72,"se":0.29,"sd":294,"ahead":49.5,"behind":49.1,"p5":-495,"p95":495,"avgBet":26.6,"bins":[3.316,0.293,0.331,0.347,0.385,0.406,0.441,0.47,0.513,0.551,0.584,0.641,0.69,0.751,0.808,0.88,0.928,1.031,1.125,1.225,1.379,1.554,1.872,2.243,2.671,3.23,3.856,4.429,4.939,5.263,5.355,5.262,4.872,4.383,3.813,3.206,2.675,2.216,1.889,1.63,1.44,1.271,1.145,1.056,0.978,0.899,0.834,0.759,0.711,0.659,0.622,0.563,0.523,0.492,0.446,0.418,0.371,0.353,0.32,0.299,3.387]},{"key":"hilo","mean":4.33,"se":0.16,"sd":162,"ahead":50,"behind":48,"p5":-230,"p95":245,"avgBet":15,"bins":[0.541,0.068,0.079,0.094,0.099,0.113,0.129,0.148,0.16,0.185,0.209,0.233,0.267,0.301,0.341,0.386,0.447,0.523,0.609,0.741,0.95,1.233,1.652,2.251,3.075,4.021,5.114,6.164,7.083,7.774,8.033,7.827,7.164,6.339,5.251,4.156,3.204,2.404,1.806,1.365,1.047,0.837,0.696,0.591,0.494,0.436,0.379,0.338,0.295,0.257,0.23,0.207,0.185,0.162,0.147,0.13,0.111,0.102,0.09,0.079,0.647]}];
-const SHOE_LABEL = { mimic: 'Playing like the dealer: hit to 17, never double or split', basic: 'Basic strategy, flat bet of 10', acefive: 'Ace-Five count, bets of 10 to 80', hilo: 'Hi-Lo count with index plays, bets of 10 to 80' };
+const SHOE_SIM = [{"key":"mimic","mean":-24.48,"se":0.06,"sd":64,"ahead":33.7,"behind":63.4,"p5":-130,"p95":80,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.002,0.013,0.036,0.112,0.285,0.661,1.354,2.522,4.204,6.284,8.65,10.641,11.917,12.294,11.458,9.671,7.479,5.267,3.361,1.923,1.025,0.503,0.211,0.082,0.03,0.01,0.002,0.001,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"basic","mean":-1.57,"se":0.08,"sd":75,"ahead":47.8,"behind":49.6,"p5":-125,"p95":120,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.003,0.01,0.025,0.062,0.147,0.315,0.616,1.139,1.974,3.104,4.589,6.231,7.865,9.286,10.245,10.59,10.145,9.068,7.524,5.868,4.267,2.881,1.839,1.061,0.587,0.305,0.146,0.062,0.028,0.009,0.004,0.002,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"acefive","mean":1.72,"se":0.29,"sd":294,"ahead":49.5,"behind":49.1,"p5":-495,"p95":495,"avgBet":26.6,"bins":[3.316,0.293,0.331,0.347,0.385,0.406,0.441,0.47,0.513,0.551,0.584,0.641,0.69,0.751,0.808,0.88,0.928,1.031,1.125,1.225,1.379,1.554,1.872,2.243,2.671,3.23,3.856,4.429,4.939,5.263,5.355,5.262,4.872,4.383,3.813,3.206,2.675,2.216,1.889,1.63,1.44,1.271,1.145,1.056,0.978,0.899,0.834,0.759,0.711,0.659,0.622,0.563,0.523,0.492,0.446,0.418,0.371,0.353,0.32,0.299,3.387]},{"key":"hilo","mean":4.33,"se":0.16,"sd":162,"ahead":50,"behind":48,"p5":-230,"p95":245,"avgBet":15,"bins":[0.541,0.068,0.079,0.094,0.099,0.113,0.129,0.148,0.16,0.185,0.209,0.233,0.267,0.301,0.341,0.386,0.447,0.523,0.609,0.741,0.95,1.233,1.652,2.251,3.075,4.021,5.114,6.164,7.083,7.774,8.033,7.827,7.164,6.339,5.251,4.156,3.204,2.404,1.806,1.365,1.047,0.837,0.696,0.591,0.494,0.436,0.379,0.338,0.295,0.257,0.23,0.207,0.185,0.162,0.147,0.13,0.111,0.102,0.09,0.079,0.647]},{"key":"perfect","mean":9.89,"se":0.27,"sd":230,"ahead":51.2,"behind":47.3,"p5":-360,"p95":390,"avgBet":20.8,"bins":[1.534,0.164,0.189,0.208,0.229,0.252,0.274,0.301,0.333,0.377,0.413,0.457,0.51,0.539,0.606,0.672,0.735,0.832,0.928,1.071,1.264,1.5,1.83,2.269,2.835,3.467,4.257,5.017,5.659,6.162,6.319,6.208,5.878,5.218,4.518,3.796,3.102,2.528,2.049,1.717,1.456,1.238,1.078,0.96,0.844,0.766,0.69,0.62,0.569,0.523,0.472,0.422,0.4,0.355,0.328,0.275,0.267,0.242,0.217,0.206,1.853]}];
+const SHOE_LABEL = { mimic: 'Playing like the dealer: hit to 17, never double or split', basic: 'Basic strategy, flat bet of 10', acefive: 'Ace-Five count, bets of 10 to 80', hilo: 'Hi-Lo count with index plays, bets of 10 to 80', perfect: 'Perfect memory of every card, exact play, bets of 10 to 80' };
 function renderShoeChart() {
   const box = $('shoe-chart'), W = Math.max(280, box.clientWidth), H = 150, L = 30, R = 6, TOP = 8, B = 18;
   const signed = x => (x >= 0 ? '+' : '−') + Math.abs(x);

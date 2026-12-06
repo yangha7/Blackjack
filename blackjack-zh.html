@@ -213,7 +213,8 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .tut-hand.hl .card { box-shadow: 0 0 0 3px #ffd766; }   /* the ace: the one card with two values */
 .tut-hand.grp .hand { border: 2px dashed rgba(255,255,255,.75); border-radius: 8px; padding: 4px; }   /* the ten-value cards, as one group */
 .tut-break { flex-basis: 100%; height: 0; }
-.tut-arrow { font-size: 22px; line-height: 1; margin: 0 0 4px 12px; }
+.tut-arrow { font-size: 22px; line-height: 1; margin: 0 0 4px 12px; display: flex; align-items: center; gap: 8px; }
+.tut-act { font-size: 13px; white-space: nowrap; }   /* the action, named beside the arrow */
 .tut-hand.stack { width: min-content; }   /* as wide as its widest row of cards; the label wraps to fit */
 .tut-hand.stack .hand { flex-wrap: nowrap; }
 .tut .tut-cap { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 2px 0 12px; }
@@ -245,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.26 · 2026-12-06</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.27 · 2026-12-06</span>
 </header>
 <main>
 
@@ -568,10 +569,10 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <p>本训练器从规则讲起，一直教到算牌，并在你每次决策后给出评分。它只用于练习，不涉及真钱。</p>
     <ol>
       <li><b>阅读下面</b>关于规则和基本策略的几节，大约需要十分钟。</li>
-      <li><b>“策略练习”页。</b>一次一手牌，不涉及下注。练到正确率稳定在接近 100%。</li>
       <li><b>“牌桌”页。</b>与庄家打完整的牌局，带资金。每个决策都会评分，之后显示每个选项的期望值。</li>
-      <li><b>“算牌练习”页。</b>牌一张一张地出现；记住流水数，结束时输入。</li>
       <li><b>“多人桌”页。</b>有电脑玩家的七人桌。数每一张牌，看弃牌盒，按计数决定注额。</li>
+      <li><b>“策略练习”页。</b>一次一手牌，不涉及下注。练到正确率稳定在接近 100%。</li>
+      <li><b>“算牌练习”页。</b>牌一张一张地出现；记住流水数，结束时输入。</li>
     </ol>
     <p>“设置”页里是牌桌规则。把它设成与你打算去玩的牌桌一致；策略表、评分和优势数字都会随设置变化。“趣味数据”页是模拟结果和更长的讲解，适合已经了解这个游戏的读者。</p>
   </div>
@@ -597,12 +598,12 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <tr><td>投降</td><td>在头两张牌时放弃这手牌，只输一半注额。不是每张牌桌都提供。</td></tr>
       <tr><td>保险</td><td>庄家明牌是 A 时，可以另下原注一半的边注，赌暗牌是 10 点。赔率 2 比 1。</td></tr>
     </table></div>
-    <div class="tut-fig"><div class="tut-hand" data-cards="10♥ 4♣ > 10♥ 4♣ 5♦"><span>要牌：14 点变成 19 点</span></div><div class="tut-hand" data-cards="6♠ 5♥ > 6♠ 5♥ K♣*"><span>加倍：注额加倍，11 点只再拿一张牌，横着放</span></div><div class="tut-hand" data-cards="8♠ 8♥ > 8♠ 3♦ | 8♥ 10♣"><span>分牌：一对 8 变成两手牌，各有各的注</span></div><div class="tut-hand" data-cards="10♠ 6♦ > 10♠ 6♦ 9♣"><span>要牌后爆牌：16 点变成 25 点，立即输掉</span></div></div>
-    <p class="tut-cap">图 4　玩家的四种选择，每一种都给出之前（箭头上方）和之后（箭头下方）的样子。横放的牌表示这手牌加倍了，在“牌桌”和“多人桌”页也是如此。</p>
+    <div class="tut-fig"><div class="tut-hand" data-cards="10♥ 4♣ > 10♥ 4♣ 5♦"><b class="tut-act">要牌</b><span>14 点变成 19 点</span></div><div class="tut-hand" data-cards="6♠ 5♥ > 6♠ 5♥ K♣*"><b class="tut-act">加倍</b><span>注额加倍，11 点只再拿一张牌，横着放</span></div><div class="tut-hand" data-cards="8♠ 8♥ > 8♠ 3♦ | 8♥ 10♣"><b class="tut-act">分牌</b><span>一对 8 变成两手牌，各有各的注</span></div><div class="tut-hand" data-cards="10♠ 6♦ > 10♠ 6♦ 9♣"><b class="tut-act">要牌</b><span>爆牌：16 点变成 25 点，立即输掉</span></div></div>
+    <p class="tut-cap">图 4　玩家的四种选择。箭头上方是行动之前的牌，箭头旁边写着行动的名称，箭头下方是行动之后的牌，最下面是结果。横放的牌表示这手牌加倍了，在“牌桌”和“多人桌”页也是如此。</p>
     <p><b>庄家的回合。</b>所有玩家行动完毕后，庄家翻开暗牌，并按固定规则补牌：16 点或以下要牌，17 点或以上停牌。庄家没有选择的余地。如果庄家爆牌，所有还在场上的手牌都赢。</p>
     <p><b>结算。</b>赢的手牌按注额等额赔付。输的手牌输掉注额。点数相同是平局，退还注额。庄家的优势来自一处不对称：玩家先行动，所以玩家爆牌就输了，即使庄家随后也爆牌。</p>
-    <div class="tut-fig"><div class="tut-hand" data-cards="10♣ 7♦"><span>庄家：17 点</span></div><div class="tut-hand" data-cards="9♠ K♥"><span>19 点：赢</span></div><div class="tut-hand" data-cards="10♦ 7♠"><span>17 点：平局</span></div><div class="tut-hand" data-cards="10♥ 6♣"><span>16 点：输</span></div></div>
-    <p class="tut-cap">图 5　一轮结束时，三手玩家的牌对庄家的 17 点。</p>
+    <div class="tut-fig"><div class="tut-hand" data-cards="10♣ 7♦"><span>庄家：17 点</span></div><div class="tut-break"></div><div class="tut-hand" data-cards="A♠ K♦"><span>黑杰克：赢，按 3 比 2 赔付</span></div><div class="tut-hand" data-cards="9♠ K♥"><span>19 点：赢</span></div><div class="tut-hand" data-cards="10♦ 7♠"><span>17 点：平局</span></div><div class="tut-hand" data-cards="10♥ 6♣"><span>16 点：输</span></div><div class="tut-hand" data-cards="9♥ 5♣ 8♦"><span>22 点：爆牌，输</span></div></div>
+    <p class="tut-cap">图 5　一轮结束时的牌桌：上面是庄家的牌，下面是五手玩家的牌。黑杰克赢，按 3 比 2 赔付。22 点那手牌爆了；它在拿到第三张牌时就已经输掉，那时庄家还没有行动，即使庄家随后也爆牌，它仍然是输。</p>
   </div>
   <div class="panel">
     <h3>规则的变化</h3>
@@ -683,18 +684,20 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   </div>
   <div class="panel">
     <h3>运气占多少：一百万靴的结果</h3>
-    <p>前面引用的数字都是长期平均值。为了展示单独一靴牌的情况，下面四种策略各用模拟打了一百万靴：六副牌、默认规则、一位玩家对庄家、最小注为 10，每靴约 44 轮。直方图显示的是一靴牌结束时玩家的输赢。</p>
+    <p>前面引用的数字都是长期平均值。为了展示单独一靴牌的情况，下面五种策略各用模拟打了许多靴牌，前四种各一百万靴，“完美记忆”玩家 717,901 靴（它的每个决策都要计算）：六副牌、默认规则、一位玩家对庄家、最小注为 10，每靴约 44 轮。直方图显示的是一靴牌结束时玩家的输赢。</p>
     <div class="shoe-chart" id="shoe-chart"></div>
-    <p class="tut-cap">图 6　四种策略下一靴牌的结果，最小注为 10；每种各模拟一百万靴（六副牌、默认规则、一位玩家）。每根柱子表示结果落在宽度为 20 的区间内的牌靴所占的比例：红色是输的牌靴，蓝色是赢的牌靴，灰色是零附近的区间。最外侧的柱子包含了所有超出 ±600 的结果。四幅图的横轴刻度相同，所以宽度可以直接比较。纵轴刻度每幅图单独设定，标在左侧；不同图之间柱子的高度不能直接比较。</p>
+    <p class="tut-cap">图 6　五种策略下一靴牌的结果，最小注为 10；每种各模拟一百万靴，“完美记忆”玩家为 717,901 靴（六副牌、默认规则、一位玩家）。每根柱子表示结果落在宽度为 20 的区间内的牌靴所占的比例：红色是输的牌靴，蓝色是赢的牌靴，灰色是零附近的区间。最外侧的柱子包含了所有超出 ±600 的结果。五幅图的横轴刻度相同，所以宽度可以直接比较。纵轴刻度每幅图单独设定，标在左侧；不同图之间柱子的高度不能直接比较。</p>
     <div class="chart-wrap"><table class="chart tut-table">
       <tr><th>策略</th><th>平均注额</th><th>每靴平均结果</th><th>标准差</th><th>赢 / 输的牌靴</th><th>中间 90% 的牌靴</th></tr>
       <tr><td>照庄家的规则打</td><td>10.0</td><td>−24.48 ± 0.06</td><td>64</td><td>33.7% / 63.4%</td><td>−130 到 +80</td></tr>
       <tr><td>基本策略，平注</td><td>10.0</td><td>−1.57 ± 0.08</td><td>75</td><td>47.8% / 49.6%</td><td>−125 到 +120</td></tr>
       <tr><td>Ace-Five 计数</td><td>26.6</td><td>+1.72 ± 0.29</td><td>294</td><td>49.5% / 49.1%</td><td>−495 到 +495</td></tr>
       <tr><td>Hi-Lo 计数加指数打法</td><td>15.0</td><td>+4.33 ± 0.16</td><td>162</td><td>50.0% / 48.0%</td><td>−230 到 +245</td></tr>
+      <tr><td>完美记忆，精确打法</td><td>20.8</td><td>+9.89 ± 0.27</td><td>230</td><td>51.2% / 47.3%</td><td>−360 到 +390</td></tr>
     </table></div>
     <p><b>没有哪种策略能每靴都赢。</b>一位毫无差错的 Hi-Lo 算牌者，仍有 48% 的牌靴是输的。算牌把每靴的平均结果从 −1.57 提高到 +4.33，而任何一靴的结果的标准差是 162。因此，这点收益只有在很长的一系列牌靴之后才能与运气区分开：按这些数字，大约要 5,600 靴（约 24 万轮），期望收益才超过总结果的两个标准差。</p>
-    <p><b>算牌在提高平均值的同时也加大了波动，</b>因为注额更大。Ace-Five 计数最能说明这一点：它“把上一注加倍”的规则使大注长时间留在桌上（平均注额 26.6），所以它的结果是四种里分布最宽的，而平均收益却是两种计数法里较小的。</p>
+    <p><b>完美的记忆仍然会输掉将近一半的牌靴。</b>最后一幅图是这样一位玩家：记住每一张牌，每手牌都根据剩下的牌精确计算后再打，并随着算出的优势上升把注额从 10 提高到 80。平均结果是每靴 +9.89，比 Hi-Lo 算牌者的两倍略多，但仍有 47% 的牌靴是输的，标准差为 230。完全知道已经发出的牌，并不能消除还没发出的牌的顺序所带来的不确定性。</p>
+    <p><b>算牌在提高平均值的同时也加大了波动，</b>因为注额更大。Ace-Five 计数最能说明这一点：它“把上一注加倍”的规则使大注长时间留在桌上（平均注额 26.6），所以它的结果是五种里分布最宽的，而平均收益却是两种计数法里较小的。</p>
     <p><b>不用基本策略，各方面的结果都更差。</b>照庄家的规则打是一种常见的凭直觉的打法（不到 17 点就要牌，从不加倍或分牌），平均每靴输 24，约为基本策略下损失的 16 倍，而且只有三分之一的牌靴能赢。基本策略按其定义就是不知道计数时的最佳打法，所以凭直觉偏离它只会拉低平均值。既不算牌又不按基本策略打的玩家，要承受这里显示的全部波动，期望损失却更大。</p>
   </div>
   <div class="panel">
@@ -876,6 +879,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <p>在电影《雨人》（1988）里，查理·巴比特欠了 8 万美元，带着哥哥雷蒙去了凯撒宫。雷蒙是一位记忆力惊人的自闭症学者。他们从二十一点牌桌上带走了约 8.6 万美元。第一次看，那像是对牌的神奇天赋。懂了算牌之后再看，那是一个人在毫无差错地记着计数，而他的弟弟负责下注。</p>
       <p><b>他做的是算牌，不是计算。</b>对牌的完美记忆只是输入，不是答案。雷蒙不需要记住牌的顺序，只需要知道每种点数还剩多少，而怎么用这个信息的规则由查理提供：10 和花牌剩得多的时候就多下注。这是算牌者的方法，只是执行得毫无差错。它比 Hi-Lo 强，因为 Hi-Lo 把整个牌靴压缩成一个数字，但离本页最上面表格里那位“完美记忆”的玩家还差得远。</p>
       <p><b>完美玩家需要的是计算机，而不是记忆力。</b>这位玩家在每次决策之前，都要根据剩下的确切的牌算出每个选项的期望值：庄家各种最终点数的概率，然后是停牌、每一种可能的要牌及其后续、加倍和分牌的价值。每手牌要做几千次小计算。本训练器用几毫秒就能算完并画出期望值表；没有人能在牌桌上做到，这就是赌场禁的是设备而不是记忆力的原因。算牌真正的成就在于这条捷径：一个数字、一小张指数打法表和一个下注阶梯，就能得到完美玩家约 60% 的优势。</p>
+      <p><b>计算机要算多久。</b>在本页背后的模拟里，完美玩家每手牌在笔记本电脑的一个处理器核心上大约需要 0.3 毫秒：下注前算优势，然后在每次决策时算每个选项的价值。这相当于每秒约 3,000 手牌，而牌桌上的玩家做一个决策只有几秒钟。只有在大批量时才看得出代价。“入门教程”页直方图里完美玩家的 717,901 靴牌（约 3,100 万手），让十个处理器核心忙了 65 分钟。而 Hi-Lo 算牌者的一百万靴，因为决策是查表而不是计算，在一个核心上只用了 25 秒。</p>
       <p><b>电影夸张的是结果，而不是方法。</b>算牌者的优势大约只有 1%，所以在短短一场里赢 8.6 万美元，主要靠的是下大注时的运气；水平相同的另一对搭档，那一晚同样可能输钱。电影里，监控室起初不相信，理由是没人能数清六副牌的牌靴。实际上算牌者做的正是这件事，靠的是一个流水数加一次除法。结局倒是很真实：赌场弄清了他们在做什么，请他们离开。算牌不是作弊，但赌场可以不再接待你。</p>
     </details>
     <details class="story">
@@ -3135,23 +3139,24 @@ function renderTutFigures() {
     el.dataset.done = '1';
     // a > starts a second row under the first, with a down arrow between: before above, after below
     const parts = [], newRow = () => { const r = document.createElement('div'); r.className = 'hand'; parts.push(r); return r; };
+    const act = el.querySelector('.tut-act');   // the name of the action goes beside the arrow
     let row = newRow();
     for (const tok of el.dataset.cards.split(' ')) {
       if (tok === '|') { const gap = document.createElement('span'); gap.style.width = '14px'; row.appendChild(gap); continue; }
-      if (tok === '>') { const arrow = document.createElement('div'); arrow.className = 'tut-arrow'; arrow.textContent = '↓'; parts.push(arrow); el.classList.add('stack'); row = newRow(); continue; }
+      if (tok === '>') { const arrow = document.createElement('div'); arrow.className = 'tut-arrow'; arrow.textContent = '↓'; if (act) arrow.appendChild(act); parts.push(arrow); el.classList.add('stack'); row = newRow(); continue; }
       if (tok === '?') { row.appendChild(cardEl(null)); continue; }
       const side = tok.endsWith('*'), t = side ? tok.slice(0, -1) : tok;
       row.appendChild(cardEl({ rank: t.slice(0, -1), suit: t.slice(-1) }, side ? 'sideways' : ''));
     }
-    const label = el.firstChild;
+    const label = el.querySelector(':scope > span');
     for (const p of parts) el.insertBefore(p, label);
   });
 }
-// Results of one shoe for four strategies: one million shoes each from the per-shoe simulation
+// Results of one shoe for five strategies: one million shoes each (717,901 for the perfect player) from the per-shoe simulation
 // (6 decks, S17, DAS, late surrender, 75% penetration, heads-up, minimum bet 10). `bins` holds the
 // percentage of shoes in 61 intervals of 20 centred on -600 ... +600; the end bins collect the tails.
-const SHOE_SIM = [{"key":"mimic","mean":-24.48,"se":0.06,"sd":64,"ahead":33.7,"behind":63.4,"p5":-130,"p95":80,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.002,0.013,0.036,0.112,0.285,0.661,1.354,2.522,4.204,6.284,8.65,10.641,11.917,12.294,11.458,9.671,7.479,5.267,3.361,1.923,1.025,0.503,0.211,0.082,0.03,0.01,0.002,0.001,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"basic","mean":-1.57,"se":0.08,"sd":75,"ahead":47.8,"behind":49.6,"p5":-125,"p95":120,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.003,0.01,0.025,0.062,0.147,0.315,0.616,1.139,1.974,3.104,4.589,6.231,7.865,9.286,10.245,10.59,10.145,9.068,7.524,5.868,4.267,2.881,1.839,1.061,0.587,0.305,0.146,0.062,0.028,0.009,0.004,0.002,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"acefive","mean":1.72,"se":0.29,"sd":294,"ahead":49.5,"behind":49.1,"p5":-495,"p95":495,"avgBet":26.6,"bins":[3.316,0.293,0.331,0.347,0.385,0.406,0.441,0.47,0.513,0.551,0.584,0.641,0.69,0.751,0.808,0.88,0.928,1.031,1.125,1.225,1.379,1.554,1.872,2.243,2.671,3.23,3.856,4.429,4.939,5.263,5.355,5.262,4.872,4.383,3.813,3.206,2.675,2.216,1.889,1.63,1.44,1.271,1.145,1.056,0.978,0.899,0.834,0.759,0.711,0.659,0.622,0.563,0.523,0.492,0.446,0.418,0.371,0.353,0.32,0.299,3.387]},{"key":"hilo","mean":4.33,"se":0.16,"sd":162,"ahead":50,"behind":48,"p5":-230,"p95":245,"avgBet":15,"bins":[0.541,0.068,0.079,0.094,0.099,0.113,0.129,0.148,0.16,0.185,0.209,0.233,0.267,0.301,0.341,0.386,0.447,0.523,0.609,0.741,0.95,1.233,1.652,2.251,3.075,4.021,5.114,6.164,7.083,7.774,8.033,7.827,7.164,6.339,5.251,4.156,3.204,2.404,1.806,1.365,1.047,0.837,0.696,0.591,0.494,0.436,0.379,0.338,0.295,0.257,0.23,0.207,0.185,0.162,0.147,0.13,0.111,0.102,0.09,0.079,0.647]}];
-const SHOE_LABEL = { mimic: '照庄家的规则打：不到 17 点就要牌，从不加倍或分牌', basic: '基本策略，平注 10', acefive: 'Ace-Five 计数，注额 10 到 80', hilo: 'Hi-Lo 计数加指数打法，注额 10 到 80' };
+const SHOE_SIM = [{"key":"mimic","mean":-24.48,"se":0.06,"sd":64,"ahead":33.7,"behind":63.4,"p5":-130,"p95":80,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.002,0.013,0.036,0.112,0.285,0.661,1.354,2.522,4.204,6.284,8.65,10.641,11.917,12.294,11.458,9.671,7.479,5.267,3.361,1.923,1.025,0.503,0.211,0.082,0.03,0.01,0.002,0.001,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"basic","mean":-1.57,"se":0.08,"sd":75,"ahead":47.8,"behind":49.6,"p5":-125,"p95":120,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.003,0.01,0.025,0.062,0.147,0.315,0.616,1.139,1.974,3.104,4.589,6.231,7.865,9.286,10.245,10.59,10.145,9.068,7.524,5.868,4.267,2.881,1.839,1.061,0.587,0.305,0.146,0.062,0.028,0.009,0.004,0.002,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"acefive","mean":1.72,"se":0.29,"sd":294,"ahead":49.5,"behind":49.1,"p5":-495,"p95":495,"avgBet":26.6,"bins":[3.316,0.293,0.331,0.347,0.385,0.406,0.441,0.47,0.513,0.551,0.584,0.641,0.69,0.751,0.808,0.88,0.928,1.031,1.125,1.225,1.379,1.554,1.872,2.243,2.671,3.23,3.856,4.429,4.939,5.263,5.355,5.262,4.872,4.383,3.813,3.206,2.675,2.216,1.889,1.63,1.44,1.271,1.145,1.056,0.978,0.899,0.834,0.759,0.711,0.659,0.622,0.563,0.523,0.492,0.446,0.418,0.371,0.353,0.32,0.299,3.387]},{"key":"hilo","mean":4.33,"se":0.16,"sd":162,"ahead":50,"behind":48,"p5":-230,"p95":245,"avgBet":15,"bins":[0.541,0.068,0.079,0.094,0.099,0.113,0.129,0.148,0.16,0.185,0.209,0.233,0.267,0.301,0.341,0.386,0.447,0.523,0.609,0.741,0.95,1.233,1.652,2.251,3.075,4.021,5.114,6.164,7.083,7.774,8.033,7.827,7.164,6.339,5.251,4.156,3.204,2.404,1.806,1.365,1.047,0.837,0.696,0.591,0.494,0.436,0.379,0.338,0.295,0.257,0.23,0.207,0.185,0.162,0.147,0.13,0.111,0.102,0.09,0.079,0.647]},{"key":"perfect","mean":9.89,"se":0.27,"sd":230,"ahead":51.2,"behind":47.3,"p5":-360,"p95":390,"avgBet":20.8,"bins":[1.534,0.164,0.189,0.208,0.229,0.252,0.274,0.301,0.333,0.377,0.413,0.457,0.51,0.539,0.606,0.672,0.735,0.832,0.928,1.071,1.264,1.5,1.83,2.269,2.835,3.467,4.257,5.017,5.659,6.162,6.319,6.208,5.878,5.218,4.518,3.796,3.102,2.528,2.049,1.717,1.456,1.238,1.078,0.96,0.844,0.766,0.69,0.62,0.569,0.523,0.472,0.422,0.4,0.355,0.328,0.275,0.267,0.242,0.217,0.206,1.853]}];
+const SHOE_LABEL = { mimic: '照庄家的规则打：不到 17 点就要牌，从不加倍或分牌', basic: '基本策略，平注 10', acefive: 'Ace-Five 计数，注额 10 到 80', hilo: 'Hi-Lo 计数加指数打法，注额 10 到 80', perfect: '完美记住每一张牌，精确打法，注额 10 到 80' };
 function renderShoeChart() {
   const box = $('shoe-chart'), W = Math.max(280, box.clientWidth), H = 150, L = 30, R = 6, TOP = 8, B = 18;
   const signed = x => (x >= 0 ? '+' : '−') + Math.abs(x);
