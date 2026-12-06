@@ -210,6 +210,10 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .tut-fig .card { width: 40px; height: 56px; font-size: 15px; }
 .tut-fig .card .s { font-size: 17px; }
 .tut-fig .card.sideways { margin: 0 8px; }
+.tut-hand.hl .card { box-shadow: 0 0 0 3px #ffd766; }   /* the ace: the one card with two values */
+.tut-hand.grp .hand { border: 2px dashed rgba(255,255,255,.75); border-radius: 8px; padding: 4px; }   /* the ten-value cards, as one group */
+.tut-break { flex-basis: 100%; height: 0; }
+.tut-arrow { font-size: 22px; line-height: 1; margin: 0 6px; }
 .tut .tut-cap { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 2px 0 12px; }
 /* Histogram of shoe results. Colours are the validated blue/red diverging pair, stepped per theme. */
 .shoe-chart { position: relative; margin: 10px 0 4px; --win: #257de0; --loss: #ec4647; --even: #a9a9a9; --grid: #e4e1d9; }
@@ -239,7 +243,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.23 · 2026-12-06</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.24 · 2026-12-06</span>
 </header>
 <main>
 
@@ -573,8 +577,8 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <h3>The rules of blackjack</h3>
     <p><b>The aim.</b> Each player plays against the dealer, not against the other players. A hand wins if its total is closer to 21 than the dealer's without exceeding 21. A total above 21 is a bust and loses at once.</p>
     <p><b>Card values.</b> Cards 2 to 10 count their face value. Jack, queen and king count 10. An ace counts 11 or 1, whichever is better for the hand. A hand in which an ace counts 11 is called soft (ace and 6 is a soft 17); it cannot bust with one more card, because the ace can drop to 1. Any other hand is hard.</p>
-    <div class="tut-fig"><div class="tut-hand" data-cards="K♠ 7♦"><span>Hard 17</span></div><div class="tut-hand" data-cards="A♥ 6♣"><span>Soft 17: the ace counts 11</span></div><div class="tut-hand" data-cards="A♥ 6♣ 9♦"><span>Hard 16: the ace now counts 1</span></div></div>
-    <p class="tut-cap">Figure 1. Hard and soft hands. Drawing a 9 to a soft 17 does not bust the hand; the ace changes from 11 to 1 and the total becomes 16.</p>
+    <div class="tut-fig"><div class="tut-hand hl" data-cards="A♠"><span>Ace: 1 or 11</span></div><div class="tut-hand" data-cards="2♥ 3♣ 4♦ 5♠ 6♥ 7♣ 8♦ 9♠"><span>2 to 9: the number on the card</span></div><div class="tut-hand grp" data-cards="10♥ J♣ Q♦ K♠"><span>10, jack, queen, king: 10 each</span></div><div class="tut-break"></div><div class="tut-hand" data-cards="K♠ 7♦"><span>Hard 17</span></div><div class="tut-hand" data-cards="A♥ 6♣"><span>Soft 17: the ace counts 11</span></div><div class="tut-hand" data-cards="A♥ 6♣ 9♦"><span>Hard 16: the ace now counts 1</span></div></div>
+    <p class="tut-cap">Figure 1. Top row: the value of each of the thirteen ranks. The ace, outlined, is the only card with two values; the four ten-value cards, boxed, are interchangeable. Bottom row: hard and soft hands. Drawing a 9 to a soft 17 does not bust the hand; the ace changes from 11 to 1 and the total becomes 16.</p>
     <p><b>The deal.</b> Each player places a bet, then receives two cards face up. The dealer receives one card face up (the up card) and one face down (the hole card). The cards come from a shoe, a box holding several shuffled decks, usually six or eight. A cut card placed in the shoe marks where the dealer stops and reshuffles; the fraction of the shoe dealt before it is called the penetration.</p>
     <div class="tut-fig"><div class="tut-hand" data-cards="6♠ ?"><span>Dealer: a 6 as the up card, the hole card face down</span></div><div class="tut-hand" data-cards="10♥ 4♣"><span>Player: 14</span></div></div>
     <p class="tut-cap">Figure 2. The table after the deal, as shown on the Play tab. The player must act without seeing the dealer's hole card.</p>
@@ -591,8 +595,8 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <tr><td>Surrender</td><td>Give up the hand on the first two cards and lose half the bet. Not offered at every table.</td></tr>
       <tr><td>Insurance</td><td>When the dealer shows an ace, a side bet of half the original bet that the hole card is a ten. It pays 2 to 1.</td></tr>
     </table></div>
-    <div class="tut-fig"><div class="tut-hand" data-cards="10♥ 4♣ 5♦"><span>Hit: 14 becomes 19</span></div><div class="tut-hand" data-cards="6♠ 5♥ K♣*"><span>Double: one more card, placed sideways</span></div><div class="tut-hand" data-cards="8♠ 3♦ | 8♥ 10♣"><span>Split: a pair of eights played as two hands</span></div><div class="tut-hand" data-cards="10♠ 6♦ 9♣"><span>Bust: 25 loses at once</span></div></div>
-    <p class="tut-cap">Figure 4. Four of the player's options and their results. The sideways card marks a doubled hand here and on the Play and Table tabs.</p>
+    <div class="tut-fig"><div class="tut-hand" data-cards="10♥ 4♣ > 10♥ 4♣ 5♦"><span>Hit: 14 becomes 19</span></div><div class="tut-hand" data-cards="6♠ 5♥ > 6♠ 5♥ K♣*"><span>Double: the bet is doubled and 11 takes one card, placed sideways</span></div><div class="tut-hand" data-cards="8♠ 8♥ > 8♠ 3♦ | 8♥ 10♣"><span>Split: a pair of eights becomes two hands, each with its own bet</span></div><div class="tut-hand" data-cards="10♠ 6♦ > 10♠ 6♦ 9♣"><span>Hit and bust: 16 becomes 25 and loses at once</span></div></div>
+    <p class="tut-cap">Figure 4. Four of the player's options, each shown before (left of the arrow) and after. The sideways card marks a doubled hand here and on the Play and Table tabs.</p>
     <p><b>The dealer's turn.</b> After all players have acted, the dealer turns over the hole card and draws by a fixed rule: hit on 16 or less, stand on 17 or more. The dealer makes no choices. If the dealer busts, every hand still in play wins.</p>
     <p><b>Settlement.</b> A winning hand is paid an amount equal to its bet. A losing hand loses its bet. Equal totals are a tie, called a push, and the bet is returned. The house gains its advantage from one asymmetry: the player acts first, so a player who busts loses even if the dealer busts afterwards.</p>
     <div class="tut-fig"><div class="tut-hand" data-cards="10♣ 7♦"><span>Dealer: 17</span></div><div class="tut-hand" data-cards="9♠ K♥"><span>19: wins</span></div><div class="tut-hand" data-cards="10♦ 7♠"><span>17: push</span></div><div class="tut-hand" data-cards="10♥ 6♣"><span>16: loses</span></div></div>
@@ -661,7 +665,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   </div>
   <div class="panel">
     <h3>Betting by the count</h3>
-    <p>The bet is placed before the cards are dealt, so it is the count at the end of the previous round that sets it. Each point of true count is worth about half a percent of edge. Under the default rules the player's edge turns positive at a true count of about +1, and the usual approach is to bet the minimum until then and raise the bet in steps above it. This trainer uses the following ramp, with the true count rounded down:</p>
+    <p>The bet is placed before the cards are dealt, so it is the count at the end of the previous round that sets it. Each point of true count is worth about half a percent of edge. Under the default rules the player's edge turns positive at a true count of about +1, and the usual approach is to bet the minimum until then and raise the bet in steps above it. The rule that turns the count into a bet is called a ramp. This trainer uses the ramp below, with the true count rounded down. It is one of many: the Fun facts tab compares it with others.</p>
     <div class="chart-wrap"><table class="chart tut-table">
       <tr><th>True count</th><th>Bet</th></tr>
       <tr><td>+1 or lower</td><td>1 × the minimum</td></tr>
@@ -670,6 +674,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <tr><td>+4 or higher</td><td>8 × the minimum</td></tr>
     </table></div>
     <p>In simulation (six decks, default rules, 10 million rounds) a Hi-Lo counter using this ramp and the index plays earned +0.72% ± 0.05 on the money wagered, against −0.30% for basic strategy with a flat bet. The Play and Table tabs can display the suggested bet: tick "Bet hint from the count".</p>
+    <p><b>The gain comes from the bet, not from the play.</b> A counter who bets the same amount on every hand gains almost nothing. In simulation, a Hi-Lo counter using the index plays with a flat bet still lost 0.29% ± 0.04 of the money wagered, about the same as basic strategy alone. A computer that tracks every card and plays each hand by exact calculation did little better with a flat bet: −0.08% ± 0.07, which is at best break-even. Knowing that the shoe is favourable is of little use unless more money is on the table when it is.</p>
     <p><b>What to expect.</b> An edge of this size is small next to the swings of the game. The standard deviation of a single round with this ramp is about 2.5 minimum bets, so the result of an evening, and often of many evenings, is dominated by chance. The advantage appears only over thousands of hands, and it requires a bankroll large enough to survive the losing stretches.</p>
     <p><b>When the count is low.</b> A shoe with a negative count is unfavourable and is not expected to recover. The correct response is to put as little money through it as possible: the minimum bet on one hand, or leaving the table.</p>
     <p><b>At a real table.</b> Counting uses only information available to every player and is not cheating, but a casino may refuse service to a player it believes is counting. Electronic aids are prohibited. The Fun facts tab compares other bet ramps, shows what a miscount costs, and covers when a second hand is worth playing.</p>
@@ -678,7 +683,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <h3>How much is luck: one million shoes</h3>
     <p>The figures quoted so far are long-run averages. To show what a single shoe looks like, each of four strategies was played for one million shoes by simulation: six decks, the default rules, one player against the dealer, a minimum bet of 10 and about 44 rounds per shoe. The histograms give the player's result at the end of one shoe.</p>
     <div class="shoe-chart" id="shoe-chart"></div>
-    <p class="tut-cap">Figure 6. Result of one shoe, with a minimum bet of 10, for four strategies; one million simulated shoes each (six decks, default rules, one player). Each bar is the share of shoes that ended in an interval 20 wide: red for losing shoes, blue for winning shoes, grey for the interval around zero. The outermost bars collect every result beyond ±600. All four panels share the same horizontal and vertical scales.</p>
+    <p class="tut-cap">Figure 6. Result of one shoe, with a minimum bet of 10, for four strategies; one million simulated shoes each (six decks, default rules, one player). Each bar is the share of shoes that ended in an interval 20 wide: red for losing shoes, blue for winning shoes, grey for the interval around zero. The outermost bars collect every result beyond ±600. The horizontal scale is the same in all four panels, so their widths can be compared directly. The vertical scale is set separately for each panel and is marked on its left; bar heights are not comparable between panels.</p>
     <div class="chart-wrap"><table class="chart tut-table">
       <tr><th>Strategy</th><th>Average bet</th><th>Average result per shoe</th><th>Standard deviation</th><th>Shoes ahead / behind</th><th>Middle 90% of shoes</th></tr>
       <tr><td>Playing like the dealer</td><td>10.0</td><td>−24.48 ± 0.06</td><td>64</td><td>33.7% / 63.4%</td><td>−130 to +80</td></tr>
@@ -3121,7 +3126,7 @@ $('t-reset').onclick = () => {
 $('t-reset-stats').onclick = () => { tStats = Object.assign({}, TSTATS0); save('bj.tablestats', tStats); tRender(); };
 
 // ---------------------------------------------------------------- tutorial figures
-// Hands in the tutorial are written as data-cards="K♠ 7♦"; ? is a face-down card, * a sideways one, | a gap.
+// Hands in the tutorial are written as data-cards="K♠ 7♦"; ? is a face-down card, * a sideways one, | a gap, > an arrow.
 function renderTutFigures() {
   document.querySelectorAll('#tab-tutorial .tut-hand').forEach(el => {
     if (el.dataset.done) return;
@@ -3129,6 +3134,7 @@ function renderTutFigures() {
     const row = document.createElement('div'); row.className = 'hand';
     for (const tok of el.dataset.cards.split(' ')) {
       if (tok === '|') { const gap = document.createElement('span'); gap.style.width = '14px'; row.appendChild(gap); continue; }
+      if (tok === '>') { const arrow = document.createElement('span'); arrow.className = 'tut-arrow'; arrow.textContent = '→'; row.appendChild(arrow); continue; }
       if (tok === '?') { row.appendChild(cardEl(null)); continue; }
       const side = tok.endsWith('*'), t = side ? tok.slice(0, -1) : tok;
       row.appendChild(cardEl({ rank: t.slice(0, -1), suit: t.slice(-1) }, side ? 'sideways' : ''));
@@ -3142,14 +3148,17 @@ function renderTutFigures() {
 const SHOE_SIM = [{"key":"mimic","mean":-24.48,"se":0.06,"sd":64,"ahead":33.7,"behind":63.4,"p5":-130,"p95":80,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.002,0.013,0.036,0.112,0.285,0.661,1.354,2.522,4.204,6.284,8.65,10.641,11.917,12.294,11.458,9.671,7.479,5.267,3.361,1.923,1.025,0.503,0.211,0.082,0.03,0.01,0.002,0.001,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"basic","mean":-1.57,"se":0.08,"sd":75,"ahead":47.8,"behind":49.6,"p5":-125,"p95":120,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.003,0.01,0.025,0.062,0.147,0.315,0.616,1.139,1.974,3.104,4.589,6.231,7.865,9.286,10.245,10.59,10.145,9.068,7.524,5.868,4.267,2.881,1.839,1.061,0.587,0.305,0.146,0.062,0.028,0.009,0.004,0.002,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"acefive","mean":1.72,"se":0.29,"sd":294,"ahead":49.5,"behind":49.1,"p5":-495,"p95":495,"avgBet":26.6,"bins":[3.316,0.293,0.331,0.347,0.385,0.406,0.441,0.47,0.513,0.551,0.584,0.641,0.69,0.751,0.808,0.88,0.928,1.031,1.125,1.225,1.379,1.554,1.872,2.243,2.671,3.23,3.856,4.429,4.939,5.263,5.355,5.262,4.872,4.383,3.813,3.206,2.675,2.216,1.889,1.63,1.44,1.271,1.145,1.056,0.978,0.899,0.834,0.759,0.711,0.659,0.622,0.563,0.523,0.492,0.446,0.418,0.371,0.353,0.32,0.299,3.387]},{"key":"hilo","mean":4.33,"se":0.16,"sd":162,"ahead":50,"behind":48,"p5":-230,"p95":245,"avgBet":15,"bins":[0.541,0.068,0.079,0.094,0.099,0.113,0.129,0.148,0.16,0.185,0.209,0.233,0.267,0.301,0.341,0.386,0.447,0.523,0.609,0.741,0.95,1.233,1.652,2.251,3.075,4.021,5.114,6.164,7.083,7.774,8.033,7.827,7.164,6.339,5.251,4.156,3.204,2.404,1.806,1.365,1.047,0.837,0.696,0.591,0.494,0.436,0.379,0.338,0.295,0.257,0.23,0.207,0.185,0.162,0.147,0.13,0.111,0.102,0.09,0.079,0.647]}];
 const SHOE_LABEL = { mimic: 'Playing like the dealer: hit to 17, never double or split', basic: 'Basic strategy, flat bet of 10', acefive: 'Ace-Five count, bets of 10 to 80', hilo: 'Hi-Lo count with index plays, bets of 10 to 80' };
 function renderShoeChart() {
-  const box = $('shoe-chart'), W = Math.max(280, box.clientWidth), H = 118, L = 30, R = 6, TOP = 6, B = 18;
+  const box = $('shoe-chart'), W = Math.max(280, box.clientWidth), H = 150, L = 30, R = 6, TOP = 8, B = 18;
   const signed = x => (x >= 0 ? '+' : '−') + Math.abs(x);
-  const yMax = Math.ceil(Math.max(...SHOE_SIM.map(d => Math.max(...d.bins))) / 2) * 2, slot = (W - L - R) / 61, y = v => TOP + (H - TOP - B) * (1 - v / yMax);
+  const slot = (W - L - R) / 61, xOf = t => L + slot * ((t + 600) / 20 + 0.5);
   let html = `<div class="shoe-legend"><span><i style="background:var(--loss)"></i>Shoe finished behind</span><span><i style="background:var(--win)"></i>Shoe finished ahead</span><span><i style="background:var(--even)"></i>Within 10 of even</span></div>`;
   for (const d of SHOE_SIM) {
     html += `<div class="shoe-head"><b>${SHOE_LABEL[d.key]}</b><br><span><i style="background:var(--loss)"></i>behind ${d.behind.toFixed(1)}% · <i style="background:var(--win)"></i>ahead ${d.ahead.toFixed(1)}% · average ${signed(d.mean)} per shoe</span></div>`;
     html += `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${SHOE_LABEL[d.key]}">`;
-    for (const g of [yMax / 2, yMax]) html += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--grid)"/><text x="${L - 4}" y="${y(g) + 3}" text-anchor="end">${g}%</text>`;
+    // each panel has its own vertical scale, so a narrow, tall distribution and a wide, flat one are both readable
+    const peak = Math.max(...d.bins), step = [0.5, 1, 2, 5].find(s => peak / s <= 7), yMax = Math.ceil(peak / step) * step, y = v => TOP + (H - TOP - B) * (1 - v / yMax);
+    for (let t = -500; t <= 500; t += 100) html += `<line x1="${xOf(t).toFixed(1)}" x2="${xOf(t).toFixed(1)}" y1="${TOP}" y2="${H - B}" stroke="var(--grid)"/>`;
+    for (let g = step; g <= yMax + 1e-9; g += step) html += `<line x1="${L}" x2="${W - R}" y1="${y(g).toFixed(1)}" y2="${y(g).toFixed(1)}" stroke="var(--grid)"/><text x="${L - 4}" y="${(y(g) + 3).toFixed(1)}" text-anchor="end">${g}%</text>`;
     d.bins.forEach((v, i) => {
       const x0 = -600 + 20 * i, top = y(v), bw = Math.max(1, slot - 1.5);
       const tip = i === 0 ? `−590 or worse: ${v.toFixed(1)}% of shoes` : i === 60 ? `+590 or better: ${v.toFixed(1)}% of shoes` : `${signed(x0 - 10)} to ${signed(x0 + 10)}: ${v.toFixed(1)}% of shoes`;
@@ -3157,7 +3166,7 @@ function renderShoeChart() {
       html += `<rect x="${(L + slot * i).toFixed(1)}" y="${TOP}" width="${slot.toFixed(1)}" height="${H - TOP - B}" fill="transparent" data-tip="${tip}"/>`;   // the hit area is the whole column
     });
     html += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--muted)"/>`;
-    for (const t of [-600, -400, -200, 0, 200, 400, 600]) html += `<text x="${(L + slot * ((t + 600) / 20 + 0.5)).toFixed(1)}" y="${H - 5}" text-anchor="${t === 600 ? 'end' : t === -600 ? 'start' : 'middle'}" ${t === 600 ? 'dx="' + (slot / 2).toFixed(1) + '"' : t === -600 ? 'dx="' + (-slot / 2).toFixed(1) + '"' : ''}>${t === 0 ? '0' : signed(t)}</text>`;
+    for (const t of [-600, -400, -200, 0, 200, 400, 600]) html += `<text x="${xOf(t).toFixed(1)}" y="${H - 5}" text-anchor="${t === 600 ? 'end' : t === -600 ? 'start' : 'middle'}" ${t === 600 ? 'dx="' + (slot / 2).toFixed(1) + '"' : t === -600 ? 'dx="' + (-slot / 2).toFixed(1) + '"' : ''}>${t === 0 ? '0' : signed(t)}</text>`;
     html += '</svg>';
   }
   box.innerHTML = html + '<div class="shoe-tip hidden"></div>';

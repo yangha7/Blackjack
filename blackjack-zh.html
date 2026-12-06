@@ -210,6 +210,10 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .tut-fig .card { width: 40px; height: 56px; font-size: 15px; }
 .tut-fig .card .s { font-size: 17px; }
 .tut-fig .card.sideways { margin: 0 8px; }
+.tut-hand.hl .card { box-shadow: 0 0 0 3px #ffd766; }   /* the ace: the one card with two values */
+.tut-hand.grp .hand { border: 2px dashed rgba(255,255,255,.75); border-radius: 8px; padding: 4px; }   /* the ten-value cards, as one group */
+.tut-break { flex-basis: 100%; height: 0; }
+.tut-arrow { font-size: 22px; line-height: 1; margin: 0 6px; }
 .tut .tut-cap { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 2px 0 12px; }
 /* Histogram of shoe results. Colours are the validated blue/red diverging pair, stepped per theme. */
 .shoe-chart { position: relative; margin: 10px 0 4px; --win: #257de0; --loss: #ec4647; --even: #a9a9a9; --grid: #e4e1d9; }
@@ -239,7 +243,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.23 · 2026-12-06</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.24 · 2026-12-06</span>
 </header>
 <main>
 
@@ -573,8 +577,8 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <h3>二十一点的规则</h3>
     <p><b>目标。</b>每位玩家都是与庄家对赌，而不是与其他玩家比。手牌点数比庄家更接近 21 且不超过 21 就赢。超过 21 叫爆牌，立即输掉。</p>
     <p><b>牌的点数。</b>2 到 10 按牌面计。J、Q、K 都算 10。A 算 11 或 1，取对手牌更有利的那个。A 按 11 算的手牌叫软牌（A 和 6 是软 17）；再要一张不会爆牌，因为 A 可以改算 1。其他手牌叫硬牌。</p>
-    <div class="tut-fig"><div class="tut-hand" data-cards="K♠ 7♦"><span>硬 17</span></div><div class="tut-hand" data-cards="A♥ 6♣"><span>软 17：A 算 11</span></div><div class="tut-hand" data-cards="A♥ 6♣ 9♦"><span>硬 16：A 现在算 1</span></div></div>
-    <p class="tut-cap">图 1　硬牌与软牌。软 17 再拿到一张 9 不会爆牌；A 从 11 改算 1，点数变成 16。</p>
+    <div class="tut-fig"><div class="tut-hand hl" data-cards="A♠"><span>A：算 1 或 11</span></div><div class="tut-hand" data-cards="2♥ 3♣ 4♦ 5♠ 6♥ 7♣ 8♦ 9♠"><span>2 到 9：按牌面上的数字</span></div><div class="tut-hand grp" data-cards="10♥ J♣ Q♦ K♠"><span>10、J、Q、K：都算 10</span></div><div class="tut-break"></div><div class="tut-hand" data-cards="K♠ 7♦"><span>硬 17</span></div><div class="tut-hand" data-cards="A♥ 6♣"><span>软 17：A 算 11</span></div><div class="tut-hand" data-cards="A♥ 6♣ 9♦"><span>硬 16：A 现在算 1</span></div></div>
+    <p class="tut-cap">图 1　上排：十三种牌各自的点数。带边框的 A 是唯一有两种点数的牌；框在一起的四种 10 点牌可以互换。下排：硬牌与软牌。软 17 再拿到一张 9 不会爆牌；A 从 11 改算 1，点数变成 16。</p>
     <p><b>发牌。</b>每位玩家先下注，然后拿到两张明牌。庄家拿到一张明牌和一张暗牌。牌从牌靴里发出，牌靴是装着几副洗好的牌的盒子，通常是六副或八副。牌靴里放有一张切牌，发到那里庄家就停下来重新洗牌；切牌之前发出的牌占整靴的比例叫渗透率。</p>
     <div class="tut-fig"><div class="tut-hand" data-cards="6♠ ?"><span>庄家：明牌是 6，暗牌朝下</span></div><div class="tut-hand" data-cards="10♥ 4♣"><span>玩家：14 点</span></div></div>
     <p class="tut-cap">图 2　发牌之后的牌桌，与“牌桌”页显示的一样。玩家必须在看不到庄家暗牌的情况下行动。</p>
@@ -591,8 +595,8 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <tr><td>投降</td><td>在头两张牌时放弃这手牌，只输一半注额。不是每张牌桌都提供。</td></tr>
       <tr><td>保险</td><td>庄家明牌是 A 时，可以另下原注一半的边注，赌暗牌是 10 点。赔率 2 比 1。</td></tr>
     </table></div>
-    <div class="tut-fig"><div class="tut-hand" data-cards="10♥ 4♣ 5♦"><span>要牌：14 点变成 19 点</span></div><div class="tut-hand" data-cards="6♠ 5♥ K♣*"><span>加倍：只再拿一张，横着放</span></div><div class="tut-hand" data-cards="8♠ 3♦ | 8♥ 10♣"><span>分牌：一对 8 分成两手来打</span></div><div class="tut-hand" data-cards="10♠ 6♦ 9♣"><span>爆牌：25 点立即输掉</span></div></div>
-    <p class="tut-cap">图 4　玩家的四种选择及其结果。横放的牌表示这手牌加倍了，在“牌桌”和“多人桌”页也是如此。</p>
+    <div class="tut-fig"><div class="tut-hand" data-cards="10♥ 4♣ > 10♥ 4♣ 5♦"><span>要牌：14 点变成 19 点</span></div><div class="tut-hand" data-cards="6♠ 5♥ > 6♠ 5♥ K♣*"><span>加倍：注额加倍，11 点只再拿一张牌，横着放</span></div><div class="tut-hand" data-cards="8♠ 8♥ > 8♠ 3♦ | 8♥ 10♣"><span>分牌：一对 8 变成两手牌，各有各的注</span></div><div class="tut-hand" data-cards="10♠ 6♦ > 10♠ 6♦ 9♣"><span>要牌后爆牌：16 点变成 25 点，立即输掉</span></div></div>
+    <p class="tut-cap">图 4　玩家的四种选择，每一种都给出之前（箭头左边）和之后的样子。横放的牌表示这手牌加倍了，在“牌桌”和“多人桌”页也是如此。</p>
     <p><b>庄家的回合。</b>所有玩家行动完毕后，庄家翻开暗牌，并按固定规则补牌：16 点或以下要牌，17 点或以上停牌。庄家没有选择的余地。如果庄家爆牌，所有还在场上的手牌都赢。</p>
     <p><b>结算。</b>赢的手牌按注额等额赔付。输的手牌输掉注额。点数相同是平局，退还注额。庄家的优势来自一处不对称：玩家先行动，所以玩家爆牌就输了，即使庄家随后也爆牌。</p>
     <div class="tut-fig"><div class="tut-hand" data-cards="10♣ 7♦"><span>庄家：17 点</span></div><div class="tut-hand" data-cards="9♠ K♥"><span>19 点：赢</span></div><div class="tut-hand" data-cards="10♦ 7♠"><span>17 点：平局</span></div><div class="tut-hand" data-cards="10♥ 6♣"><span>16 点：输</span></div></div>
@@ -661,7 +665,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   </div>
   <div class="panel">
     <h3>按计数下注</h3>
-    <p>注额在发牌之前就下好了，所以决定它的是上一轮结束时的计数。真数每一点约值半个百分点的优势。在默认规则下，玩家的优势大约在真数 +1 时转正，通常的做法是在此之前下最小注，之后逐级加注。本训练器使用下面的阶梯，真数先向下取整：</p>
+    <p>注额在发牌之前就下好了，所以决定它的是上一轮结束时的计数。真数每一点约值半个百分点的优势。在默认规则下，玩家的优势大约在真数 +1 时转正，通常的做法是在此之前下最小注，之后逐级加注。把计数换算成注额的规则叫做下注阶梯。本训练器使用下面这个阶梯，真数先向下取整。它只是众多阶梯中的一种：“趣味数据”页把它与其他阶梯做了比较。</p>
     <div class="chart-wrap"><table class="chart tut-table">
       <tr><th>真数</th><th>注额</th></tr>
       <tr><td>+1 或以下</td><td>最小注的 1 倍</td></tr>
@@ -670,6 +674,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <tr><td>+4 或以上</td><td>最小注的 8 倍</td></tr>
     </table></div>
     <p>在模拟中（六副牌、默认规则、1000 万轮），使用这个阶梯和指数打法的 Hi-Lo 算牌者在下注金额上赢 +0.72% ± 0.05，而平注打基本策略是 −0.30%。“牌桌”和“多人桌”页可以显示建议的注额：勾选“按计数提示下注”。</p>
+    <p><b>收益来自下注，而不是打法。</b>每一手都下同样注额的算牌者几乎一无所获。在模拟中，使用指数打法但下平注的 Hi-Lo 算牌者仍然输掉下注金额的 0.29% ± 0.04，与只用基本策略差不多。一台记住每一张牌、每一手都按精确计算来打的计算机，下平注时也好不了多少：−0.08% ± 0.07，充其量是不输不赢。知道牌靴有利，却不在这时多下注，就没有什么用处。</p>
     <p><b>该有怎样的预期。</b>这样大小的优势与牌局的波动相比很小。用这个阶梯时，单独一轮的标准差约为 2.5 个最小注，所以一个晚上、往往是很多个晚上的结果，主要由运气决定。优势只有在成千上万手牌之后才显现，而且需要足够大的资金来撑过连输的阶段。</p>
     <p><b>计数低的时候。</b>计数为负的牌靴是不利的，而且不能指望它会好转。正确的做法是尽量少往里投钱：只打一手并下最小注，或者离开牌桌。</p>
     <p><b>在真实的牌桌上。</b>算牌只用到每位玩家都能看到的信息，不是作弊，但赌场可以拒绝接待它认为在算牌的玩家。电子辅助设备是被禁止的。“趣味数据”页比较了其他下注阶梯，展示了数错牌的代价，并讨论了什么时候值得多打一手。</p>
@@ -678,7 +683,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <h3>运气占多少：一百万靴的结果</h3>
     <p>前面引用的数字都是长期平均值。为了展示单独一靴牌的情况，下面四种策略各用模拟打了一百万靴：六副牌、默认规则、一位玩家对庄家、最小注为 10，每靴约 44 轮。直方图显示的是一靴牌结束时玩家的输赢。</p>
     <div class="shoe-chart" id="shoe-chart"></div>
-    <p class="tut-cap">图 6　四种策略下一靴牌的结果，最小注为 10；每种各模拟一百万靴（六副牌、默认规则、一位玩家）。每根柱子表示结果落在宽度为 20 的区间内的牌靴所占的比例：红色是输的牌靴，蓝色是赢的牌靴，灰色是零附近的区间。最外侧的柱子包含了所有超出 ±600 的结果。四幅图的横轴和纵轴刻度相同。</p>
+    <p class="tut-cap">图 6　四种策略下一靴牌的结果，最小注为 10；每种各模拟一百万靴（六副牌、默认规则、一位玩家）。每根柱子表示结果落在宽度为 20 的区间内的牌靴所占的比例：红色是输的牌靴，蓝色是赢的牌靴，灰色是零附近的区间。最外侧的柱子包含了所有超出 ±600 的结果。四幅图的横轴刻度相同，所以宽度可以直接比较。纵轴刻度每幅图单独设定，标在左侧；不同图之间柱子的高度不能直接比较。</p>
     <div class="chart-wrap"><table class="chart tut-table">
       <tr><th>策略</th><th>平均注额</th><th>每靴平均结果</th><th>标准差</th><th>赢 / 输的牌靴</th><th>中间 90% 的牌靴</th></tr>
       <tr><td>照庄家的规则打</td><td>10.0</td><td>−24.48 ± 0.06</td><td>64</td><td>33.7% / 63.4%</td><td>−130 到 +80</td></tr>
@@ -3121,7 +3126,7 @@ $('t-reset').onclick = () => {
 $('t-reset-stats').onclick = () => { tStats = Object.assign({}, TSTATS0); save('bj.tablestats', tStats); tRender(); };
 
 // ---------------------------------------------------------------- tutorial figures
-// Hands in the tutorial are written as data-cards="K♠ 7♦"; ? is a face-down card, * a sideways one, | a gap.
+// Hands in the tutorial are written as data-cards="K♠ 7♦"; ? is a face-down card, * a sideways one, | a gap, > an arrow.
 function renderTutFigures() {
   document.querySelectorAll('#tab-tutorial .tut-hand').forEach(el => {
     if (el.dataset.done) return;
@@ -3129,6 +3134,7 @@ function renderTutFigures() {
     const row = document.createElement('div'); row.className = 'hand';
     for (const tok of el.dataset.cards.split(' ')) {
       if (tok === '|') { const gap = document.createElement('span'); gap.style.width = '14px'; row.appendChild(gap); continue; }
+      if (tok === '>') { const arrow = document.createElement('span'); arrow.className = 'tut-arrow'; arrow.textContent = '→'; row.appendChild(arrow); continue; }
       if (tok === '?') { row.appendChild(cardEl(null)); continue; }
       const side = tok.endsWith('*'), t = side ? tok.slice(0, -1) : tok;
       row.appendChild(cardEl({ rank: t.slice(0, -1), suit: t.slice(-1) }, side ? 'sideways' : ''));
@@ -3142,14 +3148,17 @@ function renderTutFigures() {
 const SHOE_SIM = [{"key":"mimic","mean":-24.48,"se":0.06,"sd":64,"ahead":33.7,"behind":63.4,"p5":-130,"p95":80,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.002,0.013,0.036,0.112,0.285,0.661,1.354,2.522,4.204,6.284,8.65,10.641,11.917,12.294,11.458,9.671,7.479,5.267,3.361,1.923,1.025,0.503,0.211,0.082,0.03,0.01,0.002,0.001,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"basic","mean":-1.57,"se":0.08,"sd":75,"ahead":47.8,"behind":49.6,"p5":-125,"p95":120,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.003,0.01,0.025,0.062,0.147,0.315,0.616,1.139,1.974,3.104,4.589,6.231,7.865,9.286,10.245,10.59,10.145,9.068,7.524,5.868,4.267,2.881,1.839,1.061,0.587,0.305,0.146,0.062,0.028,0.009,0.004,0.002,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"acefive","mean":1.72,"se":0.29,"sd":294,"ahead":49.5,"behind":49.1,"p5":-495,"p95":495,"avgBet":26.6,"bins":[3.316,0.293,0.331,0.347,0.385,0.406,0.441,0.47,0.513,0.551,0.584,0.641,0.69,0.751,0.808,0.88,0.928,1.031,1.125,1.225,1.379,1.554,1.872,2.243,2.671,3.23,3.856,4.429,4.939,5.263,5.355,5.262,4.872,4.383,3.813,3.206,2.675,2.216,1.889,1.63,1.44,1.271,1.145,1.056,0.978,0.899,0.834,0.759,0.711,0.659,0.622,0.563,0.523,0.492,0.446,0.418,0.371,0.353,0.32,0.299,3.387]},{"key":"hilo","mean":4.33,"se":0.16,"sd":162,"ahead":50,"behind":48,"p5":-230,"p95":245,"avgBet":15,"bins":[0.541,0.068,0.079,0.094,0.099,0.113,0.129,0.148,0.16,0.185,0.209,0.233,0.267,0.301,0.341,0.386,0.447,0.523,0.609,0.741,0.95,1.233,1.652,2.251,3.075,4.021,5.114,6.164,7.083,7.774,8.033,7.827,7.164,6.339,5.251,4.156,3.204,2.404,1.806,1.365,1.047,0.837,0.696,0.591,0.494,0.436,0.379,0.338,0.295,0.257,0.23,0.207,0.185,0.162,0.147,0.13,0.111,0.102,0.09,0.079,0.647]}];
 const SHOE_LABEL = { mimic: '照庄家的规则打：不到 17 点就要牌，从不加倍或分牌', basic: '基本策略，平注 10', acefive: 'Ace-Five 计数，注额 10 到 80', hilo: 'Hi-Lo 计数加指数打法，注额 10 到 80' };
 function renderShoeChart() {
-  const box = $('shoe-chart'), W = Math.max(280, box.clientWidth), H = 118, L = 30, R = 6, TOP = 6, B = 18;
+  const box = $('shoe-chart'), W = Math.max(280, box.clientWidth), H = 150, L = 30, R = 6, TOP = 8, B = 18;
   const signed = x => (x >= 0 ? '+' : '−') + Math.abs(x);
-  const yMax = Math.ceil(Math.max(...SHOE_SIM.map(d => Math.max(...d.bins))) / 2) * 2, slot = (W - L - R) / 61, y = v => TOP + (H - TOP - B) * (1 - v / yMax);
+  const slot = (W - L - R) / 61, xOf = t => L + slot * ((t + 600) / 20 + 0.5);
   let html = `<div class="shoe-legend"><span><i style="background:var(--loss)"></i>输的牌靴</span><span><i style="background:var(--win)"></i>赢的牌靴</span><span><i style="background:var(--even)"></i>输赢在 10 以内</span></div>`;
   for (const d of SHOE_SIM) {
     html += `<div class="shoe-head"><b>${SHOE_LABEL[d.key]}</b><br><span><i style="background:var(--loss)"></i>输 ${d.behind.toFixed(1)}% · <i style="background:var(--win)"></i>赢 ${d.ahead.toFixed(1)}% · 平均每靴 ${signed(d.mean)}</span></div>`;
     html += `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${SHOE_LABEL[d.key]}">`;
-    for (const g of [yMax / 2, yMax]) html += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--grid)"/><text x="${L - 4}" y="${y(g) + 3}" text-anchor="end">${g}%</text>`;
+    // each panel has its own vertical scale, so a narrow, tall distribution and a wide, flat one are both readable
+    const peak = Math.max(...d.bins), step = [0.5, 1, 2, 5].find(s => peak / s <= 7), yMax = Math.ceil(peak / step) * step, y = v => TOP + (H - TOP - B) * (1 - v / yMax);
+    for (let t = -500; t <= 500; t += 100) html += `<line x1="${xOf(t).toFixed(1)}" x2="${xOf(t).toFixed(1)}" y1="${TOP}" y2="${H - B}" stroke="var(--grid)"/>`;
+    for (let g = step; g <= yMax + 1e-9; g += step) html += `<line x1="${L}" x2="${W - R}" y1="${y(g).toFixed(1)}" y2="${y(g).toFixed(1)}" stroke="var(--grid)"/><text x="${L - 4}" y="${(y(g) + 3).toFixed(1)}" text-anchor="end">${g}%</text>`;
     d.bins.forEach((v, i) => {
       const x0 = -600 + 20 * i, top = y(v), bw = Math.max(1, slot - 1.5);
       const tip = i === 0 ? `−590 或更差：${v.toFixed(1)}% 的牌靴` : i === 60 ? `+590 或更好：${v.toFixed(1)}% 的牌靴` : `${signed(x0 - 10)} 到 ${signed(x0 + 10)}：${v.toFixed(1)}% 的牌靴`;
@@ -3157,7 +3166,7 @@ function renderShoeChart() {
       html += `<rect x="${(L + slot * i).toFixed(1)}" y="${TOP}" width="${slot.toFixed(1)}" height="${H - TOP - B}" fill="transparent" data-tip="${tip}"/>`;   // the hit area is the whole column
     });
     html += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--muted)"/>`;
-    for (const t of [-600, -400, -200, 0, 200, 400, 600]) html += `<text x="${(L + slot * ((t + 600) / 20 + 0.5)).toFixed(1)}" y="${H - 5}" text-anchor="${t === 600 ? 'end' : t === -600 ? 'start' : 'middle'}" ${t === 600 ? 'dx="' + (slot / 2).toFixed(1) + '"' : t === -600 ? 'dx="' + (-slot / 2).toFixed(1) + '"' : ''}>${t === 0 ? '0' : signed(t)}</text>`;
+    for (const t of [-600, -400, -200, 0, 200, 400, 600]) html += `<text x="${xOf(t).toFixed(1)}" y="${H - 5}" text-anchor="${t === 600 ? 'end' : t === -600 ? 'start' : 'middle'}" ${t === 600 ? 'dx="' + (slot / 2).toFixed(1) + '"' : t === -600 ? 'dx="' + (-slot / 2).toFixed(1) + '"' : ''}>${t === 0 ? '0' : signed(t)}</text>`;
     html += '</svg>';
   }
   box.innerHTML = html + '<div class="shoe-tip hidden"></div>';
