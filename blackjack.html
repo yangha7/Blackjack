@@ -195,6 +195,14 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   .tseat:nth-child(3), .tseat:nth-child(5) { margin-top: 20px; }
   .tseat:nth-child(4) { margin-top: 24px; }
 }
+/* Tutorial: running text for readers new to the game, at reading size and a comfortable line length. */
+.tut .panel { max-width: 860px; }
+.tut p, .tut li { font-size: 14px; line-height: 1.55; margin: 8px 0; }
+.tut ol { margin: 6px 0; padding-left: 22px; }
+.tut-table { font-size: 13px; margin: 6px 0; }
+.tut-table td, .tut-table th { padding: 4px 8px; text-align: left; color: var(--text); }
+.tut-table td:first-child { white-space: nowrap; font-weight: 600; }
+@media (max-width: 820px) { .tut-table td:first-child { white-space: normal; } }
 </style>
 </head>
 <body>
@@ -205,11 +213,12 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="table">Table</button>
     <button data-tab="drill">Strategy drill</button>
     <button data-tab="count">Count drill</button>
+    <button data-tab="tutorial">Tutorial</button>
     <button data-tab="facts">Fun facts</button>
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.21 · 2026-12-02</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.22 · 2026-12-06</span>
 </header>
 <main>
 
@@ -523,6 +532,136 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     </div>
   </aside>
 </div>
+</section>
+
+<!-- ============ TUTORIAL ============ -->
+<section id="tab-tutorial" class="hidden tut">
+  <div class="panel">
+    <h3>Quick start</h3>
+    <p>This trainer teaches blackjack from the rules up to card counting, and grades each decision as it is made. It is intended for practice; it involves no real money.</p>
+    <ol>
+      <li><b>Read the sections below</b> on the rules and on basic strategy. They take about ten minutes.</li>
+      <li><b>Strategy drill tab.</b> One hand at a time, with no money involved. Continue until the accuracy stays close to 100%.</li>
+      <li><b>Play tab.</b> Complete hands against the dealer, with a bankroll. Each decision is graded, and the expected value of every option is shown afterwards.</li>
+      <li><b>Count drill tab.</b> Cards are shown one at a time; keep the running count and enter it at the end.</li>
+      <li><b>Table tab.</b> A seven-seat table with computer players. Count every card, read the discard tray, and size the bet from the count.</li>
+    </ol>
+    <p>The Settings tab holds the table rules. Set them to match the table you intend to play; the strategy chart, the grading and the edge figures follow the settings. The Fun facts tab holds simulation results and longer explanations for readers who already know the game.</p>
+  </div>
+  <div class="panel">
+    <h3>The rules of blackjack</h3>
+    <p><b>The aim.</b> Each player plays against the dealer, not against the other players. A hand wins if its total is closer to 21 than the dealer's without exceeding 21. A total above 21 is a bust and loses at once.</p>
+    <p><b>Card values.</b> Cards 2 to 10 count their face value. Jack, queen and king count 10. An ace counts 11 or 1, whichever is better for the hand. A hand in which an ace counts 11 is called soft (ace and 6 is a soft 17); it cannot bust with one more card, because the ace can drop to 1. Any other hand is hard.</p>
+    <p><b>The deal.</b> Each player places a bet, then receives two cards face up. The dealer receives one card face up (the up card) and one face down (the hole card). The cards come from a shoe, a box holding several shuffled decks, usually six or eight. A cut card placed in the shoe marks where the dealer stops and reshuffles; the fraction of the shoe dealt before it is called the penetration.</p>
+    <p><b>Blackjack.</b> An ace with a ten-value card as the first two cards is a blackjack, also called a natural. It beats any other 21 and is normally paid 3 to 2: a bet of 10 wins 15. If the dealer also has a blackjack, the hand is a tie.</p>
+    <p><b>The player's options</b>, in turn, starting from the dealer's left:</p>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>Option</th><th>What it does</th></tr>
+      <tr><td>Hit</td><td>Take another card. This can be repeated until the player stands or busts.</td></tr>
+      <tr><td>Stand</td><td>Take no more cards.</td></tr>
+      <tr><td>Double</td><td>Double the bet, take exactly one more card, then stand. Allowed on the first two cards only.</td></tr>
+      <tr><td>Split</td><td>With two cards of the same value, place a second bet equal to the first and play the cards as two separate hands.</td></tr>
+      <tr><td>Surrender</td><td>Give up the hand on the first two cards and lose half the bet. Not offered at every table.</td></tr>
+      <tr><td>Insurance</td><td>When the dealer shows an ace, a side bet of half the original bet that the hole card is a ten. It pays 2 to 1.</td></tr>
+    </table></div>
+    <p><b>The dealer's turn.</b> After all players have acted, the dealer turns over the hole card and draws by a fixed rule: hit on 16 or less, stand on 17 or more. The dealer makes no choices. If the dealer busts, every hand still in play wins.</p>
+    <p><b>Settlement.</b> A winning hand is paid an amount equal to its bet. A losing hand loses its bet. Equal totals are a tie, called a push, and the bet is returned. The house gains its advantage from one asymmetry: the player acts first, so a player who busts loses even if the dealer busts afterwards.</p>
+  </div>
+  <div class="panel">
+    <h3>Rule variations</h3>
+    <p>Tables differ in a handful of rules, usually printed on the felt or on a placard. Each one shifts the house advantage. The figures below were computed by this trainer for a six-deck shoe, relative to its default rules.</p>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>Rule</th><th>The two versions</th><th>Effect on the player</th></tr>
+      <tr><td>Blackjack payout</td><td>3 to 2, or 6 to 5 (a bet of 10 wins only 12)</td><td>6 to 5 costs about 1.4% of every bet</td></tr>
+      <tr><td>Soft 17</td><td>"Dealer stands on all 17s", or "dealer hits soft 17"</td><td>Hitting soft 17 costs about 0.2%</td></tr>
+      <tr><td>Double after split</td><td>Allowed or not</td><td>Not allowed costs about 0.1%</td></tr>
+      <tr><td>Surrender</td><td>Offered or not</td><td>Not offered costs about 0.1%</td></tr>
+      <tr><td>Number of decks</td><td>One to eight</td><td>Fewer decks favour the player; the commonly quoted difference between one deck and eight is roughly 0.5%</td></tr>
+      <tr><td>Re-splitting aces</td><td>Allowed or not</td><td>Allowed is worth about 0.06%</td></tr>
+    </table></div>
+    <p>All of these are in Settings. Rules this trainer does not model include doubling restricted to totals of 9, 10 or 11, the European no-hole-card rule, early surrender and side bets. A table paying 6 to 5 is best avoided: that single rule outweighs all the others combined.</p>
+  </div>
+  <div class="panel">
+    <h3>Basic strategy</h3>
+    <p>Basic strategy is the best play for every combination of the player's hand and the dealer's up card, computed from the rules alone and without regard to the cards already dealt. It is not a matter of opinion: for each situation one option has the highest expected value (EV), the average result per unit bet if the situation were played many times. Played without error under the default rules, basic strategy leaves the house an advantage of about 0.3% (simulated: −0.30% ± 0.04 over 10 million rounds). Typical unstudied play gives up several times that.</p>
+    <p>The chart below is drawn for the rules currently set. Rows are the player's hand, columns are the dealer's up card.</p>
+    <p class="small" id="tut-rules"></p><div class="chart-wrap" id="tut-chart"></div>
+    <p>The chart follows a few patterns, stated here for the default rules:</p>
+    <ol>
+      <li><b>The dealer's up card sets the tone.</b> A dealer showing 2 to 6 must draw to a weak hand and busts often, so the player stands on 13 to 16 (and on 12 against 4 to 6) and lets the dealer take the risk. A dealer showing 7 to ace is likely to finish with 17 or more, so the player hits those same hands.</li>
+      <li><b>Stand on hard 17 or more.</b> Always hit 11 or less.</li>
+      <li><b>Double when ahead.</b> Double 11 against anything but an ace, 10 against 2 to 9, and 9 against 3 to 6.</li>
+      <li><b>Soft hands are played more aggressively,</b> because they cannot bust with one card: soft 17 or less is never stood on, and soft 13 to 18 are doubled against the dealer's weakest cards.</li>
+      <li><b>Pairs.</b> Always split aces and eights. Never split tens or fives. Other pairs are split mainly against the dealer's weak cards.</li>
+      <li><b>Surrender</b> 16 against 9, 10 or ace, and 15 against 10, when the table offers it.</li>
+      <li><b>Decline insurance.</b> Without knowledge of the remaining cards it is a losing side bet.</li>
+    </ol>
+    <p>The Strategy drill tab presents these situations one at a time and returns to the ones answered incorrectly.</p>
+  </div>
+  <div class="panel">
+    <h3>Why counting works</h3>
+    <p>Basic strategy treats every hand as if it came from a full shoe. In fact the shoe changes as cards are dealt, and the change matters. Tens and aces remaining in the shoe favour the player: they make blackjacks, which pay the player 3 to 2 but pay the dealer only even money; they make doubles succeed; and they bust a dealer who is forced to draw. Small cards favour the dealer for the opposite reasons.</p>
+    <p>Counting is a way of tracking that balance without remembering individual cards. The counter assigns each card a small value, adds the values as the cards appear, and bets more when the total indicates that the remaining shoe is rich in high cards. Counting does not predict the next card, and it does not win every session; it shifts the long-run average.</p>
+  </div>
+  <div class="panel">
+    <h3>The Ace-Five count</h3>
+    <p>The simplest useful count tracks only two ranks: the five, the card whose removal helps the player most, and the ace, whose removal hurts most.</p>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>Card</th><th>Value</th></tr>
+      <tr><td>5</td><td>+1</td></tr>
+      <tr><td>Ace</td><td>−1</td></tr>
+      <tr><td>Any other card</td><td>0</td></tr>
+    </table></div>
+    <p>Start at 0 after each shuffle. When the count is +2 or higher, double the previous bet, up to a chosen maximum; when it is +1 or lower, bet the minimum. Play basic strategy throughout. In simulation with a maximum of 8 times the minimum, this earned an edge of +0.18% ± 0.05 on the money wagered: enough to turn a small loss into a small gain, and a way to learn the habit of counting before taking on Hi-Lo.</p>
+  </div>
+  <div class="panel">
+    <h3>The Hi-Lo count</h3>
+    <p>Hi-Lo is the standard count. It tracks all the high and low cards and so follows the shoe more closely.</p>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>Cards</th><th>Value</th></tr>
+      <tr><td>2, 3, 4, 5, 6</td><td>+1</td></tr>
+      <tr><td>7, 8, 9</td><td>0</td></tr>
+      <tr><td>10, jack, queen, king, ace</td><td>−1</td></tr>
+    </table></div>
+    <p><b>Running count.</b> Start at 0 after each shuffle and add the value of every card seen, including the other players' cards and the dealer's. A positive running count means more small cards than high cards have been dealt, so the remaining shoe is rich in high cards. A high card next to a low card cancels to zero, which makes a full table quicker to count than it first appears.</p>
+    <p><b>True count.</b> A running count of +6 means much more with one deck left than with five. The true count corrects for this: true count = running count ÷ decks remaining. With a running count of +6 and three decks left, the true count is +2. The decks remaining are estimated from the discard tray, the pile of used cards beside the dealer; the Table tab shows such a tray with a mark for each deck. Estimating to the nearest half deck is sufficient.</p>
+    <p><b>What the true count is used for.</b> First, the size of the bet, described in the next section. Second, insurance, which becomes a favourable bet at a true count of +3 or more. Third, a short list of playing decisions that change with the count, known as index plays: for example, a hard 16 against a 10 is hit at a negative count and stood on at zero or above. The list is on the Play tab under "Index plays (Hi-Lo)". Index plays are a refinement; most of the gain from counting comes from the bet.</p>
+    <p>To practise: the Count drill tab for speed on the running count, then the Table tab for the whole routine, with the count quiz switched on.</p>
+  </div>
+  <div class="panel">
+    <h3>Betting by the count</h3>
+    <p>The bet is placed before the cards are dealt, so it is the count at the end of the previous round that sets it. Each point of true count is worth about half a percent of edge. Under the default rules the player's edge turns positive at a true count of about +1, and the usual approach is to bet the minimum until then and raise the bet in steps above it. This trainer uses the following ramp, with the true count rounded down:</p>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>True count</th><th>Bet</th></tr>
+      <tr><td>+1 or lower</td><td>1 × the minimum</td></tr>
+      <tr><td>+2</td><td>2 × the minimum</td></tr>
+      <tr><td>+3</td><td>4 × the minimum</td></tr>
+      <tr><td>+4 or higher</td><td>8 × the minimum</td></tr>
+    </table></div>
+    <p>In simulation (six decks, default rules, 10 million rounds) a Hi-Lo counter using this ramp and the index plays earned +0.72% ± 0.05 on the money wagered, against −0.30% for basic strategy with a flat bet. The Play and Table tabs can display the suggested bet: tick "Bet hint from the count".</p>
+    <p><b>What to expect.</b> An edge of this size is small next to the swings of the game. The standard deviation of a single round with this ramp is about 2.5 minimum bets, so the result of an evening, and often of many evenings, is dominated by chance. The advantage appears only over thousands of hands, and it requires a bankroll large enough to survive the losing stretches.</p>
+    <p><b>When the count is low.</b> A shoe with a negative count is unfavourable and is not expected to recover. The correct response is to put as little money through it as possible: the minimum bet on one hand, or leaving the table.</p>
+    <p><b>At a real table.</b> Counting uses only information available to every player and is not cheating, but a casino may refuse service to a player it believes is counting. Electronic aids are prohibited. The Fun facts tab compares other bet ramps, shows what a miscount costs, and covers when a second hand is worth playing.</p>
+  </div>
+  <div class="panel">
+    <h3>Glossary</h3>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>Bust</td><td>A total above 21; the hand loses.</td></tr>
+      <tr><td>Push</td><td>A tie; the bet is returned.</td></tr>
+      <tr><td>Natural</td><td>A blackjack: ace and ten-value card as the first two cards.</td></tr>
+      <tr><td>Soft, hard</td><td>A soft hand counts an ace as 11; a hard hand does not.</td></tr>
+      <tr><td>Up card, hole card</td><td>The dealer's face-up and face-down cards.</td></tr>
+      <tr><td>Shoe</td><td>The box holding the shuffled decks, and by extension one pass through it.</td></tr>
+      <tr><td>Penetration</td><td>The fraction of the shoe dealt before the reshuffle.</td></tr>
+      <tr><td>House edge</td><td>The casino's average gain as a percentage of the money bet.</td></tr>
+      <tr><td>Expected value (EV)</td><td>The average result of a decision per unit bet over many repetitions.</td></tr>
+      <tr><td>Running count</td><td>The sum of the card values seen since the shuffle.</td></tr>
+      <tr><td>True count</td><td>The running count divided by the number of decks remaining.</td></tr>
+      <tr><td>Index play</td><td>A playing decision that changes at a given true count.</td></tr>
+      <tr><td>Bet ramp, spread</td><td>The rule that sets the bet from the count; the spread is the ratio of the largest bet to the smallest.</td></tr>
+    </table></div>
+  </div>
 </section>
 
 <!-- ============ FUN FACTS ============ -->
@@ -2936,8 +3075,12 @@ $('t-reset-stats').onclick = () => { tStats = Object.assign({}, TSTATS0); save('
 
 // ---------------------------------------------------------------- tabs & keys
 function showTab(name) {
-  for (const t of ['play', 'table', 'drill', 'count', 'facts', 'settings']) $('tab-' + t).classList.toggle('hidden', t !== name);
+  for (const t of ['play', 'table', 'drill', 'count', 'tutorial', 'facts', 'settings']) $('tab-' + t).classList.toggle('hidden', t !== name);
   if (name === 'facts') renderFacts();
+  if (name === 'tutorial') {   // the chart shown there is the Play tab's, for the rules currently set
+    $('tut-chart').innerHTML = $('chart-wrap').innerHTML.replace(/ hl"/g, '"');
+    $('tut-rules').textContent = $('rules-info').textContent;
+  }
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));

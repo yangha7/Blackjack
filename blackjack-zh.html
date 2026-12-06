@@ -195,6 +195,14 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   .tseat:nth-child(3), .tseat:nth-child(5) { margin-top: 20px; }
   .tseat:nth-child(4) { margin-top: 24px; }
 }
+/* Tutorial: running text for readers new to the game, at reading size and a comfortable line length. */
+.tut .panel { max-width: 860px; }
+.tut p, .tut li { font-size: 14px; line-height: 1.55; margin: 8px 0; }
+.tut ol { margin: 6px 0; padding-left: 22px; }
+.tut-table { font-size: 13px; margin: 6px 0; }
+.tut-table td, .tut-table th { padding: 4px 8px; text-align: left; color: var(--text); }
+.tut-table td:first-child { white-space: nowrap; font-weight: 600; }
+@media (max-width: 820px) { .tut-table td:first-child { white-space: normal; } }
 </style>
 </head>
 <body>
@@ -205,11 +213,12 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="table">多人桌</button>
     <button data-tab="drill">策略练习</button>
     <button data-tab="count">算牌练习</button>
+    <button data-tab="tutorial">入门教程</button>
     <button data-tab="facts">趣味数据</button>
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.21 · 2026-12-02</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.22 · 2026-12-06</span>
 </header>
 <main>
 
@@ -523,6 +532,136 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     </div>
   </aside>
 </div>
+</section>
+
+<!-- ============ TUTORIAL ============ -->
+<section id="tab-tutorial" class="hidden tut">
+  <div class="panel">
+    <h3>快速上手</h3>
+    <p>本训练器从规则讲起，一直教到算牌，并在你每次决策后给出评分。它只用于练习，不涉及真钱。</p>
+    <ol>
+      <li><b>阅读下面</b>关于规则和基本策略的几节，大约需要十分钟。</li>
+      <li><b>“策略练习”页。</b>一次一手牌，不涉及下注。练到正确率稳定在接近 100%。</li>
+      <li><b>“牌桌”页。</b>与庄家打完整的牌局，带资金。每个决策都会评分，之后显示每个选项的期望值。</li>
+      <li><b>“算牌练习”页。</b>牌一张一张地出现；记住流水数，结束时输入。</li>
+      <li><b>“多人桌”页。</b>有电脑玩家的七人桌。数每一张牌，看弃牌盒，按计数决定注额。</li>
+    </ol>
+    <p>“设置”页里是牌桌规则。把它设成与你打算去玩的牌桌一致；策略表、评分和优势数字都会随设置变化。“趣味数据”页是模拟结果和更长的讲解，适合已经了解这个游戏的读者。</p>
+  </div>
+  <div class="panel">
+    <h3>二十一点的规则</h3>
+    <p><b>目标。</b>每位玩家都是与庄家对赌，而不是与其他玩家比。手牌点数比庄家更接近 21 且不超过 21 就赢。超过 21 叫爆牌，立即输掉。</p>
+    <p><b>牌的点数。</b>2 到 10 按牌面计。J、Q、K 都算 10。A 算 11 或 1，取对手牌更有利的那个。A 按 11 算的手牌叫软牌（A 和 6 是软 17）；再要一张不会爆牌，因为 A 可以改算 1。其他手牌叫硬牌。</p>
+    <p><b>发牌。</b>每位玩家先下注，然后拿到两张明牌。庄家拿到一张明牌和一张暗牌。牌从牌靴里发出，牌靴是装着几副洗好的牌的盒子，通常是六副或八副。牌靴里放有一张切牌，发到那里庄家就停下来重新洗牌；切牌之前发出的牌占整靴的比例叫渗透率。</p>
+    <p><b>黑杰克。</b>头两张牌是一张 A 加一张 10 点牌，就是黑杰克，也叫天成 21 点。它胜过其他任何 21 点，通常按 3 比 2 赔付：下注 10 赢 15。如果庄家也是黑杰克，则为平局。</p>
+    <p><b>玩家的选择</b>，从庄家左手边开始依次进行：</p>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>选择</th><th>作用</th></tr>
+      <tr><td>要牌</td><td>再拿一张牌。可以反复要，直到停牌或爆牌。</td></tr>
+      <tr><td>停牌</td><td>不再要牌。</td></tr>
+      <tr><td>加倍</td><td>把注额加倍，只再拿一张牌，然后停牌。只能在头两张牌时进行。</td></tr>
+      <tr><td>分牌</td><td>两张牌点数相同时，再下一份同样的注，把两张牌分成两手分别打。</td></tr>
+      <tr><td>投降</td><td>在头两张牌时放弃这手牌，只输一半注额。不是每张牌桌都提供。</td></tr>
+      <tr><td>保险</td><td>庄家明牌是 A 时，可以另下原注一半的边注，赌暗牌是 10 点。赔率 2 比 1。</td></tr>
+    </table></div>
+    <p><b>庄家的回合。</b>所有玩家行动完毕后，庄家翻开暗牌，并按固定规则补牌：16 点或以下要牌，17 点或以上停牌。庄家没有选择的余地。如果庄家爆牌，所有还在场上的手牌都赢。</p>
+    <p><b>结算。</b>赢的手牌按注额等额赔付。输的手牌输掉注额。点数相同是平局，退还注额。庄家的优势来自一处不对称：玩家先行动，所以玩家爆牌就输了，即使庄家随后也爆牌。</p>
+  </div>
+  <div class="panel">
+    <h3>规则的变化</h3>
+    <p>不同牌桌有几条规则不一样，通常印在桌面或立牌上。每一条都会改变庄家的优势。下面的数字由本训练器对六副牌的牌靴算出，是相对于默认规则的变化。</p>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>规则</th><th>两种版本</th><th>对玩家的影响</th></tr>
+      <tr><td>黑杰克赔率</td><td>3 比 2，或 6 比 5（下注 10 只赢 12）</td><td>6 比 5 使每一注约损失 1.4%</td></tr>
+      <tr><td>软 17</td><td>“庄家 17 点一律停牌”，或“庄家软 17 要牌”</td><td>软 17 要牌约损失 0.2%</td></tr>
+      <tr><td>分牌后加倍</td><td>允许或不允许</td><td>不允许约损失 0.1%</td></tr>
+      <tr><td>投降</td><td>提供或不提供</td><td>不提供约损失 0.1%</td></tr>
+      <tr><td>牌的副数</td><td>一副到八副</td><td>副数越少对玩家越有利；通常引用的一副与八副之间的差距约为 0.5%</td></tr>
+      <tr><td>A 再分牌</td><td>允许或不允许</td><td>允许约值 0.06%</td></tr>
+    </table></div>
+    <p>这些都可以在“设置”里选。本训练器没有模拟的规则包括：只能在 9、10、11 点时加倍，欧洲的无暗牌规则，提前投降，以及各种边注。赔率 6 比 5 的牌桌最好避开：这一条规则的影响超过其他所有规则的总和。</p>
+  </div>
+  <div class="panel">
+    <h3>基本策略</h3>
+    <p>基本策略是针对玩家手牌与庄家明牌的每一种组合的最佳打法，只根据规则算出，不考虑已经发出的牌。它不是见仁见智的事：每种局面下都有一个选项的期望值最高。期望值是指同一局面打很多次时，每单位注额的平均结果。在默认规则下毫无差错地执行基本策略，庄家的优势只剩约 0.3%（模拟结果：1000 万轮，−0.30% ± 0.04）。未经学习的打法，损失通常是这个数字的好几倍。</p>
+    <p>下面的表格按当前设置的规则绘制。行是玩家的手牌，列是庄家的明牌。</p>
+    <p class="small" id="tut-rules"></p><div class="chart-wrap" id="tut-chart"></div>
+    <p>表格遵循几条规律，这里按默认规则来说明：</p>
+    <ol>
+      <li><b>庄家的明牌定下基调。</b>庄家明牌是 2 到 6 时，必须在弱牌上补牌，容易爆牌，所以玩家 13 到 16 点停牌（12 点对 4 到 6 也停牌），让庄家去冒险。庄家明牌是 7 到 A 时，多半能补到 17 点或以上，所以同样的牌玩家要牌。</li>
+      <li><b>硬 17 点或以上停牌。</b>11 点或以下一律要牌。</li>
+      <li><b>占优时加倍。</b>11 点除了对 A 以外都加倍，10 点对 2 到 9 加倍，9 点对 3 到 6 加倍。</li>
+      <li><b>软牌打得更积极，</b>因为再要一张不会爆牌：软 17 或以下从不停牌，软 13 到 18 在庄家明牌最弱时加倍。</li>
+      <li><b>对子。</b>A 和 8 一律分牌。10 和 5 从不分牌。其他对子主要在庄家明牌弱时才分。</li>
+      <li><b>投降：</b>牌桌允许时，16 点对 9、10、A 投降，15 点对 10 投降。</li>
+      <li><b>不买保险。</b>在不了解剩余牌的情况下，保险是一个亏本的边注。</li>
+    </ol>
+    <p>“策略练习”页会把这些局面一个一个地出给你，并反复回到你答错的那些。</p>
+  </div>
+  <div class="panel">
+    <h3>算牌为什么有效</h3>
+    <p>基本策略把每一手牌都当作是从完整的牌靴里发出来的。实际上牌靴随着发牌在变化，而且这种变化很重要。牌靴里剩下的 10 和 A 对玩家有利：它们凑成黑杰克，玩家的黑杰克按 3 比 2 赔付，庄家的却只按 1 比 1 赢；它们让加倍更容易成功；它们让被迫补牌的庄家爆牌。小牌则因为相反的原因对庄家有利。</p>
+    <p>算牌就是在不记具体牌的情况下追踪这种平衡的方法。算牌者给每张牌一个小小的数值，牌出现时把数值累加，当总数表明剩余的牌靴里大牌多时就多下注。算牌不能预测下一张牌，也不能保证每一场都赢；它改变的是长期的平均结果。</p>
+  </div>
+  <div class="panel">
+    <h3>Ace-Five 计数</h3>
+    <p>最简单的实用计数只追踪两种牌：5 和 A。5 是离开牌靴后对玩家最有利的牌，A 是离开后对玩家最不利的牌。</p>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>牌</th><th>数值</th></tr>
+      <tr><td>5</td><td>+1</td></tr>
+      <tr><td>A</td><td>−1</td></tr>
+      <tr><td>其他牌</td><td>0</td></tr>
+    </table></div>
+    <p>每次洗牌后从 0 开始。计数达到 +2 或以上时，把上一注加倍，直到你设定的上限；+1 或以下时下最小注。打法始终按基本策略。在模拟中，上限为最小注的 8 倍时，这种方法在下注金额上获得 +0.18% ± 0.05 的优势：足以把小亏变成小赚，也是在学 Hi-Lo 之前养成算牌习惯的一种方式。</p>
+  </div>
+  <div class="panel">
+    <h3>Hi-Lo 计数</h3>
+    <p>Hi-Lo 是标准的计数法。它追踪所有的大牌和小牌，因此能更贴近牌靴的变化。</p>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>牌</th><th>数值</th></tr>
+      <tr><td>2、3、4、5、6</td><td>+1</td></tr>
+      <tr><td>7、8、9</td><td>0</td></tr>
+      <tr><td>10、J、Q、K、A</td><td>−1</td></tr>
+    </table></div>
+    <p><b>流水数。</b>每次洗牌后从 0 开始，把看到的每一张牌的数值加进去，包括其他玩家的牌和庄家的牌。流水数为正，表示发出的小牌比大牌多，剩余的牌靴里大牌就多。一张大牌挨着一张小牌正好抵消为零，所以数满桌的牌比看上去要快。</p>
+    <p><b>真数。</b>流水数 +6 在只剩一副牌时的含义，比还剩五副时大得多。真数就是对此的修正：真数 = 流水数 ÷ 剩余副数。流水数 +6、还剩三副牌时，真数是 +2。剩余副数要根据弃牌盒来估计，弃牌盒就是庄家旁边那堆用过的牌；“多人桌”页里就有这样一个弃牌盒，每副牌有一道刻度。估计到半副牌的精度就够了。</p>
+    <p><b>真数的用途。</b>第一是决定注额，见下一节。第二是保险：真数达到 +3 或以上时，保险变成有利的下注。第三是一小批随计数而变的打法，称为指数打法：例如硬 16 对 10，计数为负时要牌，为零或以上时停牌。这张表在“牌桌”页的“指数打法（Hi-Lo）”里。指数打法只是锦上添花；算牌的收益大部分来自下注。</p>
+    <p>练习方法：先在“算牌练习”页练流水数的速度，再到“多人桌”页练完整的流程，并把算牌测验打开。</p>
+  </div>
+  <div class="panel">
+    <h3>按计数下注</h3>
+    <p>注额在发牌之前就下好了，所以决定它的是上一轮结束时的计数。真数每一点约值半个百分点的优势。在默认规则下，玩家的优势大约在真数 +1 时转正，通常的做法是在此之前下最小注，之后逐级加注。本训练器使用下面的阶梯，真数先向下取整：</p>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>真数</th><th>注额</th></tr>
+      <tr><td>+1 或以下</td><td>最小注的 1 倍</td></tr>
+      <tr><td>+2</td><td>最小注的 2 倍</td></tr>
+      <tr><td>+3</td><td>最小注的 4 倍</td></tr>
+      <tr><td>+4 或以上</td><td>最小注的 8 倍</td></tr>
+    </table></div>
+    <p>在模拟中（六副牌、默认规则、1000 万轮），使用这个阶梯和指数打法的 Hi-Lo 算牌者在下注金额上赢 +0.72% ± 0.05，而平注打基本策略是 −0.30%。“牌桌”和“多人桌”页可以显示建议的注额：勾选“按计数提示下注”。</p>
+    <p><b>该有怎样的预期。</b>这样大小的优势与牌局的波动相比很小。用这个阶梯时，单独一轮的标准差约为 2.5 个最小注，所以一个晚上、往往是很多个晚上的结果，主要由运气决定。优势只有在成千上万手牌之后才显现，而且需要足够大的资金来撑过连输的阶段。</p>
+    <p><b>计数低的时候。</b>计数为负的牌靴是不利的，而且不能指望它会好转。正确的做法是尽量少往里投钱：只打一手并下最小注，或者离开牌桌。</p>
+    <p><b>在真实的牌桌上。</b>算牌只用到每位玩家都能看到的信息，不是作弊，但赌场可以拒绝接待它认为在算牌的玩家。电子辅助设备是被禁止的。“趣味数据”页比较了其他下注阶梯，展示了数错牌的代价，并讨论了什么时候值得多打一手。</p>
+  </div>
+  <div class="panel">
+    <h3>术语表</h3>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>术语</th><th>含义</th></tr>
+      <tr><td>爆牌</td><td>点数超过 21；这手牌输。</td></tr>
+      <tr><td>平局</td><td>点数相同；退还注额。</td></tr>
+      <tr><td>天成 21 点</td><td>即黑杰克：头两张牌是 A 加一张 10 点牌。</td></tr>
+      <tr><td>软牌、硬牌</td><td>软牌把一张 A 算作 11；硬牌不是。</td></tr>
+      <tr><td>明牌、暗牌</td><td>庄家朝上和朝下的牌。</td></tr>
+      <tr><td>牌靴</td><td>装着洗好的几副牌的盒子，也指从洗牌到下次洗牌的一整轮。</td></tr>
+      <tr><td>渗透率</td><td>重新洗牌前发出的牌占整靴的比例。</td></tr>
+      <tr><td>庄家优势</td><td>赌场的平均收益占下注金额的百分比。</td></tr>
+      <tr><td>期望值</td><td>一个决策重复很多次后，每单位注额的平均结果。</td></tr>
+      <tr><td>流水数</td><td>洗牌以来所看到的牌的数值之和。</td></tr>
+      <tr><td>真数</td><td>流水数除以剩余的副数。</td></tr>
+      <tr><td>指数打法</td><td>在某个真数上发生改变的打法。</td></tr>
+      <tr><td>下注阶梯、注码幅度</td><td>根据计数决定注额的规则；注码幅度是最大注与最小注之比。</td></tr>
+    </table></div>
+  </div>
 </section>
 
 <!-- ============ FUN FACTS ============ -->
@@ -2936,8 +3075,12 @@ $('t-reset-stats').onclick = () => { tStats = Object.assign({}, TSTATS0); save('
 
 // ---------------------------------------------------------------- tabs & keys
 function showTab(name) {
-  for (const t of ['play', 'table', 'drill', 'count', 'facts', 'settings']) $('tab-' + t).classList.toggle('hidden', t !== name);
+  for (const t of ['play', 'table', 'drill', 'count', 'tutorial', 'facts', 'settings']) $('tab-' + t).classList.toggle('hidden', t !== name);
   if (name === 'facts') renderFacts();
+  if (name === 'tutorial') {   // the chart shown there is the Play tab's, for the rules currently set
+    $('tut-chart').innerHTML = $('chart-wrap').innerHTML.replace(/ hl"/g, '"');
+    $('tut-rules').textContent = $('rules-info').textContent;
+  }
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
