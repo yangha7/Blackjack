@@ -213,7 +213,9 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .tut-hand.hl .card { box-shadow: 0 0 0 3px #ffd766; }   /* the ace: the one card with two values */
 .tut-hand.grp .hand { border: 2px dashed rgba(255,255,255,.75); border-radius: 8px; padding: 4px; }   /* the ten-value cards, as one group */
 .tut-break { flex-basis: 100%; height: 0; }
-.tut-arrow { font-size: 22px; line-height: 1; margin: 0 6px; }
+.tut-arrow { font-size: 22px; line-height: 1; margin: 0 0 4px 12px; }
+.tut-hand.stack { width: min-content; }   /* as wide as its widest row of cards; the label wraps to fit */
+.tut-hand.stack .hand { flex-wrap: nowrap; }
 .tut .tut-cap { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 2px 0 12px; }
 /* Histogram of shoe results. Colours are the validated blue/red diverging pair, stepped per theme. */
 .shoe-chart { position: relative; margin: 10px 0 4px; --win: #257de0; --loss: #ec4647; --even: #a9a9a9; --grid: #e4e1d9; }
@@ -243,7 +245,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.25 · 2026-12-06</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.26 · 2026-12-06</span>
 </header>
 <main>
 
@@ -596,7 +598,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <tr><td>保险</td><td>庄家明牌是 A 时，可以另下原注一半的边注，赌暗牌是 10 点。赔率 2 比 1。</td></tr>
     </table></div>
     <div class="tut-fig"><div class="tut-hand" data-cards="10♥ 4♣ > 10♥ 4♣ 5♦"><span>要牌：14 点变成 19 点</span></div><div class="tut-hand" data-cards="6♠ 5♥ > 6♠ 5♥ K♣*"><span>加倍：注额加倍，11 点只再拿一张牌，横着放</span></div><div class="tut-hand" data-cards="8♠ 8♥ > 8♠ 3♦ | 8♥ 10♣"><span>分牌：一对 8 变成两手牌，各有各的注</span></div><div class="tut-hand" data-cards="10♠ 6♦ > 10♠ 6♦ 9♣"><span>要牌后爆牌：16 点变成 25 点，立即输掉</span></div></div>
-    <p class="tut-cap">图 4　玩家的四种选择，每一种都给出之前（箭头左边）和之后的样子。横放的牌表示这手牌加倍了，在“牌桌”和“多人桌”页也是如此。</p>
+    <p class="tut-cap">图 4　玩家的四种选择，每一种都给出之前（箭头上方）和之后（箭头下方）的样子。横放的牌表示这手牌加倍了，在“牌桌”和“多人桌”页也是如此。</p>
     <p><b>庄家的回合。</b>所有玩家行动完毕后，庄家翻开暗牌，并按固定规则补牌：16 点或以下要牌，17 点或以上停牌。庄家没有选择的余地。如果庄家爆牌，所有还在场上的手牌都赢。</p>
     <p><b>结算。</b>赢的手牌按注额等额赔付。输的手牌输掉注额。点数相同是平局，退还注额。庄家的优势来自一处不对称：玩家先行动，所以玩家爆牌就输了，即使庄家随后也爆牌。</p>
     <div class="tut-fig"><div class="tut-hand" data-cards="10♣ 7♦"><span>庄家：17 点</span></div><div class="tut-hand" data-cards="9♠ K♥"><span>19 点：赢</span></div><div class="tut-hand" data-cards="10♦ 7♠"><span>17 点：平局</span></div><div class="tut-hand" data-cards="10♥ 6♣"><span>16 点：输</span></div></div>
@@ -3126,20 +3128,23 @@ $('t-reset').onclick = () => {
 $('t-reset-stats').onclick = () => { tStats = Object.assign({}, TSTATS0); save('bj.tablestats', tStats); tRender(); };
 
 // ---------------------------------------------------------------- tutorial figures
-// Hands in the tutorial are written as data-cards="K♠ 7♦"; ? is a face-down card, * a sideways one, | a gap, > an arrow.
+// Hands in the tutorial are written as data-cards="K♠ 7♦"; ? is a face-down card, * a sideways one, | a gap, > "then".
 function renderTutFigures() {
   document.querySelectorAll('#tab-tutorial .tut-hand').forEach(el => {
     if (el.dataset.done) return;
     el.dataset.done = '1';
-    const row = document.createElement('div'); row.className = 'hand';
+    // a > starts a second row under the first, with a down arrow between: before above, after below
+    const parts = [], newRow = () => { const r = document.createElement('div'); r.className = 'hand'; parts.push(r); return r; };
+    let row = newRow();
     for (const tok of el.dataset.cards.split(' ')) {
       if (tok === '|') { const gap = document.createElement('span'); gap.style.width = '14px'; row.appendChild(gap); continue; }
-      if (tok === '>') { const arrow = document.createElement('span'); arrow.className = 'tut-arrow'; arrow.textContent = '→'; row.appendChild(arrow); continue; }
+      if (tok === '>') { const arrow = document.createElement('div'); arrow.className = 'tut-arrow'; arrow.textContent = '↓'; parts.push(arrow); el.classList.add('stack'); row = newRow(); continue; }
       if (tok === '?') { row.appendChild(cardEl(null)); continue; }
       const side = tok.endsWith('*'), t = side ? tok.slice(0, -1) : tok;
       row.appendChild(cardEl({ rank: t.slice(0, -1), suit: t.slice(-1) }, side ? 'sideways' : ''));
     }
-    el.insertBefore(row, el.firstChild);
+    const label = el.firstChild;
+    for (const p of parts) el.insertBefore(p, label);
   });
 }
 // Results of one shoe for four strategies: one million shoes each from the per-shoe simulation

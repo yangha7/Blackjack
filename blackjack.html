@@ -213,7 +213,9 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .tut-hand.hl .card { box-shadow: 0 0 0 3px #ffd766; }   /* the ace: the one card with two values */
 .tut-hand.grp .hand { border: 2px dashed rgba(255,255,255,.75); border-radius: 8px; padding: 4px; }   /* the ten-value cards, as one group */
 .tut-break { flex-basis: 100%; height: 0; }
-.tut-arrow { font-size: 22px; line-height: 1; margin: 0 6px; }
+.tut-arrow { font-size: 22px; line-height: 1; margin: 0 0 4px 12px; }
+.tut-hand.stack { width: min-content; }   /* as wide as its widest row of cards; the label wraps to fit */
+.tut-hand.stack .hand { flex-wrap: nowrap; }
 .tut .tut-cap { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 2px 0 12px; }
 /* Histogram of shoe results. Colours are the validated blue/red diverging pair, stepped per theme. */
 .shoe-chart { position: relative; margin: 10px 0 4px; --win: #257de0; --loss: #ec4647; --even: #a9a9a9; --grid: #e4e1d9; }
@@ -243,7 +245,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.25 · 2026-12-06</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.26 · 2026-12-06</span>
 </header>
 <main>
 
@@ -596,7 +598,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <tr><td>Insurance</td><td>When the dealer shows an ace, a side bet of half the original bet that the hole card is a ten. It pays 2 to 1.</td></tr>
     </table></div>
     <div class="tut-fig"><div class="tut-hand" data-cards="10♥ 4♣ > 10♥ 4♣ 5♦"><span>Hit: 14 becomes 19</span></div><div class="tut-hand" data-cards="6♠ 5♥ > 6♠ 5♥ K♣*"><span>Double: the bet is doubled and 11 takes one card, placed sideways</span></div><div class="tut-hand" data-cards="8♠ 8♥ > 8♠ 3♦ | 8♥ 10♣"><span>Split: a pair of eights becomes two hands, each with its own bet</span></div><div class="tut-hand" data-cards="10♠ 6♦ > 10♠ 6♦ 9♣"><span>Hit and bust: 16 becomes 25 and loses at once</span></div></div>
-    <p class="tut-cap">Figure 4. Four of the player's options, each shown before (left of the arrow) and after. The sideways card marks a doubled hand here and on the Play and Table tabs.</p>
+    <p class="tut-cap">Figure 4. Four of the player's options, each shown before (above the arrow) and after (below it). The sideways card marks a doubled hand here and on the Play and Table tabs.</p>
     <p><b>The dealer's turn.</b> After all players have acted, the dealer turns over the hole card and draws by a fixed rule: hit on 16 or less, stand on 17 or more. The dealer makes no choices. If the dealer busts, every hand still in play wins.</p>
     <p><b>Settlement.</b> A winning hand is paid an amount equal to its bet. A losing hand loses its bet. Equal totals are a tie, called a push, and the bet is returned. The house gains its advantage from one asymmetry: the player acts first, so a player who busts loses even if the dealer busts afterwards.</p>
     <div class="tut-fig"><div class="tut-hand" data-cards="10♣ 7♦"><span>Dealer: 17</span></div><div class="tut-hand" data-cards="9♠ K♥"><span>19: wins</span></div><div class="tut-hand" data-cards="10♦ 7♠"><span>17: push</span></div><div class="tut-hand" data-cards="10♥ 6♣"><span>16: loses</span></div></div>
@@ -3126,20 +3128,23 @@ $('t-reset').onclick = () => {
 $('t-reset-stats').onclick = () => { tStats = Object.assign({}, TSTATS0); save('bj.tablestats', tStats); tRender(); };
 
 // ---------------------------------------------------------------- tutorial figures
-// Hands in the tutorial are written as data-cards="K♠ 7♦"; ? is a face-down card, * a sideways one, | a gap, > an arrow.
+// Hands in the tutorial are written as data-cards="K♠ 7♦"; ? is a face-down card, * a sideways one, | a gap, > "then".
 function renderTutFigures() {
   document.querySelectorAll('#tab-tutorial .tut-hand').forEach(el => {
     if (el.dataset.done) return;
     el.dataset.done = '1';
-    const row = document.createElement('div'); row.className = 'hand';
+    // a > starts a second row under the first, with a down arrow between: before above, after below
+    const parts = [], newRow = () => { const r = document.createElement('div'); r.className = 'hand'; parts.push(r); return r; };
+    let row = newRow();
     for (const tok of el.dataset.cards.split(' ')) {
       if (tok === '|') { const gap = document.createElement('span'); gap.style.width = '14px'; row.appendChild(gap); continue; }
-      if (tok === '>') { const arrow = document.createElement('span'); arrow.className = 'tut-arrow'; arrow.textContent = '→'; row.appendChild(arrow); continue; }
+      if (tok === '>') { const arrow = document.createElement('div'); arrow.className = 'tut-arrow'; arrow.textContent = '↓'; parts.push(arrow); el.classList.add('stack'); row = newRow(); continue; }
       if (tok === '?') { row.appendChild(cardEl(null)); continue; }
       const side = tok.endsWith('*'), t = side ? tok.slice(0, -1) : tok;
       row.appendChild(cardEl({ rank: t.slice(0, -1), suit: t.slice(-1) }, side ? 'sideways' : ''));
     }
-    el.insertBefore(row, el.firstChild);
+    const label = el.firstChild;
+    for (const p of parts) el.insertBefore(p, label);
   });
 }
 // Results of one shoe for four strategies: one million shoes each from the per-shoe simulation
