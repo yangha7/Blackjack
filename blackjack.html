@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.34 · 2026-12-07</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.35 · 2026-12-07</span>
 </header>
 <main>
 
@@ -701,12 +701,15 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <p><b>No strategy wins every shoe.</b> A Hi-Lo counter who makes no errors still finishes behind in 48% of shoes. Counting moves the average result of a shoe from −1.57 to +4.33, while the result of any one shoe varies with a standard deviation of 162. The gain therefore becomes distinguishable from chance only over a long series: on these figures it takes about 5,600 shoes, some 240,000 rounds, before the expected gain exceeds two standard deviations of the total.</p>
     <p><b>How many shoes until the gain shows.</b> Over a number of shoes the expected gain grows in proportion to that number, while the standard deviation of the total grows only as its square root. The expected gain therefore equals one standard deviation (1σ) of the total after (standard deviation ÷ average)² shoes, and two standard deviations (2σ) after four times as many. At 1σ the player is ahead with a probability of about 84%; at 2σ, about 98%.</p>
     <div class="chart-wrap"><table class="chart tut-table">
-      <tr><th>Strategy</th><th>Shoes until the expected gain exceeds 1σ</th><th>Shoes until it exceeds 2σ</th></tr>
-      <tr><td>Ace-Five count</td><td>about 29,000 (1.3 million rounds)</td><td>about 117,000 (5.1 million rounds)</td></tr>
-      <tr><td>Hi-Lo count with index plays</td><td>about 1,400 (61,000 rounds)</td><td>about 5,600 (240,000 rounds)</td></tr>
-      <tr><td>Computer: every card, exact calculation</td><td>about 540 (24,000 rounds)</td><td>about 2,200 (94,000 rounds)</td></tr>
+      <tr><th>Strategy</th><th>Expected gain exceeds</th><th>Shoes</th><th>Rounds</th><th>Hours alone with the dealer</th><th>Hours at a full table</th></tr>
+      <tr><td>Ace-Five count</td><td>1σ</td><td>29,000</td><td>1.3 million</td><td>6,400</td><td>21,000</td></tr>
+      <tr><td>Ace-Five count</td><td>2σ</td><td>117,000</td><td>5.1 million</td><td>25,000</td><td>85,000</td></tr>
+      <tr><td>Hi-Lo count with index plays</td><td>1σ</td><td>1,400</td><td>61,000</td><td>310</td><td>1,000</td></tr>
+      <tr><td>Hi-Lo count with index plays</td><td>2σ</td><td>5,600</td><td>240,000</td><td>1,200</td><td>4,100</td></tr>
+      <tr><td>Computer: every card, exact calculation</td><td>1σ</td><td>540</td><td>24,000</td><td>120</td><td>390</td></tr>
+      <tr><td>Computer: every card, exact calculation</td><td>2σ</td><td>2,200</td><td>94,000</td><td>470</td><td>1,600</td></tr>
     </table></div>
-    <p class="tut-cap">Computed from the averages and standard deviations in the table above, at about 44 rounds per shoe. The Ace-Five figures are the least certain, because its average gain per shoe (+1.72 ± 0.29) is the least precisely known. The two strategies with a negative average never reach these points; their expected loss grows instead.</p>
+    <p class="tut-cap">Approximate figures, computed from the averages and standard deviations in the table above at about 44 rounds per shoe. The hours assume the commonly quoted paces of about 200 rounds an hour alone with the dealer and about 60 at a full seven-player table; the full-table column applies the same per-round results, which is an approximation. For scale, 1,200 hours is more than a year of playing 20 hours every week. The Ace-Five figures are the least certain, because its average gain per shoe (+1.72 ± 0.29) is the least precisely known. The two strategies with a negative average never reach these points; their expected loss grows instead.</p>
     <p><b>Even a computer loses almost half of the shoes.</b> The last panel is a computer that remembers every card, computes the exact expected value of every option from the cards left, and raises the bet from 10 to 80 as the computed edge rises. No person can do this at a table. The average result is +9.89 per shoe, a little more than twice that of the Hi-Lo counter, yet 47% of shoes still finish behind and the standard deviation is 230. Complete knowledge of the cards already dealt does not remove the uncertainty about the order of the cards still to come.</p>
     <p><b>Counting raises the swings as well as the average,</b> because the bets are larger. The Ace-Five count shows this most clearly: its rule of doubling the previous bet keeps large bets on the table for long stretches (an average bet of 26.6), so its results are the most widely spread of the five while its average gain is the smallest of the two counts.</p>
     <p><b>Without basic strategy the result is worse in every respect.</b> Playing like the dealer, which is a common instinctive approach (hit until 17, never double or split), loses 24 per shoe on average, about 16 times the loss under basic strategy, and finishes ahead in only one shoe in three. Because basic strategy is by construction the best play when the count is unknown, any departure from it by instinct can only lower the average. A player who neither counts nor follows basic strategy has all of the variance shown here and a larger expected loss.</p>
