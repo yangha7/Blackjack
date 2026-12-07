@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.33 · 2026-12-06</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.34 · 2026-12-07</span>
 </header>
 <main>
 
@@ -687,19 +687,27 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
   </div>
   <div class="panel">
     <h3>运气占多少：一百万靴的结果</h3>
-    <p>前面引用的数字都是长期平均值。为了展示单独一靴牌的情况，下面五种策略各用模拟打了许多靴牌，前四种各一百万靴，“完美记忆”玩家 717,901 靴（它的每个决策都要计算）：六副牌、默认规则、一位玩家对庄家、最小注为 10，每靴约 44 轮。直方图显示的是一靴牌结束时玩家的输赢。</p>
+    <p>前面引用的数字都是长期平均值。为了展示单独一靴牌的情况，下面五种策略各用模拟打了许多靴牌，前四种各一百万靴，计算机 717,901 靴（它记住每一张牌，每个决策都要计算）：六副牌、默认规则、一位玩家对庄家、最小注为 10，每靴约 44 轮。直方图显示的是一靴牌结束时玩家的输赢。</p>
     <div class="shoe-chart" id="shoe-chart"></div>
-    <p class="tut-cap">图 6　五种策略下一靴牌的结果，最小注为 10；每种各模拟一百万靴，“完美记忆”玩家为 717,901 靴（六副牌、默认规则、一位玩家）。每根柱子表示结果落在宽度为 20 的区间内的牌靴所占的比例：红色是输的牌靴，蓝色是赢的牌靴，灰色是零附近的区间。最外侧的柱子包含了所有超出 ±600 的结果。阴影带表示平均值两侧各一个标准差的范围，虚线标出平均值。五幅图的横轴刻度相同，所以宽度可以直接比较。纵轴刻度每幅图单独设定，标在左侧；不同图之间柱子的高度不能直接比较。</p>
+    <p class="tut-cap">图 6　五种策略下一靴牌的结果，最小注为 10；每种各模拟一百万靴，计算机为 717,901 靴（六副牌、默认规则、一位玩家）。每根柱子表示结果落在宽度为 20 的区间内的牌靴所占的比例：红色是输的牌靴，蓝色是赢的牌靴，灰色是零附近的区间。最外侧的柱子包含了所有超出 ±600 的结果。阴影带表示平均值两侧各一个标准差的范围，虚线标出平均值。五幅图的横轴刻度相同，所以宽度可以直接比较。纵轴刻度每幅图单独设定，标在左侧；不同图之间柱子的高度不能直接比较。</p>
     <div class="chart-wrap"><table class="chart tut-table">
       <tr><th>策略</th><th>平均注额</th><th>每靴平均结果</th><th>标准差</th><th>赢 / 输的牌靴</th><th>中间 90% 的牌靴</th></tr>
       <tr><td>照庄家的规则打</td><td>10.0</td><td>−24.48 ± 0.06</td><td>64</td><td>33.7% / 63.4%</td><td>−130 到 +80</td></tr>
       <tr><td>基本策略，平注</td><td>10.0</td><td>−1.57 ± 0.08</td><td>75</td><td>47.8% / 49.6%</td><td>−125 到 +120</td></tr>
       <tr><td>Ace-Five 计数</td><td>26.6</td><td>+1.72 ± 0.29</td><td>294</td><td>49.5% / 49.1%</td><td>−495 到 +495</td></tr>
       <tr><td>Hi-Lo 计数加指数打法</td><td>15.0</td><td>+4.33 ± 0.16</td><td>162</td><td>50.0% / 48.0%</td><td>−230 到 +245</td></tr>
-      <tr><td>完美记忆，精确打法</td><td>20.8</td><td>+9.89 ± 0.27</td><td>230</td><td>51.2% / 47.3%</td><td>−360 到 +390</td></tr>
+      <tr><td>计算机：记住每张牌，精确计算</td><td>20.8</td><td>+9.89 ± 0.27</td><td>230</td><td>51.2% / 47.3%</td><td>−360 到 +390</td></tr>
     </table></div>
     <p><b>没有哪种策略能每靴都赢。</b>一位毫无差错的 Hi-Lo 算牌者，仍有 48% 的牌靴是输的。算牌把每靴的平均结果从 −1.57 提高到 +4.33，而任何一靴的结果的标准差是 162。因此，这点收益只有在很长的一系列牌靴之后才能与运气区分开：按这些数字，大约要 5,600 靴（约 24 万轮），期望收益才超过总结果的两个标准差。</p>
-    <p><b>完美的记忆仍然会输掉将近一半的牌靴。</b>最后一幅图是这样一位玩家：记住每一张牌，每手牌都根据剩下的牌精确计算后再打，并随着算出的优势上升把注额从 10 提高到 80。平均结果是每靴 +9.89，比 Hi-Lo 算牌者的两倍略多，但仍有 47% 的牌靴是输的，标准差为 230。完全知道已经发出的牌，并不能消除还没发出的牌的顺序所带来的不确定性。</p>
+    <p><b>要打多少靴，收益才显现出来。</b>打了若干靴之后，期望收益与靴数成正比，而总结果的标准差只与靴数的平方根成正比。因此，打了（标准差 ÷ 平均值）² 靴之后，期望收益等于总结果的一个标准差（1σ）；打四倍那么多靴之后，等于两个标准差（2σ）。在 1σ 处，玩家领先的概率约为 84%；在 2σ 处约为 98%。</p>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>策略</th><th>期望收益超过 1σ 所需的靴数</th><th>超过 2σ 所需的靴数</th></tr>
+      <tr><td>Ace-Five 计数</td><td>约 29,000 靴（130 万轮）</td><td>约 117,000 靴（510 万轮）</td></tr>
+      <tr><td>Hi-Lo 计数加指数打法</td><td>约 1,400 靴（6.1 万轮）</td><td>约 5,600 靴（24 万轮）</td></tr>
+      <tr><td>计算机：记住每张牌，精确计算</td><td>约 540 靴（2.4 万轮）</td><td>约 2,200 靴（9.4 万轮）</td></tr>
+    </table></div>
+    <p class="tut-cap">根据上表中的平均值和标准差算出，每靴约 44 轮。Ace-Five 的数字最不确定，因为它的每靴平均收益（+1.72 ± 0.29）知道得最不精确。平均值为负的两种策略永远到不了这两个点；它们的期望损失反而越来越大。</p>
+    <p><b>即使是计算机，也会输掉将近一半的牌靴。</b>最后一幅图是一台计算机：它记住每一张牌，根据剩下的牌精确算出每个选项的期望值，并随着算出的优势上升把注额从 10 提高到 80。没有人能在牌桌上做到这一点。平均结果是每靴 +9.89，比 Hi-Lo 算牌者的两倍略多，但仍有 47% 的牌靴是输的，标准差为 230。完全知道已经发出的牌，并不能消除还没发出的牌的顺序所带来的不确定性。</p>
     <p><b>算牌在提高平均值的同时也加大了波动，</b>因为注额更大。Ace-Five 计数最能说明这一点：它“把上一注加倍”的规则使大注长时间留在桌上（平均注额 26.6），所以它的结果是五种里分布最宽的，而平均收益却是两种计数法里较小的。</p>
     <p><b>不用基本策略，各方面的结果都更差。</b>照庄家的规则打是一种常见的凭直觉的打法（不到 17 点就要牌，从不加倍或分牌），平均每靴输 24，约为基本策略下损失的 16 倍，而且只有三分之一的牌靴能赢。基本策略按其定义就是不知道计数时的最佳打法，所以凭直觉偏离它只会拉低平均值。既不算牌又不按基本策略打的玩家，要承受这里显示的全部波动，期望损失却更大。</p>
   </div>
@@ -1046,6 +1054,13 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 </section>
 </main>
 
+<div class="modal hidden" id="leave-box">
+  <div class="box">
+    <h2>离开牌桌</h2>
+    <p id="leave-text" style="white-space:pre-line"></p>
+    <button class="primary" id="leave-ok">好</button>
+  </div>
+</div>
 <div class="modal hidden" id="quiz">
   <div class="box">
     <h2>计数检查</h2>
@@ -2020,6 +2035,17 @@ document.querySelectorAll('#insurance-row button').forEach(b => b.onclick = () =
 $('reset-stats').onclick = () => { stats = Object.assign({}, STATS0, { misses: {} }); history = []; save('bj.stats', stats); save('bj.history', { rounds: history }); renderHistory(); render(); };
 // Leaving the table between hands: the shoe is abandoned and the next hand starts a fresh one; bankroll and stats stay.
 // A count check that is due is asked first, on the shoe being left, exactly as it would be before the next deal.
+// On leaving, the count of the shoe being left is shown in a pop-up; OK then seats you at the new table.
+let leaveThen = null;
+function leaveReport(rc, decks, af, dealt, then) {
+  if (!countingOn() || !dealt) { then(); return; }   // nothing dealt from this shoe, or no count to report
+  const lines = [`你离开时的计数（这靴牌已发出 ${dealt} 张）：`];
+  if (hasHiLo()) lines.push(`Hi-Lo 流水数：${rc}`, `真数：${fmtTc(rc / decks)}（${rc} ÷ 剩余 ${decks} 副）`);
+  if (hasAceFive()) lines.push(`Ace-Five 计数：${af}`);
+  $('leave-text').textContent = lines.join('\n');
+  leaveThen = then; $('leave-box').classList.remove('hidden'); $('leave-ok').focus();
+}
+$('leave-ok').onclick = () => { $('leave-box').classList.add('hidden'); const f = leaveThen; leaveThen = null; if (f) f(); };
 let leaving = false;
 $('leave').onclick = () => {
   if (phase !== 'bet' && phase !== 'done') return;
@@ -2027,6 +2053,9 @@ $('leave').onclick = () => {
 };
 function leaveTable() {
   leaving = false;
+  leaveReport(runningCount, decksRemaining(0), aceFiveCount, shoe.length ? 52 * S.decks - shoe.length : 0, leaveNow);
+}
+function leaveNow() {
   shuffle(); hands = []; dealer = []; phase = 'bet'; lastAnalysis = null; render();
   setMsg(S.decks ? '你离开了这张桌子。新的一桌：新牌靴，计数归零。' : '无限牌靴：没有冷牌靴可以离开。');
 }
@@ -3157,9 +3186,12 @@ for (const id of ['p-hint', 't-hint']) $(id).onchange = () => {
 $('t-sitout').onclick = () => tDealRound(true);
 $('t-leave').onclick = () => {
   if ((T.phase !== 'bet' && T.phase !== 'done') || T.quiz) return;
+  leaveReport(T.rc, Math.max(0.5, Math.round(T.shoe.length / 26) / 2), T.af, T.shoe.length ? 52 * S.decks - T.shoe.length : 0, tLeaveNow);
+};
+function tLeaveNow() {
   tAbort(); tShuffle(); tRender();
   tSetMsg(S.decks ? '你离开了这张桌子。新的一桌：新牌靴，计数归零。' : '无限牌靴：没有冷牌靴可以离开。');
-};
+}
 $('t-shuffle').onclick = () => {
   if (T.phase !== 'bet' && T.phase !== 'done') return;
   tAbort(); tShuffle(); tRender();
@@ -3197,7 +3229,7 @@ function renderTutFigures() {
 // (6 decks, S17, DAS, late surrender, 75% penetration, heads-up, minimum bet 10). `bins` holds the
 // percentage of shoes in 61 intervals of 20 centred on -600 ... +600; the end bins collect the tails.
 const SHOE_SIM = [{"key":"mimic","mean":-24.48,"se":0.06,"sd":64,"ahead":33.7,"behind":63.4,"p5":-130,"p95":80,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.002,0.013,0.036,0.112,0.285,0.661,1.354,2.522,4.204,6.284,8.65,10.641,11.917,12.294,11.458,9.671,7.479,5.267,3.361,1.923,1.025,0.503,0.211,0.082,0.03,0.01,0.002,0.001,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"basic","mean":-1.57,"se":0.08,"sd":75,"ahead":47.8,"behind":49.6,"p5":-125,"p95":120,"avgBet":10,"bins":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.001,0.003,0.01,0.025,0.062,0.147,0.315,0.616,1.139,1.974,3.104,4.589,6.231,7.865,9.286,10.245,10.59,10.145,9.068,7.524,5.868,4.267,2.881,1.839,1.061,0.587,0.305,0.146,0.062,0.028,0.009,0.004,0.002,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"key":"acefive","mean":1.72,"se":0.29,"sd":294,"ahead":49.5,"behind":49.1,"p5":-495,"p95":495,"avgBet":26.6,"bins":[3.316,0.293,0.331,0.347,0.385,0.406,0.441,0.47,0.513,0.551,0.584,0.641,0.69,0.751,0.808,0.88,0.928,1.031,1.125,1.225,1.379,1.554,1.872,2.243,2.671,3.23,3.856,4.429,4.939,5.263,5.355,5.262,4.872,4.383,3.813,3.206,2.675,2.216,1.889,1.63,1.44,1.271,1.145,1.056,0.978,0.899,0.834,0.759,0.711,0.659,0.622,0.563,0.523,0.492,0.446,0.418,0.371,0.353,0.32,0.299,3.387]},{"key":"hilo","mean":4.33,"se":0.16,"sd":162,"ahead":50,"behind":48,"p5":-230,"p95":245,"avgBet":15,"bins":[0.541,0.068,0.079,0.094,0.099,0.113,0.129,0.148,0.16,0.185,0.209,0.233,0.267,0.301,0.341,0.386,0.447,0.523,0.609,0.741,0.95,1.233,1.652,2.251,3.075,4.021,5.114,6.164,7.083,7.774,8.033,7.827,7.164,6.339,5.251,4.156,3.204,2.404,1.806,1.365,1.047,0.837,0.696,0.591,0.494,0.436,0.379,0.338,0.295,0.257,0.23,0.207,0.185,0.162,0.147,0.13,0.111,0.102,0.09,0.079,0.647]},{"key":"perfect","mean":9.89,"se":0.27,"sd":230,"ahead":51.2,"behind":47.3,"p5":-360,"p95":390,"avgBet":20.8,"bins":[1.534,0.164,0.189,0.208,0.229,0.252,0.274,0.301,0.333,0.377,0.413,0.457,0.51,0.539,0.606,0.672,0.735,0.832,0.928,1.071,1.264,1.5,1.83,2.269,2.835,3.467,4.257,5.017,5.659,6.162,6.319,6.208,5.878,5.218,4.518,3.796,3.102,2.528,2.049,1.717,1.456,1.238,1.078,0.96,0.844,0.766,0.69,0.62,0.569,0.523,0.472,0.422,0.4,0.355,0.328,0.275,0.267,0.242,0.217,0.206,1.853]}];
-const SHOE_LABEL = { mimic: '照庄家的规则打：不到 17 点就要牌，从不加倍或分牌', basic: '基本策略，平注 10', acefive: 'Ace-Five 计数，注额 10 到 80', hilo: 'Hi-Lo 计数加指数打法，注额 10 到 80', perfect: '完美记住每一张牌，精确打法，注额 10 到 80' };
+const SHOE_LABEL = { mimic: '照庄家的规则打：不到 17 点就要牌，从不加倍或分牌', basic: '基本策略，平注 10', acefive: 'Ace-Five 计数，注额 10 到 80', hilo: 'Hi-Lo 计数加指数打法，注额 10 到 80', perfect: '计算机：记住每一张牌，精确计算每个期望值，注额 10 到 80' };
 function renderShoeChart() {
   const box = $('shoe-chart'), W = Math.max(280, box.clientWidth), H = 150, L = 30, R = 6, TOP = 8, B = 18;
   const signed = x => (x >= 0 ? '+' : '−') + Math.abs(x);
@@ -3249,6 +3281,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab
 document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey) return;
   const k = e.key.toLowerCase();
+  if (!$('leave-box').classList.contains('hidden')) { if (k === 'enter' || k === ' ') { e.preventDefault(); $('leave-ok').click(); } return; }
   if (!$('tab-play').classList.contains('hidden')) {
     if (phase === 'play' && 'hsdpr'.includes(k)) act(k.toUpperCase());
     else if ((phase === 'bet' || phase === 'done') && (k === 'enter' || k === 'n' || k === ' ')) { e.preventDefault(); (phase === 'bet' ? $('deal') : $('next-hand')).click(); }
