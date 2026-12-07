@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.32 · 2026-12-06</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.33 · 2026-12-06</span>
 </header>
 <main>
 
@@ -382,6 +382,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <span id="t-bet-hint" class="small"></span>
       <button id="t-quiz-now">Check my count</button>
       <button id="t-leave">Leave table</button>
+      <button id="t-sitout">Sit out</button>
       <button class="primary" id="t-deal">Deal</button>
     </div>
     <div class="modal hidden" id="t-quiz-row">
@@ -819,6 +820,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <p class="small"><b>A cold shoe cannot be rescued.</b> The count has no pull back toward zero: the best forecast of the true count later in the shoe is its value now. Playing extra hands to burn through the bad cards is the arithmetic above turned against you, more hands played at a disadvantage. Raising the bet to win back losses only loses faster. In the simulation the rounds below +2 cost about 0.27 minimum bets per shoe at the minimum bet, against 0.70 won in the rounds at +2 or better.</p>
     <p class="small">The only cure is to put less money through it: one spot at the minimum, or no bet at all. The table at the top of this page shows what that is worth: the 1–8 spread earns +1.09% per round, and +1.69% when it sits out below a true count of zero. The whole game is lopsided this way. When the shoe is hot you want more money and more of the cards; when it is cold, less of both.</p>
     <p class="small"><b>Leaving the table.</b> The Play and Table tabs have a Leave table button beside Deal. Between hands it abandons the current shoe and seats you at a new table with a fresh shoe; the bankroll and the statistics carry over. There is no fixed rule for when to use it. A common choice is a true count of −1 or −2 or lower, the earlier in the shoe the better, because more unfavourable rounds are then avoided.</p>
+    <p class="small"><b>Sitting out.</b> The Table tab also has a Sit out button: the round is dealt to the computer players only, you keep your seat, and every card can still be counted. It needs at least one computer player at the table. A real casino tolerates a skipped hand or two but not a player who sits out every poor count, so the figure for sitting out in the table at the top of this page is an upper limit.</p>
   </div>
   <div class="panel">
     <h3>If the count ends very negative, did you probably win?</h3>
@@ -2802,19 +2804,25 @@ function tQuizSubmit() {
   $('tq-submit').classList.add('hidden'); $('tq-skip').classList.add('hidden');
   $('tq-continue').classList.remove('hidden'); $('tq-continue').focus();
 }
-async function tDealRound() {
+// sitOut: the round is dealt to the computer players only; you keep your seat, bet nothing and watch.
+async function tDealRound(sitOut) {
+  sitOut = sitOut === true;   // the Deal button passes its click event
   if (T.quiz) return;   // answer or skip the count check first
   if (T.phase !== 'bet' && T.phase !== 'done') return;
-  const mine = tMine(), n = mine.length;
-  if (!n) { tSetMsg('Set a seat to You to sit down.', 'bad'); return; }
+  if (sitOut && !TS.seats.includes('other')) { tSetMsg('Nobody else is at the table: there is no round to watch. Set a seat to Computer first.', 'bad'); return; }
+  const mine = sitOut ? [] : tMine(), n = mine.length;
+  if (!n && !sitOut) { tSetMsg('Set a seat to You to sit down.', 'bad'); return; }
   const bet = Math.max(1, Math.floor(+$('t-bet').value || S.minBet)), floor = tMinBet(n);
+  if (sitOut) { /* no bet to check */ } else
   if (bet < floor) { tSetMsg(n > 1 ? `Playing ${n} spots takes a bet of at least ${floor} on each, twice the table minimum.` : `The table minimum is ${floor}.`, 'bad'); return; }
   if (bet * n > tBank) { tSetMsg('Bets exceed bankroll.', 'bad'); return; }
   const gen = ++T.gen, stale = () => gen !== T.gen;
-  T.bet = bet; T.log = []; T.lastAnalysis = null; T.midShuffle = false;
+  T.sitOut = sitOut;
+  if (!sitOut) T.bet = bet;
+  T.log = []; T.lastAnalysis = null; T.midShuffle = false;
   if (T.needShuffle) { tShuffle(); if (S.decks) T.log.push(`Shuffled: new shoe of ${S.decks} deck${S.decks > 1 ? 's' : ''}. Counts reset to 0.`); }
   tBank -= bet * n;
-  T.spots = TS.seats.map((who, seat) => ({ who, seat })).filter(s => s.who !== 'empty')
+  T.spots = TS.seats.map((who, seat) => ({ who, seat })).filter(s => s.who !== 'empty' && !(sitOut && s.who === 'you'))
     .map(s => Object.assign(s, { hands: [tNewHand(s.who === 'you' ? bet : S.minBet)] }));
   T.dealer = []; T.holeHidden = true; T.phase = 'dealing'; T.active = T.activeSpot = null; T.peek = false;
   T.fresh = T.spots.map(s => s.hands[0].stacks[0]);
@@ -2826,7 +2834,7 @@ async function tDealRound() {
   }
   T.fresh = [];
   const up = cardValue(T.dealer[0]), yours = T.spots.filter(s => s.who === 'you');
-  if (up === 11 && tBank >= bet * n / 2) {
+  if (up === 11 && n && tBank >= bet * n / 2) {
     T.phase = 'insurance'; tShowLog(n > 1 ? 'Insurance on all your spots?' : null); tRender();
     const take = await tWait(); if (stale()) return;
     const tc = tTrueCount(), should = hasHiLo() && tc >= 3;
@@ -2913,6 +2921,7 @@ function tSettle() {
   tBank = Math.round(tBank * 100) / 100;
   T.phase = 'done';
   if (S.decks) T.discards = 52 * S.decks - T.shoe.length;   // the dealer collects the round into the tray
+  if (T.sitOut) lines.push('You sat out this round.');
   if (T.midShuffle) lines.push('Shoe ran out mid-hand and was reshuffled; the count restarted from 0.');
   if (T.shoe.length <= T.cut) { T.needShuffle = true; lines.push('Cut card reached: shuffle before next hand.'); }
   T.quiz = tQuizDue();
@@ -3145,6 +3154,7 @@ for (const id of ['p-hint', 't-hint']) $(id).onchange = () => {
   for (const box of ['p-hint', 't-hint', 's-hint']) $(box).checked = S.hints;
   render(); tRender();
 };
+$('t-sitout').onclick = () => tDealRound(true);
 $('t-leave').onclick = () => {
   if ((T.phase !== 'bet' && T.phase !== 'done') || T.quiz) return;
   tAbort(); tShuffle(); tRender();

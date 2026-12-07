@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.32 · 2026-12-06</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.33 · 2026-12-06</span>
 </header>
 <main>
 
@@ -382,6 +382,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <span id="t-bet-hint" class="small"></span>
       <button id="t-quiz-now">检查我的计数</button>
       <button id="t-leave">离桌</button>
+      <button id="t-sitout">观战</button>
       <button class="primary" id="t-deal">发牌</button>
     </div>
     <div class="modal hidden" id="t-quiz-row">
@@ -819,6 +820,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <p class="small"><b>冷牌靴救不回来。</b>计数没有回到零的趋势：对牌靴后段真数的最佳预测，就是它现在的值。多打几手来把坏牌耗掉，正是上面的算术反过来对你不利：在劣势下打了更多的手。加注想把输的赢回来只会输得更快。模拟中，真数低于 +2 的各轮按最小注每靴约亏 0.27 个最小注，而 +2 或以上的各轮每靴赢 0.70 个。</p>
     <p class="small">唯一的办法是少往里投钱：只打一个位置下最小注，或者干脆不下注。本页最上面的表格显示了这样做的价值：1–8 注码幅度每轮赢 +1.09%，而在真数低于零时不玩则是 +1.69%。整个游戏就是这样一边倒：牌靴热时，你要下更多的钱、拿更多的牌；牌靴冷时，两样都要少。</p>
     <p class="small"><b>离开牌桌。</b>“牌桌”页和“多人桌”页在“发牌”旁边有一个“离桌”按钮。在两手牌之间按下，就放弃当前的牌靴，换到一张用新牌靴的桌子；资金和统计数据保留。什么时候该用它没有固定的规则。常见的做法是真数降到 −1 或 −2 以下时离开，而且在牌靴里越早越好，因为这样避开的不利轮数更多。</p>
+    <p class="small"><b>观战不下注。</b>“多人桌”页还有一个“观战”按钮：这一轮只发给电脑玩家，你保留座位，每一张牌仍然可以数。桌上至少要有一位电脑玩家。真实的赌场可以容忍偶尔跳过一两手，但不会容忍每逢计数不好就不下注的玩家，所以本页顶部表格里“不玩”的数字是一个上限。</p>
   </div>
   <div class="panel">
     <h3>如果收尾时计数很负，你多半是赢了吗？</h3>
@@ -2802,19 +2804,25 @@ function tQuizSubmit() {
   $('tq-submit').classList.add('hidden'); $('tq-skip').classList.add('hidden');
   $('tq-continue').classList.remove('hidden'); $('tq-continue').focus();
 }
-async function tDealRound() {
+// sitOut: the round is dealt to the computer players only; you keep your seat, bet nothing and watch.
+async function tDealRound(sitOut) {
+  sitOut = sitOut === true;   // the Deal button passes its click event
   if (T.quiz) return;   // answer or skip the count check first
   if (T.phase !== 'bet' && T.phase !== 'done') return;
-  const mine = tMine(), n = mine.length;
-  if (!n) { tSetMsg('把一个座位设为“你”即可入座。', 'bad'); return; }
+  if (sitOut && !TS.seats.includes('other')) { tSetMsg('桌上没有其他人：没有牌局可看。请先把一个座位设为电脑。', 'bad'); return; }
+  const mine = sitOut ? [] : tMine(), n = mine.length;
+  if (!n && !sitOut) { tSetMsg('把一个座位设为“你”即可入座。', 'bad'); return; }
   const bet = Math.max(1, Math.floor(+$('t-bet').value || S.minBet)), floor = tMinBet(n);
+  if (sitOut) { /* no bet to check */ } else
   if (bet < floor) { tSetMsg(n > 1 ? `打 ${n} 个位置时每个位置至少下注 ${floor}，即两倍最小注。` : `本桌最小注是 ${floor}。`, 'bad'); return; }
   if (bet * n > tBank) { tSetMsg('注额超过资金。', 'bad'); return; }
   const gen = ++T.gen, stale = () => gen !== T.gen;
-  T.bet = bet; T.log = []; T.lastAnalysis = null; T.midShuffle = false;
+  T.sitOut = sitOut;
+  if (!sitOut) T.bet = bet;
+  T.log = []; T.lastAnalysis = null; T.midShuffle = false;
   if (T.needShuffle) { tShuffle(); if (S.decks) T.log.push(`已洗牌：新牌靴共 ${S.decks} 副。计数归零。`); }
   tBank -= bet * n;
-  T.spots = TS.seats.map((who, seat) => ({ who, seat })).filter(s => s.who !== 'empty')
+  T.spots = TS.seats.map((who, seat) => ({ who, seat })).filter(s => s.who !== 'empty' && !(sitOut && s.who === 'you'))
     .map(s => Object.assign(s, { hands: [tNewHand(s.who === 'you' ? bet : S.minBet)] }));
   T.dealer = []; T.holeHidden = true; T.phase = 'dealing'; T.active = T.activeSpot = null; T.peek = false;
   T.fresh = T.spots.map(s => s.hands[0].stacks[0]);
@@ -2826,7 +2834,7 @@ async function tDealRound() {
   }
   T.fresh = [];
   const up = cardValue(T.dealer[0]), yours = T.spots.filter(s => s.who === 'you');
-  if (up === 11 && tBank >= bet * n / 2) {
+  if (up === 11 && n && tBank >= bet * n / 2) {
     T.phase = 'insurance'; tShowLog(n > 1 ? '给你所有的位置买保险？' : null); tRender();
     const take = await tWait(); if (stale()) return;
     const tc = tTrueCount(), should = hasHiLo() && tc >= 3;
@@ -2913,6 +2921,7 @@ function tSettle() {
   tBank = Math.round(tBank * 100) / 100;
   T.phase = 'done';
   if (S.decks) T.discards = 52 * S.decks - T.shoe.length;   // the dealer collects the round into the tray
+  if (T.sitOut) lines.push('这一轮你没有下注，只是观战。');
   if (T.midShuffle) lines.push('牌靴在这一手中途用完并已重洗；计数从 0 重新开始。');
   if (T.shoe.length <= T.cut) { T.needShuffle = true; lines.push('已到切牌位：下一手前洗牌。'); }
   T.quiz = tQuizDue();
@@ -3145,6 +3154,7 @@ for (const id of ['p-hint', 't-hint']) $(id).onchange = () => {
   for (const box of ['p-hint', 't-hint', 's-hint']) $(box).checked = S.hints;
   render(); tRender();
 };
+$('t-sitout').onclick = () => tDealRound(true);
 $('t-leave').onclick = () => {
   if ((T.phase !== 'bet' && T.phase !== 'done') || T.quiz) return;
   tAbort(); tShuffle(); tRender();
