@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.27 · 2026-12-06</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.28 · 2026-12-06</span>
 </header>
 <main>
 
@@ -728,6 +728,17 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <p class="small" id="facts-sim-note"></p>
     <div class="chart-wrap" id="facts-sim"></div>
     <p class="small">Edge on money wagered is the player's average profit per round divided by the amount bet: +1% means winning one cent per dollar bet, on average. It is the comparable number between rows. Win rate per round is in units of the minimum bet, so it also reflects how much is bet. Sitting out means not playing at all when the count or edge is negative, which real tables may not allow. Ramps: Hi-Lo bets 1 unit below true count +2, then 2, 4, 8, 16 at +2, +3, +4, +5; Ace-Five doubles the last bet at a count of +2 or more and resets to 1 unit below; the perfect player scales linearly from 1 unit at zero edge to the maximum at +1.5%. Bankroll unlimited, no table maximum, heads-up.</p>
+  </div>
+  <div class="panel">
+    <h3>Where does the gain come from: better play or better bets?</h3>
+    <p>The table above allows each player's gain over basic strategy to be divided into two steps. The first step keeps the bet flat and changes only the play: index plays for the Hi-Lo counter, exact calculation from the remaining cards for the perfect player. The second step adds the 1–8 bet spread. All figures are minimum bets won per 100 rounds.</p>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>Player</th><th>Basic strategy, flat bet</th><th>Own play, flat bet</th><th>Own play, 1–8 spread</th><th>Gain from play</th><th>Gain from betting</th></tr>
+      <tr><td>Hi-Lo counter</td><td>−0.30</td><td>−0.29</td><td>+1.09</td><td>+0.01 ± 0.05 (1%)</td><td>+1.38 (99%)</td></tr>
+      <tr><td>Perfect memory</td><td>−0.30</td><td>−0.08</td><td>+2.51</td><td>+0.22 ± 0.08 (8%)</td><td>+2.59 (92%)</td></tr>
+    </table></div>
+    <p><b>About nine tenths of the perfect player's gain comes from the bets.</b> Exact play with a flat bet is worth +0.22 per 100 rounds; the bet spread then adds +2.59. For the Hi-Lo counter the index plays with a flat bet are worth +0.01, which is not distinguishable from zero, and practically all of the gain comes from the spread. Knowing the shoe precisely pays mainly because it tells the player when to put more money on the table, and only slightly because it tells the player how to play the hand.</p>
+    <p class="small">Two qualifications. The gain from play is a small difference between two simulations (10 million rounds, 3 million for the perfect player) and carries the uncertainty shown; for the perfect player its share lies between about 5% and 11% within one standard error. The split also depends on the order of the steps: a correct deviation from basic strategy is worth more when the bet is large, and that extra value is counted here under betting. The longer run of 717,901 shoes on the Tutorial tab gives the perfect player +2.27 ± 0.06 per 100 rounds with the spread, which changes the shares by about one percentage point.</p>
   </div>
   <div class="panel">
     <h3>Which bet ramp makes the most money?</h3>
