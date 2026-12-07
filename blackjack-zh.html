@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.28 · 2026-12-06</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.29 · 2026-12-06</span>
 </header>
 <main>
 
@@ -3174,7 +3174,7 @@ function renderShoeChart() {
   const slot = (W - L - R) / 61, xOf = t => L + slot * ((t + 600) / 20 + 0.5);
   let html = `<div class="shoe-legend"><span><i style="background:var(--loss)"></i>输的牌靴</span><span><i style="background:var(--win)"></i>赢的牌靴</span><span><i style="background:var(--even)"></i>输赢在 10 以内</span></div>`;
   for (const d of SHOE_SIM) {
-    html += `<div class="shoe-head"><b>${SHOE_LABEL[d.key]}</b><br><span><i style="background:var(--loss)"></i>输 ${d.behind.toFixed(1)}% · <i style="background:var(--win)"></i>赢 ${d.ahead.toFixed(1)}% · 平均每靴 ${signed(d.mean)}</span></div>`;
+    html += `<div class="shoe-head"><b>${SHOE_LABEL[d.key]}</b><br><span><i style="background:var(--loss)"></i>输 ${d.behind.toFixed(1)}% · <i style="background:var(--win)"></i>赢 ${d.ahead.toFixed(1)}% · 平均每靴 ${signed(d.mean)} · 标准差 ${d.sd}</span></div>`;
     html += `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${SHOE_LABEL[d.key]}">`;
     // each panel has its own vertical scale, so a narrow, tall distribution and a wide, flat one are both readable
     const peak = Math.max(...d.bins), step = [0.5, 1, 2, 5].find(s => peak / s <= 7), yMax = Math.ceil(peak / step) * step, y = v => TOP + (H - TOP - B) * (1 - v / yMax);

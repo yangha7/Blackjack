@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.28 · 2026-12-06</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.29 · 2026-12-06</span>
 </header>
 <main>
 
@@ -3174,7 +3174,7 @@ function renderShoeChart() {
   const slot = (W - L - R) / 61, xOf = t => L + slot * ((t + 600) / 20 + 0.5);
   let html = `<div class="shoe-legend"><span><i style="background:var(--loss)"></i>Shoe finished behind</span><span><i style="background:var(--win)"></i>Shoe finished ahead</span><span><i style="background:var(--even)"></i>Within 10 of even</span></div>`;
   for (const d of SHOE_SIM) {
-    html += `<div class="shoe-head"><b>${SHOE_LABEL[d.key]}</b><br><span><i style="background:var(--loss)"></i>behind ${d.behind.toFixed(1)}% · <i style="background:var(--win)"></i>ahead ${d.ahead.toFixed(1)}% · average ${signed(d.mean)} per shoe</span></div>`;
+    html += `<div class="shoe-head"><b>${SHOE_LABEL[d.key]}</b><br><span><i style="background:var(--loss)"></i>behind ${d.behind.toFixed(1)}% · <i style="background:var(--win)"></i>ahead ${d.ahead.toFixed(1)}% · average ${signed(d.mean)} per shoe · standard deviation ${d.sd}</span></div>`;
     html += `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${SHOE_LABEL[d.key]}">`;
     // each panel has its own vertical scale, so a narrow, tall distribution and a wide, flat one are both readable
     const peak = Math.max(...d.bins), step = [0.5, 1, 2, 5].find(s => peak / s <= 7), yMax = Math.ceil(peak / step) * step, y = v => TOP + (H - TOP - B) * (1 - v / yMax);
