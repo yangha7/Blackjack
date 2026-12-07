@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.35 · 2026-12-07</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.36 · 2026-12-07</span>
 </header>
 <main>
 
@@ -753,6 +753,19 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     </table></div>
     <p><b>About nine tenths of the perfect player's gain comes from the bets.</b> Exact play with a flat bet is worth +0.22 per 100 rounds; the bet spread then adds +2.59. For the Hi-Lo counter the index plays with a flat bet are worth +0.01, which is not distinguishable from zero, and practically all of the gain comes from the spread. Knowing the shoe precisely pays mainly because it tells the player when to put more money on the table, and only slightly because it tells the player how to play the hand.</p>
     <p class="small">Two qualifications. The gain from play is a small difference between two simulations (10 million rounds, 3 million for the perfect player) and carries the uncertainty shown; for the perfect player its share lies between about 5% and 11% within one standard error. The split also depends on the order of the steps: a correct deviation from basic strategy is worth more when the bet is large, and that extra value is counted here under betting. The longer run of 717,901 shoes on the Tutorial tab gives the perfect player +2.27 ± 0.06 per 100 rounds with the spread, which changes the shares by about one percentage point.</p>
+  </div>
+  <div class="panel">
+    <h3>What does a counter earn per hour?</h3>
+    <p>The hourly rate is the win per round from the table at the top of this page multiplied by the rounds played in an hour: about 200 alone with the dealer, about 60 at a full seven-player table. The figures are in minimum bets; multiply by the table minimum for money.</p>
+    <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>Player</th><th>Expected per hour, alone</th><th>Swing of one hour, alone</th><th>Expected per hour, full table</th><th>Swing of one hour, full table</th></tr>
+      <tr><td>Basic strategy, flat bet</td><td>−0.6</td><td>±16</td><td>−0.2</td><td>±9</td></tr>
+      <tr><td>Ace-Five counter, 1–8 spread</td><td>+1.0</td><td>±63</td><td>+0.3</td><td>±35</td></tr>
+      <tr><td>Hi-Lo counter, 1–8 spread</td><td>+2.2</td><td>±35</td><td>+0.7</td><td>±19</td></tr>
+      <tr><td>Perfect memory, 1–8 spread</td><td>+5.0</td><td>±50</td><td>+1.5</td><td>±27</td></tr>
+    </table></div>
+    <p><b>A Hi-Lo counter earns about two minimum bets an hour alone, and well under one at a full table.</b> With a minimum bet of 10 that is about +22 an hour alone and +6.5 at a full table; with a minimum of 25, about +54 and +16. The swing of a single hour is far larger: one standard deviation is about 35 minimum bets alone, or 350 at a minimum of 10. An hour's result therefore says almost nothing about skill, and the hourly rate is an average that shows only over hundreds of hours.</p>
+    <p class="small">These are upper limits for a real player. They assume no counting or playing errors, 75% penetration, no table maximum below 8 units, no tips, and a casino that allows a 1–8 spread to continue. The full-table column applies the per-round results of the one-player simulation at the slower pace, which is an approximation. The swing is the standard deviation per round from the same table multiplied by the square root of the number of rounds.</p>
   </div>
   <div class="panel">
     <h3>Which bet ramp makes the most money?</h3>
