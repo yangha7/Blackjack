@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.36 · 2026-12-07</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.37 · 2026-12-07</span>
 </header>
 <main>
 
@@ -921,6 +921,16 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <p><b>The perfect player needs a computer, not a memory.</b> That player works out the expected value of every option from the exact cards left, before every decision: the dealer's chances of each final total, then the value of standing, of each possible hit and what follows it, of doubling and of splitting. It is thousands of small sums per hand. This trainer does it in a few milliseconds to draw the EV table; no person can do it at a table, which is why casinos ban devices and not memory. Counting's real achievement is the shortcut: one number, a short list of index plays and a bet ramp, for about 60% of the perfect player's edge.</p>
       <p><b>How long the computer takes.</b> In the simulations behind this page the perfect player needs about 0.3 milliseconds per hand on one processor core of a laptop: the edge before the bet, then the value of every option at each decision. That is about 3,000 hands per second, where a player at a table has a few seconds for one decision. The cost shows only in bulk. The 717,901 shoes of the perfect player in the histogram on the Tutorial tab, about 31 million hands, kept ten processor cores busy for 65 minutes. One million shoes of a Hi-Lo counter, whose decisions are looked up and not computed, took 25 seconds on one core.</p>
       <p><b>Where the film stretches things is the result, not the method.</b> A counter's edge is around 1%, so winning $86,000 in one short session is mostly luck with large bets; an equally skilled pair could as easily have lost that night. In the film the surveillance room dismisses the idea at first, because nobody can count into a six-deck shoe. In fact counters do exactly that, with a running count and a division. The ending is true to life: the casino works out what they are doing and asks them to leave. Counting is not cheating, but a casino may stop serving you.</p>
+    </details>
+    <details class="story">
+      <summary>How do professional counters make a living at two bets an hour?</summary>
+      <p>The hourly-rate panel above gives a flawless Hi-Lo counter about 2.2 minimum bets an hour alone with the dealer. Those who have lived on the game changed the terms of that sum in several ways. The first point follows from this page's figures; the rest is the commonly reported practice of professional players and has not been simulated here.</p>
+      <p><b>Bigger bets.</b> The rate scales with the minimum bet. At a minimum of 100 it is about 220 an hour, with top bets of 800. The swings scale as well, to about ±3,500 for a single hour, so the method needs a bankroll of tens or hundreds of thousands to survive the losing stretches.</p>
+      <p><b>Teams.</b> A group pools one large bankroll, which lets each member bet more than they could alone and evens out the swings. The well-known MIT teams also divided the work: spotters counted at the minimum bet at several tables and signalled a big player to sit down only when a shoe had turned favourable. That player bet large on nearly every hand played, with no visible spread.</p>
+      <p><b>Playing only the good situations.</b> Counting from behind a table and sitting down at a high count, or leaving a cold shoe, raises the edge per hand well above the figure for playing every hand. The sit-out row in the table at the top of this page, about +1.7% per round against +1.1%, shows the direction, as an upper limit.</p>
+      <p><b>Better games and wider spreads.</b> Deeper penetration, fewer decks, surrender and a fast dealer all raise the rate, and professionals look for such tables and travel to them. A spread wider than 1–8, or a second hand at high counts, earns more, at the price of being noticed sooner.</p>
+      <p><b>Other edges.</b> Many who play for a living combine counting with other legal methods, such as casino promotions and loss rebates, or reading the hole card of a careless dealer. These can be worth much more than counting alone.</p>
+      <p><b>The limits are real.</b> A successful counter is eventually barred or restricted, so a career at any one casino is short and involves constant travel, and expenses come out of the winnings. Even a skilled player can lose for months, as the table of 1σ and 2σ on the Tutorial tab shows. For most people who try it, counting is at best a modest side income.</p>
     </details>
     <details class="story">
       <summary>Is the trainer's dealing speed like a real casino?</summary>
