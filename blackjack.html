@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.31 · 2026-12-06</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.32 · 2026-12-06</span>
 </header>
 <main>
 
@@ -277,6 +277,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <span id="bet-chips" class="hidden"><button class="chip" data-chip="1" style="--chip:#f3f0ea;--chip-text:#1c1c1c">1</button> <button class="chip" data-chip="5" style="--chip:#c62f2a">5</button> <button class="chip" data-chip="25" style="--chip:#2e8b57">25</button> <button class="chip" data-chip="100" style="--chip:#222">100</button> <button class="chip" data-chip="500" style="--chip:#6a3d9a">500</button> <button id="bet-clear">Clear</button></span>
       <button id="bet-suggest">Use hint</button>
       <span id="bet-hint" class="small"></span>
+      <button id="leave">Leave table</button>
       <button class="primary" id="deal">Deal</button>
     </div>
 
@@ -380,6 +381,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <button id="t-bet-suggest">Use hint</button>
       <span id="t-bet-hint" class="small"></span>
       <button id="t-quiz-now">Check my count</button>
+      <button id="t-leave">Leave table</button>
       <button class="primary" id="t-deal">Deal</button>
     </div>
     <div class="modal hidden" id="t-quiz-row">
@@ -816,6 +818,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <p class="small"><b>So the rules are short.</b> Hot shoe and already at your top bet: add a second spot at the full bet; this is the gain worth having. Hot shoe at a shared table, below your top bet: about 75% on each of two spots gets more money out for slightly larger swings, though raising one bet does much the same. Hot shoe, alone, below your top bet: just bet more on one spot. Never split the same bet over two spots.</p>
     <p class="small"><b>A cold shoe cannot be rescued.</b> The count has no pull back toward zero: the best forecast of the true count later in the shoe is its value now. Playing extra hands to burn through the bad cards is the arithmetic above turned against you, more hands played at a disadvantage. Raising the bet to win back losses only loses faster. In the simulation the rounds below +2 cost about 0.27 minimum bets per shoe at the minimum bet, against 0.70 won in the rounds at +2 or better.</p>
     <p class="small">The only cure is to put less money through it: one spot at the minimum, or no bet at all. The table at the top of this page shows what that is worth: the 1–8 spread earns +1.09% per round, and +1.69% when it sits out below a true count of zero. The whole game is lopsided this way. When the shoe is hot you want more money and more of the cards; when it is cold, less of both.</p>
+    <p class="small"><b>Leaving the table.</b> The Play and Table tabs have a Leave table button beside Deal. Between hands it abandons the current shoe and seats you at a new table with a fresh shoe; the bankroll and the statistics carry over. There is no fixed rule for when to use it. A common choice is a true count of −1 or −2 or lower, the earlier in the shoe the better, because more unfavourable rounds are then avoided.</p>
   </div>
   <div class="panel">
     <h3>If the count ends very negative, did you probably win?</h3>
@@ -1788,7 +1791,7 @@ $('quiz-submit').onclick = () => {
   $('quiz-submit').classList.add('hidden'); $('quiz-skip').classList.add('hidden'); $('quiz-continue').classList.remove('hidden'); $('quiz-continue').focus();
 };
 // Skip deals the hand without grading; like Continue, it does not ask again for this hand.
-$('quiz-continue').onclick = $('quiz-skip').onclick = () => { $('quiz').classList.add('hidden'); startHand(); };
+$('quiz-continue').onclick = $('quiz-skip').onclick = () => { $('quiz').classList.add('hidden'); if (leaving) leaveTable(); else startHand(); };
 
 // Bet ramps in multiples of the minimum bet, shared by the Play-tab hint and the count drill.
 // Hi-Lo: 1 unit below TC +2, then 2, 4, 8 at +2, +3, +4 and up (true count floored). The same
@@ -2013,6 +2016,18 @@ $('bet-clear').onclick = () => { $('bet').value = 0; };
 document.querySelectorAll('#action-row button').forEach(b => b.onclick = () => act(b.dataset.act));
 document.querySelectorAll('#insurance-row button').forEach(b => b.onclick = () => decideInsurance(b.dataset.ins === '1'));
 $('reset-stats').onclick = () => { stats = Object.assign({}, STATS0, { misses: {} }); history = []; save('bj.stats', stats); save('bj.history', { rounds: history }); renderHistory(); render(); };
+// Leaving the table between hands: the shoe is abandoned and the next hand starts a fresh one; bankroll and stats stay.
+// A count check that is due is asked first, on the shoe being left, exactly as it would be before the next deal.
+let leaving = false;
+$('leave').onclick = () => {
+  if (phase !== 'bet' && phase !== 'done') return;
+  if (quizDue()) { leaving = true; showQuiz(); } else leaveTable();
+};
+function leaveTable() {
+  leaving = false;
+  shuffle(); hands = []; dealer = []; phase = 'bet'; lastAnalysis = null; render();
+  setMsg(S.decks ? 'You left the table. New table: fresh shoe, counts reset to 0.' : 'Infinite shoe: there is no cold shoe to leave.');
+}
 $('shuffle-now').onclick = () => {
   shuffle(); hands = []; dealer = []; phase = 'bet'; lastAnalysis = null; render();
   setMsg(S.decks ? 'Shuffled: new shoe, counts reset to 0.' : 'Infinite shoe: nothing to shuffle.');
@@ -3129,6 +3144,11 @@ for (const id of ['p-hint', 't-hint']) $(id).onchange = () => {
   S.hints = $(id).checked; save('bj.settings', S);
   for (const box of ['p-hint', 't-hint', 's-hint']) $(box).checked = S.hints;
   render(); tRender();
+};
+$('t-leave').onclick = () => {
+  if ((T.phase !== 'bet' && T.phase !== 'done') || T.quiz) return;
+  tAbort(); tShuffle(); tRender();
+  tSetMsg(S.decks ? 'You left the table. New table: fresh shoe, counts reset to 0.' : 'Infinite shoe: there is no cold shoe to leave.');
 };
 $('t-shuffle').onclick = () => {
   if (T.phase !== 'bet' && T.phase !== 'done') return;

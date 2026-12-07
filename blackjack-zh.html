@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.31 · 2026-12-06</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.32 · 2026-12-06</span>
 </header>
 <main>
 
@@ -277,6 +277,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <span id="bet-chips" class="hidden"><button class="chip" data-chip="1" style="--chip:#f3f0ea;--chip-text:#1c1c1c">1</button> <button class="chip" data-chip="5" style="--chip:#c62f2a">5</button> <button class="chip" data-chip="25" style="--chip:#2e8b57">25</button> <button class="chip" data-chip="100" style="--chip:#222">100</button> <button class="chip" data-chip="500" style="--chip:#6a3d9a">500</button> <button id="bet-clear">清空</button></span>
       <button id="bet-suggest">按提示下注</button>
       <span id="bet-hint" class="small"></span>
+      <button id="leave">离桌</button>
       <button class="primary" id="deal">发牌</button>
     </div>
 
@@ -380,6 +381,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <button id="t-bet-suggest">按提示下注</button>
       <span id="t-bet-hint" class="small"></span>
       <button id="t-quiz-now">检查我的计数</button>
+      <button id="t-leave">离桌</button>
       <button class="primary" id="t-deal">发牌</button>
     </div>
     <div class="modal hidden" id="t-quiz-row">
@@ -816,6 +818,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <p class="small"><b>所以规则很简单。</b>牌靴热、而且一个位置已经下到最高注：全额多打一个位置，这才是值得拿的收益。牌靴热、与人同桌、还没到最高注：两个位置各下约 75% 可以多下一些钱，波动略大，不过把一个位置的注额加大效果也差不多。牌靴热、独自一桌、还没到最高注：直接在一个位置上多下。永远不要把同一注拆到两个位置上。</p>
     <p class="small"><b>冷牌靴救不回来。</b>计数没有回到零的趋势：对牌靴后段真数的最佳预测，就是它现在的值。多打几手来把坏牌耗掉，正是上面的算术反过来对你不利：在劣势下打了更多的手。加注想把输的赢回来只会输得更快。模拟中，真数低于 +2 的各轮按最小注每靴约亏 0.27 个最小注，而 +2 或以上的各轮每靴赢 0.70 个。</p>
     <p class="small">唯一的办法是少往里投钱：只打一个位置下最小注，或者干脆不下注。本页最上面的表格显示了这样做的价值：1–8 注码幅度每轮赢 +1.09%，而在真数低于零时不玩则是 +1.69%。整个游戏就是这样一边倒：牌靴热时，你要下更多的钱、拿更多的牌；牌靴冷时，两样都要少。</p>
+    <p class="small"><b>离开牌桌。</b>“牌桌”页和“多人桌”页在“发牌”旁边有一个“离桌”按钮。在两手牌之间按下，就放弃当前的牌靴，换到一张用新牌靴的桌子；资金和统计数据保留。什么时候该用它没有固定的规则。常见的做法是真数降到 −1 或 −2 以下时离开，而且在牌靴里越早越好，因为这样避开的不利轮数更多。</p>
   </div>
   <div class="panel">
     <h3>如果收尾时计数很负，你多半是赢了吗？</h3>
@@ -1788,7 +1791,7 @@ $('quiz-submit').onclick = () => {
   $('quiz-submit').classList.add('hidden'); $('quiz-skip').classList.add('hidden'); $('quiz-continue').classList.remove('hidden'); $('quiz-continue').focus();
 };
 // Skip deals the hand without grading; like Continue, it does not ask again for this hand.
-$('quiz-continue').onclick = $('quiz-skip').onclick = () => { $('quiz').classList.add('hidden'); startHand(); };
+$('quiz-continue').onclick = $('quiz-skip').onclick = () => { $('quiz').classList.add('hidden'); if (leaving) leaveTable(); else startHand(); };
 
 // Bet ramps in multiples of the minimum bet, shared by the Play-tab hint and the count drill.
 // Hi-Lo: 1 unit below TC +2, then 2, 4, 8 at +2, +3, +4 and up (true count floored). The same
@@ -2013,6 +2016,18 @@ $('bet-clear').onclick = () => { $('bet').value = 0; };
 document.querySelectorAll('#action-row button').forEach(b => b.onclick = () => act(b.dataset.act));
 document.querySelectorAll('#insurance-row button').forEach(b => b.onclick = () => decideInsurance(b.dataset.ins === '1'));
 $('reset-stats').onclick = () => { stats = Object.assign({}, STATS0, { misses: {} }); history = []; save('bj.stats', stats); save('bj.history', { rounds: history }); renderHistory(); render(); };
+// Leaving the table between hands: the shoe is abandoned and the next hand starts a fresh one; bankroll and stats stay.
+// A count check that is due is asked first, on the shoe being left, exactly as it would be before the next deal.
+let leaving = false;
+$('leave').onclick = () => {
+  if (phase !== 'bet' && phase !== 'done') return;
+  if (quizDue()) { leaving = true; showQuiz(); } else leaveTable();
+};
+function leaveTable() {
+  leaving = false;
+  shuffle(); hands = []; dealer = []; phase = 'bet'; lastAnalysis = null; render();
+  setMsg(S.decks ? '你离开了这张桌子。新的一桌：新牌靴，计数归零。' : '无限牌靴：没有冷牌靴可以离开。');
+}
 $('shuffle-now').onclick = () => {
   shuffle(); hands = []; dealer = []; phase = 'bet'; lastAnalysis = null; render();
   setMsg(S.decks ? '已洗牌：新牌靴，计数归零。' : '无限牌靴：无需洗牌。');
@@ -3129,6 +3144,11 @@ for (const id of ['p-hint', 't-hint']) $(id).onchange = () => {
   S.hints = $(id).checked; save('bj.settings', S);
   for (const box of ['p-hint', 't-hint', 's-hint']) $(box).checked = S.hints;
   render(); tRender();
+};
+$('t-leave').onclick = () => {
+  if ((T.phase !== 'bet' && T.phase !== 'done') || T.quiz) return;
+  tAbort(); tShuffle(); tRender();
+  tSetMsg(S.decks ? '你离开了这张桌子。新的一桌：新牌靴，计数归零。' : '无限牌靴：没有冷牌靴可以离开。');
 };
 $('t-shuffle').onclick = () => {
   if (T.phase !== 'bet' && T.phase !== 'done') return;
