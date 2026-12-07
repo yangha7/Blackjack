@@ -219,9 +219,9 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .tut-hand.stack .hand { flex-wrap: nowrap; }
 .tut .tut-cap { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 2px 0 12px; }
 /* Histogram of shoe results. Colours are the validated blue/red diverging pair, stepped per theme. */
-.shoe-chart { position: relative; margin: 10px 0 4px; --win: #257de0; --loss: #ec4647; --even: #a9a9a9; --grid: #e4e1d9; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shoe-chart { --win: #338ced; --loss: #eb6263; --even: #70757c; --grid: #32373d; } }
-:root[data-theme="dark"] .shoe-chart { --win: #338ced; --loss: #eb6263; --even: #70757c; --grid: #32373d; }
+.shoe-chart { position: relative; margin: 10px 0 4px; --win: #257de0; --loss: #ec4647; --even: #a9a9a9; --grid: #e4e1d9; --band: rgba(110,110,110,.15); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shoe-chart { --win: #338ced; --loss: #eb6263; --even: #70757c; --grid: #32373d; --band: rgba(210,210,210,.13); } }
+:root[data-theme="dark"] .shoe-chart { --win: #338ced; --loss: #eb6263; --even: #70757c; --grid: #32373d; --band: rgba(210,210,210,.13); }
 .shoe-legend, .shoe-head { font-size: 12px; line-height: 1.4; }
 .shoe-legend span { display: inline-block; margin-right: 14px; }
 .shoe-legend i, .shoe-head i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.29 · 2026-12-06</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.30 · 2026-12-06</span>
 </header>
 <main>
 
@@ -686,7 +686,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <h3>运气占多少：一百万靴的结果</h3>
     <p>前面引用的数字都是长期平均值。为了展示单独一靴牌的情况，下面五种策略各用模拟打了许多靴牌，前四种各一百万靴，“完美记忆”玩家 717,901 靴（它的每个决策都要计算）：六副牌、默认规则、一位玩家对庄家、最小注为 10，每靴约 44 轮。直方图显示的是一靴牌结束时玩家的输赢。</p>
     <div class="shoe-chart" id="shoe-chart"></div>
-    <p class="tut-cap">图 6　五种策略下一靴牌的结果，最小注为 10；每种各模拟一百万靴，“完美记忆”玩家为 717,901 靴（六副牌、默认规则、一位玩家）。每根柱子表示结果落在宽度为 20 的区间内的牌靴所占的比例：红色是输的牌靴，蓝色是赢的牌靴，灰色是零附近的区间。最外侧的柱子包含了所有超出 ±600 的结果。五幅图的横轴刻度相同，所以宽度可以直接比较。纵轴刻度每幅图单独设定，标在左侧；不同图之间柱子的高度不能直接比较。</p>
+    <p class="tut-cap">图 6　五种策略下一靴牌的结果，最小注为 10；每种各模拟一百万靴，“完美记忆”玩家为 717,901 靴（六副牌、默认规则、一位玩家）。每根柱子表示结果落在宽度为 20 的区间内的牌靴所占的比例：红色是输的牌靴，蓝色是赢的牌靴，灰色是零附近的区间。最外侧的柱子包含了所有超出 ±600 的结果。阴影带表示平均值两侧各一个标准差的范围，虚线标出平均值。五幅图的横轴刻度相同，所以宽度可以直接比较。纵轴刻度每幅图单独设定，标在左侧；不同图之间柱子的高度不能直接比较。</p>
     <div class="chart-wrap"><table class="chart tut-table">
       <tr><th>策略</th><th>平均注额</th><th>每靴平均结果</th><th>标准差</th><th>赢 / 输的牌靴</th><th>中间 90% 的牌靴</th></tr>
       <tr><td>照庄家的规则打</td><td>10.0</td><td>−24.48 ± 0.06</td><td>64</td><td>33.7% / 63.4%</td><td>−130 到 +80</td></tr>
@@ -3172,7 +3172,7 @@ function renderShoeChart() {
   const box = $('shoe-chart'), W = Math.max(280, box.clientWidth), H = 150, L = 30, R = 6, TOP = 8, B = 18;
   const signed = x => (x >= 0 ? '+' : '−') + Math.abs(x);
   const slot = (W - L - R) / 61, xOf = t => L + slot * ((t + 600) / 20 + 0.5);
-  let html = `<div class="shoe-legend"><span><i style="background:var(--loss)"></i>输的牌靴</span><span><i style="background:var(--win)"></i>赢的牌靴</span><span><i style="background:var(--even)"></i>输赢在 10 以内</span></div>`;
+  let html = `<div class="shoe-legend"><span><i style="background:var(--loss)"></i>输的牌靴</span><span><i style="background:var(--win)"></i>赢的牌靴</span><span><i style="background:var(--even)"></i>输赢在 10 以内</span><span><i style="background:var(--band);outline:1px solid var(--grid)"></i>平均值 ± 一个标准差</span></div>`;
   for (const d of SHOE_SIM) {
     html += `<div class="shoe-head"><b>${SHOE_LABEL[d.key]}</b><br><span><i style="background:var(--loss)"></i>输 ${d.behind.toFixed(1)}% · <i style="background:var(--win)"></i>赢 ${d.ahead.toFixed(1)}% · 平均每靴 ${signed(d.mean)} · 标准差 ${d.sd}</span></div>`;
     html += `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${SHOE_LABEL[d.key]}">`;
@@ -3180,12 +3180,15 @@ function renderShoeChart() {
     const peak = Math.max(...d.bins), step = [0.5, 1, 2, 5].find(s => peak / s <= 7), yMax = Math.ceil(peak / step) * step, y = v => TOP + (H - TOP - B) * (1 - v / yMax);
     for (let t = -500; t <= 500; t += 100) html += `<line x1="${xOf(t).toFixed(1)}" x2="${xOf(t).toFixed(1)}" y1="${TOP}" y2="${H - B}" stroke="var(--grid)"/>`;
     for (let g = step; g <= yMax + 1e-9; g += step) html += `<line x1="${L}" x2="${W - R}" y1="${y(g).toFixed(1)}" y2="${y(g).toFixed(1)}" stroke="var(--grid)"/><text x="${L - 4}" y="${(y(g) + 3).toFixed(1)}" text-anchor="end">${g}%</text>`;
+    // the band is the average ± one standard deviation; the dashed line (drawn over the bars) is the average
+    html += `<rect x="${xOf(d.mean - d.sd).toFixed(1)}" y="${TOP}" width="${(xOf(d.mean + d.sd) - xOf(d.mean - d.sd)).toFixed(1)}" height="${H - TOP - B}" fill="var(--band)"/>`;
     d.bins.forEach((v, i) => {
       const x0 = -600 + 20 * i, top = y(v), bw = Math.max(1, slot - 1.5);
       const tip = i === 0 ? `−590 或更差：${v.toFixed(1)}% 的牌靴` : i === 60 ? `+590 或更好：${v.toFixed(1)}% 的牌靴` : `${signed(x0 - 10)} 到 ${signed(x0 + 10)}：${v.toFixed(1)}% 的牌靴`;
       html += `<rect x="${(L + slot * i + 0.75).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, H - B - top).toFixed(1)}" rx="${Math.min(2, bw / 2)}" fill="var(--${x0 < 0 ? 'loss' : x0 > 0 ? 'win' : 'even'})"/>`;
       html += `<rect x="${(L + slot * i).toFixed(1)}" y="${TOP}" width="${slot.toFixed(1)}" height="${H - TOP - B}" fill="transparent" data-tip="${tip}"/>`;   // the hit area is the whole column
     });
+    html += `<line x1="${xOf(d.mean).toFixed(1)}" x2="${xOf(d.mean).toFixed(1)}" y1="${TOP}" y2="${H - B}" stroke="var(--text)" stroke-dasharray="3 3" pointer-events="none"/>`;
     html += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--muted)"/>`;
     for (const t of [-600, -400, -200, 0, 200, 400, 600]) html += `<text x="${xOf(t).toFixed(1)}" y="${H - 5}" text-anchor="${t === 600 ? 'end' : t === -600 ? 'start' : 'middle'}" ${t === 600 ? 'dx="' + (slot / 2).toFixed(1) + '"' : t === -600 ? 'dx="' + (-slot / 2).toFixed(1) + '"' : ''}>${t === 0 ? '0' : signed(t)}</text>`;
     html += '</svg>';

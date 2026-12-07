@@ -219,9 +219,9 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .tut-hand.stack .hand { flex-wrap: nowrap; }
 .tut .tut-cap { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 2px 0 12px; }
 /* Histogram of shoe results. Colours are the validated blue/red diverging pair, stepped per theme. */
-.shoe-chart { position: relative; margin: 10px 0 4px; --win: #257de0; --loss: #ec4647; --even: #a9a9a9; --grid: #e4e1d9; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shoe-chart { --win: #338ced; --loss: #eb6263; --even: #70757c; --grid: #32373d; } }
-:root[data-theme="dark"] .shoe-chart { --win: #338ced; --loss: #eb6263; --even: #70757c; --grid: #32373d; }
+.shoe-chart { position: relative; margin: 10px 0 4px; --win: #257de0; --loss: #ec4647; --even: #a9a9a9; --grid: #e4e1d9; --band: rgba(110,110,110,.15); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .shoe-chart { --win: #338ced; --loss: #eb6263; --even: #70757c; --grid: #32373d; --band: rgba(210,210,210,.13); } }
+:root[data-theme="dark"] .shoe-chart { --win: #338ced; --loss: #eb6263; --even: #70757c; --grid: #32373d; --band: rgba(210,210,210,.13); }
 .shoe-legend, .shoe-head { font-size: 12px; line-height: 1.4; }
 .shoe-legend span { display: inline-block; margin-right: 14px; }
 .shoe-legend i, .shoe-head i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.29 · 2026-12-06</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.30 · 2026-12-06</span>
 </header>
 <main>
 
@@ -686,7 +686,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <h3>How much is luck: one million shoes</h3>
     <p>The figures quoted so far are long-run averages. To show what a single shoe looks like, each of five strategies was played by simulation, one million shoes each for the first four and 717,901 shoes for the perfect-memory player, whose every decision is a calculation: six decks, the default rules, one player against the dealer, a minimum bet of 10 and about 44 rounds per shoe. The histograms give the player's result at the end of one shoe.</p>
     <div class="shoe-chart" id="shoe-chart"></div>
-    <p class="tut-cap">Figure 6. Result of one shoe, with a minimum bet of 10, for five strategies; one million simulated shoes each, and 717,901 for the perfect-memory player (six decks, default rules, one player). Each bar is the share of shoes that ended in an interval 20 wide: red for losing shoes, blue for winning shoes, grey for the interval around zero. The outermost bars collect every result beyond ±600. The horizontal scale is the same in all five panels, so their widths can be compared directly. The vertical scale is set separately for each panel and is marked on its left; bar heights are not comparable between panels.</p>
+    <p class="tut-cap">Figure 6. Result of one shoe, with a minimum bet of 10, for five strategies; one million simulated shoes each, and 717,901 for the perfect-memory player (six decks, default rules, one player). Each bar is the share of shoes that ended in an interval 20 wide: red for losing shoes, blue for winning shoes, grey for the interval around zero. The outermost bars collect every result beyond ±600. The shaded band spans one standard deviation on either side of the average, which is marked by the dashed line. The horizontal scale is the same in all five panels, so their widths can be compared directly. The vertical scale is set separately for each panel and is marked on its left; bar heights are not comparable between panels.</p>
     <div class="chart-wrap"><table class="chart tut-table">
       <tr><th>Strategy</th><th>Average bet</th><th>Average result per shoe</th><th>Standard deviation</th><th>Shoes ahead / behind</th><th>Middle 90% of shoes</th></tr>
       <tr><td>Playing like the dealer</td><td>10.0</td><td>−24.48 ± 0.06</td><td>64</td><td>33.7% / 63.4%</td><td>−130 to +80</td></tr>
@@ -3172,7 +3172,7 @@ function renderShoeChart() {
   const box = $('shoe-chart'), W = Math.max(280, box.clientWidth), H = 150, L = 30, R = 6, TOP = 8, B = 18;
   const signed = x => (x >= 0 ? '+' : '−') + Math.abs(x);
   const slot = (W - L - R) / 61, xOf = t => L + slot * ((t + 600) / 20 + 0.5);
-  let html = `<div class="shoe-legend"><span><i style="background:var(--loss)"></i>Shoe finished behind</span><span><i style="background:var(--win)"></i>Shoe finished ahead</span><span><i style="background:var(--even)"></i>Within 10 of even</span></div>`;
+  let html = `<div class="shoe-legend"><span><i style="background:var(--loss)"></i>Shoe finished behind</span><span><i style="background:var(--win)"></i>Shoe finished ahead</span><span><i style="background:var(--even)"></i>Within 10 of even</span><span><i style="background:var(--band);outline:1px solid var(--grid)"></i>Average ± one standard deviation</span></div>`;
   for (const d of SHOE_SIM) {
     html += `<div class="shoe-head"><b>${SHOE_LABEL[d.key]}</b><br><span><i style="background:var(--loss)"></i>behind ${d.behind.toFixed(1)}% · <i style="background:var(--win)"></i>ahead ${d.ahead.toFixed(1)}% · average ${signed(d.mean)} per shoe · standard deviation ${d.sd}</span></div>`;
     html += `<svg height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${SHOE_LABEL[d.key]}">`;
@@ -3180,12 +3180,15 @@ function renderShoeChart() {
     const peak = Math.max(...d.bins), step = [0.5, 1, 2, 5].find(s => peak / s <= 7), yMax = Math.ceil(peak / step) * step, y = v => TOP + (H - TOP - B) * (1 - v / yMax);
     for (let t = -500; t <= 500; t += 100) html += `<line x1="${xOf(t).toFixed(1)}" x2="${xOf(t).toFixed(1)}" y1="${TOP}" y2="${H - B}" stroke="var(--grid)"/>`;
     for (let g = step; g <= yMax + 1e-9; g += step) html += `<line x1="${L}" x2="${W - R}" y1="${y(g).toFixed(1)}" y2="${y(g).toFixed(1)}" stroke="var(--grid)"/><text x="${L - 4}" y="${(y(g) + 3).toFixed(1)}" text-anchor="end">${g}%</text>`;
+    // the band is the average ± one standard deviation; the dashed line (drawn over the bars) is the average
+    html += `<rect x="${xOf(d.mean - d.sd).toFixed(1)}" y="${TOP}" width="${(xOf(d.mean + d.sd) - xOf(d.mean - d.sd)).toFixed(1)}" height="${H - TOP - B}" fill="var(--band)"/>`;
     d.bins.forEach((v, i) => {
       const x0 = -600 + 20 * i, top = y(v), bw = Math.max(1, slot - 1.5);
       const tip = i === 0 ? `−590 or worse: ${v.toFixed(1)}% of shoes` : i === 60 ? `+590 or better: ${v.toFixed(1)}% of shoes` : `${signed(x0 - 10)} to ${signed(x0 + 10)}: ${v.toFixed(1)}% of shoes`;
       html += `<rect x="${(L + slot * i + 0.75).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0, H - B - top).toFixed(1)}" rx="${Math.min(2, bw / 2)}" fill="var(--${x0 < 0 ? 'loss' : x0 > 0 ? 'win' : 'even'})"/>`;
       html += `<rect x="${(L + slot * i).toFixed(1)}" y="${TOP}" width="${slot.toFixed(1)}" height="${H - TOP - B}" fill="transparent" data-tip="${tip}"/>`;   // the hit area is the whole column
     });
+    html += `<line x1="${xOf(d.mean).toFixed(1)}" x2="${xOf(d.mean).toFixed(1)}" y1="${TOP}" y2="${H - B}" stroke="var(--text)" stroke-dasharray="3 3" pointer-events="none"/>`;
     html += `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--muted)"/>`;
     for (const t of [-600, -400, -200, 0, 200, 400, 600]) html += `<text x="${xOf(t).toFixed(1)}" y="${H - 5}" text-anchor="${t === 600 ? 'end' : t === -600 ? 'start' : 'middle'}" ${t === 600 ? 'dx="' + (slot / 2).toFixed(1) + '"' : t === -600 ? 'dx="' + (-slot / 2).toFixed(1) + '"' : ''}>${t === 0 ? '0' : signed(t)}</text>`;
     html += '</svg>';
