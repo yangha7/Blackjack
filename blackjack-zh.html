@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.37 · 2026-12-07</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.39 · 2026-12-10</span>
 </header>
 <main>
 
@@ -1087,6 +1087,13 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button class="primary" id="leave-ok">好</button>
   </div>
 </div>
+<div class="modal hidden" id="shuffle-box">
+  <div class="box">
+    <h2>新牌靴</h2>
+    <p id="shuffle-text" style="white-space:pre-line"></p>
+    <button class="primary" id="shuffle-ok">好</button>
+  </div>
+</div>
 <div class="modal hidden" id="quiz">
   <div class="box">
     <h2>计数检查</h2>
@@ -1834,7 +1841,22 @@ $('quiz-submit').onclick = () => {
   $('quiz-submit').classList.add('hidden'); $('quiz-skip').classList.add('hidden'); $('quiz-continue').classList.remove('hidden'); $('quiz-continue').focus();
 };
 // Skip deals the hand without grading; like Continue, it does not ask again for this hand.
-$('quiz-continue').onclick = $('quiz-skip').onclick = () => { $('quiz').classList.add('hidden'); if (leaving) leaveTable(); else startHand(); };
+// After the last count of a shoe the cards are shuffled and the deal waits: the bet in the box was
+// chosen for the old count, so it can be changed for the fresh shoe before pressing Deal again.
+$('quiz-continue').onclick = $('quiz-skip').onclick = () => {
+  $('quiz').classList.add('hidden');
+  if (leaving) leaveTable();
+  else if (shoeEnded) newShoe();
+  else startHand();
+};
+// The cut card came out last round: shuffle, say so in a pop-up, and wait at the bet.
+function newShoe() {
+  shuffle(); hands = []; dealer = []; phase = 'bet'; lastAnalysis = null; render();
+  setMsg('已洗牌：新牌靴，计数归零。请设定注额，然后按“发牌”。');
+  $('shuffle-text').textContent = '切牌已出现，庄家已洗好一靴新牌，共 ' + S.decks + ' 副。计数归零。\n还没有扣除任何注额：请为新牌靴设定注额，然后按“发牌”。';
+  $('shuffle-box').classList.remove('hidden'); $('shuffle-ok').focus();
+}
+$('shuffle-ok').onclick = () => { $('shuffle-box').classList.add('hidden'); $('bet').focus(); $('bet').select(); };
 
 // Bet ramps in multiples of the minimum bet, shared by the Play-tab hint and the count drill.
 // Hi-Lo: 1 unit below TC +2, then 2, 4, 8 at +2, +3, +4 and up (true count floored). The same
@@ -2049,7 +2071,7 @@ function renderChartHighlight() {
 }
 
 // ---------------------------------------------------------------- play wiring
-$('deal').onclick = () => { if (phase !== 'bet' && phase !== 'done') return; phase = 'bet'; if (quizDue()) showQuiz(); else startHand(); };
+$('deal').onclick = () => { if (phase !== 'bet' && phase !== 'done') return; phase = 'bet'; if (quizDue()) showQuiz(); else if (shoeEnded) newShoe(); else startHand(); };
 $('next-hand').onclick = () => { phase = 'bet'; $('bet').value = bet; $('deal').click(); };
 // Bets are in units of the minimum bet, like the hints and the ramps, so the buttons are multipliers, not chips.
 document.querySelectorAll('#bet-row [data-mult]').forEach(b => b.onclick = () => { $('bet').value = S.minBet * +b.dataset.mult; });
@@ -3308,6 +3330,9 @@ document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey) return;
   const k = e.key.toLowerCase();
   if (!$('leave-box').classList.contains('hidden')) { if (k === 'enter' || k === ' ') { e.preventDefault(); $('leave-ok').click(); } return; }
+  if (!$('shuffle-box').classList.contains('hidden')) { if (k === 'enter' || k === ' ') { e.preventDefault(); $('shuffle-ok').click(); } return; }
+  // a count check is open: its own buttons take the keys, and nothing is dealt behind it
+  if (!$('quiz').classList.contains('hidden') || (T.quiz && !$('tab-table').classList.contains('hidden'))) return;
   if (!$('tab-play').classList.contains('hidden')) {
     if (phase === 'play' && 'hsdpr'.includes(k)) act(k.toUpperCase());
     else if ((phase === 'bet' || phase === 'done') && (k === 'enter' || k === 'n' || k === ' ')) { e.preventDefault(); (phase === 'bet' ? $('deal') : $('next-hand')).click(); }
