@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.39 · 2026-12-10</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.41 · 2026-12-11</span>
 </header>
 <main>
 
@@ -931,6 +931,21 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <p><b>更好的牌局和更大的注额跨度。</b>切牌更深、牌副数更少、可以投降、发牌快，都能提高收益；职业玩家会专门寻找这样的桌子，并为此奔波。比 1–8 更大的跨度，或者在计数高时加打第二手，赚得更多，代价是更早被注意到。</p>
       <p><b>其他优势。</b>许多以此为生的人，会把算牌和其他合法的方法结合起来，例如赌场的促销和输钱返还，或者看到粗心的庄家露出的暗牌。这些方法的价值可能远高于单纯的算牌。</p>
       <p><b>限制是实实在在的。</b>成功的算牌者迟早会被禁止入场或受到限制，所以在任何一家赌场都干不长，还要不停地奔波，开销也要从赢的钱里出。即使是高手，也可能连续几个月输钱，“入门教程”页的 1σ 和 2σ 表格说明了这一点。对大多数尝试的人来说，算牌充其量是一份不多的副业收入。</p>
+    </details>
+    <details class="story">
+      <summary>一手牌打到一半时切牌出现了，会怎样？</summary>
+      <p>这一手照常打完。切牌只表示这是这一靴的最后一轮：庄家把它放到一边，继续从它后面的牌里发牌，这一轮需要多少就发多少，包括每一次要牌、加倍、分牌以及庄家自己的牌。赌注照常结算。然后庄家才洗牌；由一位玩家切牌，庄家把最上面一张牌不亮出就弃掉（烧牌），之后才为新牌靴下注。切牌后面的那些牌，就是为了保证一轮总能打完。六副或八副牌时把它们用完的情况非常少见；那时庄家会把弃牌洗好，把这一手发完。本训练器按同样的顺序进行，只是不烧牌。</p>
+      <p><b>少拿一张牌，能多换来一轮吗？</b>牌靴是在牌的某个位置结束，而不是打满多少轮后结束，所以留在牌靴里的每一张牌都会让洗牌晚一张牌到来。与庄家单挑时一轮大约用 5.3 张牌，所以省下一张牌大约多出五分之一轮。在热牌靴里这一轮是值得要的，这似乎意味着在非常接近的选择上应该停牌。一次 4000 万轮的模拟（Hi-Lo 加指数打法，注额跨度 1–8，默认规则，与庄家单挑）给出了这个效应的大小，以最小注计：</p>
+      <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>下注时的真数</th><th>占轮数的比例</th><th>一轮的价值</th><th>留在牌靴里的一张牌的价值</th></tr>
+      <tr><td>低于 +2</td><td>85.1%</td><td>−0.007</td><td>−0.001</td></tr>
+      <tr><td>+2</td><td>6.5%</td><td>+0.02</td><td>+0.004</td></tr>
+      <tr><td>+3</td><td>3.7%</td><td>+0.07</td><td>+0.013</td></tr>
+      <tr><td>+4</td><td>2.1%</td><td>+0.20</td><td>+0.038</td></tr>
+      <tr><td>+5 或以上</td><td>2.6%</td><td>+0.31</td><td>+0.059</td></tr>
+      </table></div>
+      <p><b>它几乎从不改变打法。</b>真数在 +5 或以上时，一张牌大约值 0.06 个最小注，是桌上 8 个单位赌注的 0.7%。存在这种选择的是那些僵牌，即硬 12 及以上、而算牌者仍然要牌的牌；在热牌靴里大约每五轮出现一次。在这样的牌上改为停牌，通常要付出 0.8 个最小注，是这张牌价值的十倍以上。要牌虽然正确、但优势小于这张牌价值的情况，只占这些牌的 0.8%（真数 +5 或以上时为 1.8%），大约每 80 靴才有一手。即使玩家能认出每一手这样的牌，每靴也只多赚 0.0002 个最小注，而算牌本身每靴赚 0.44。况且在牌桌上根本认不出来：找出它们需要根据牌靴里剩下的每一张牌算出精确的期望值。</p>
+      <p><b>实际做法。</b>按指数打法来打。在热牌靴里，当真数正好落在某个指数上时，倾向于停牌是合理的，也没有代价。在冷牌靴里方向相反，因为多拿一张牌会让洗牌稍早到来，效应同样微小。满桌时一轮要用二十张以上的牌，所以一张牌的作用大约只有四分之一；最后这个数字是估计值，没有经过模拟。</p>
     </details>
     <details class="story">
       <summary>训练器的发牌速度和真实赌场一样吗？</summary>
@@ -1634,13 +1649,20 @@ function handOptions(h) {
 function recommend(h) {
   const opts = handOptions(h);
   const choices = basicChoices(h.cards, dealer[0], opts), basic = choices[0];
-  if (S.deviations && hasHiLo()) {
+  if (hasHiLo()) {
     const tc = trueCount();
     const dev = deviation(h.cards, dealer[0], tc, S, opts);
-    if (dev && dev !== basic) return { action: dev, basic, tc, index: true, accepted: [dev] };
+    if (dev && dev !== basic) return S.deviations ? { action: dev, basic, tc, index: true, accepted: [dev] } : { action: basic, basic, tc, alt: dev, accepted: choices.concat(dev) };
   }
   return { action: basic, basic, accepted: choices };
 }
+// With index-play grading switched off the chart is what is graded, but a Hi-Lo counter who makes the
+// index play has made the better play and is not marked wrong: `alt` carries it, and choosing it is
+// graded as the index play it is.
+function gradedAs(rec, a) {
+  return rec.alt && a === rec.alt ? { action: rec.alt, basic: rec.basic, tc: rec.tc, index: true, accepted: [rec.alt] } : rec;
+}
+const altNote = rec => (rec.alt ? `\n真数 ${fmtTc(rec.tc)} 下的 Hi-Lo 指数打法是${ACTION_NAME[rec.alt]}，选它同样算对。设置里没有开启指数打法评分，所以这里按基本策略表评分。` : '');
 
 function startHand() {
   bet = Math.max(1, Math.floor(+$('bet').value || S.minBet));
@@ -1688,7 +1710,7 @@ function act(a) {
   const h = hands[active];
   const opts = handOptions(h);
   if ((a === 'H' && !opts.canHit) || (a === 'D' && !opts.canDouble) || (a === 'P' && !opts.canSplit) || (a === 'R' && !opts.canSurrender)) return;
-  const rec = recommend(h);
+  const rec = gradedAs(recommend(h), a);
   stats.decisions++;
   const ok = rec.accepted.includes(a);
   if (ok) stats.correct++;
@@ -1696,6 +1718,7 @@ function act(a) {
   let text = ok ? `✓ ${ACTION_NAME[a]}符合${rec.index ? '指数偏离打法' : '基本策略'}（${ctx}）${a === rec.action ? '' : '，与' + ACTION_NAME[rec.action] + '并列'}。`
                 : `✗ 你选了${ACTION_NAME[a]}；正确打法是${ACTION_NAME[rec.action]}（${ctx}）。`;
   if (rec.index) text += `\n真数 ${fmtTc(rec.tc)} 下的指数打法（单纯基本策略：${ACTION_NAME[rec.basic]}）。`;
+  text += altNote(rec);
   if (S.evMode !== 'off') {
     const { evs, approx } = analyzeHand(h);
     lastAnalysis = { evs, approx, chosen: a, ctx };
@@ -2823,9 +2846,9 @@ function tApply(s, hi, a) {
 function tGrade(s, h, a, opts) {
   const up = T.dealer[0], choices = basicChoices(h.cards, up, opts), basic = choices[0];
   let rec = { action: basic, basic, accepted: choices };
-  if (S.deviations && hasHiLo()) {
+  if (hasHiLo()) {
     const tc = tTrueCount(), dev = deviation(h.cards, up, tc, S, opts);
-    if (dev && dev !== basic) rec = { action: dev, basic, tc, index: true, accepted: [dev] };
+    if (dev && dev !== basic) rec = gradedAs(S.deviations ? { action: dev, basic, tc, index: true, accepted: [dev] } : { action: basic, basic, tc, alt: dev, accepted: choices.concat(dev) }, a);
   }
   tStats.decisions++;
   const ok = rec.accepted.includes(a);
@@ -2834,6 +2857,7 @@ function tGrade(s, h, a, opts) {
   let text = ok ? `✓ ${ACTION_NAME[a]}符合${rec.index ? '指数偏离打法' : '基本策略'}（${ctx}）${a === rec.action ? '' : '，与' + ACTION_NAME[rec.action] + '并列'}。`
                 : `✗ 你选了${ACTION_NAME[a]}；正确打法是${ACTION_NAME[rec.action]}（${ctx}）。`;
   if (rec.index) text += `\n真数 ${fmtTc(rec.tc)} 下的指数打法（单纯基本策略：${ACTION_NAME[rec.basic]}）。`;
+  text += altNote(rec);
   if (S.evMode !== 'off') {
     const { evs, approx } = evaluateHand(h.cards, up, opts, tUnseenCounts());
     T.lastAnalysis = { evs, approx, chosen: a, ctx };

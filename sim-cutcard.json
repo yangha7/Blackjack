@@ -1,0 +1,70 @@
+{
+ "rounds": 40000000,
+ "shoes": 916769,
+ "bins": [
+  {
+   "tc": "TC < +2",
+   "share": 85.11,
+   "roundWorth": -0.0069,
+   "roundWorthSe": 0.0002,
+   "cardsPerRound": 5.448,
+   "cardWorth": -0.0013,
+   "stiffHits": 0,
+   "medianCost": 0,
+   "standingPaysPct": 0,
+   "gainPer100Rounds": 0
+  },
+  {
+   "tc": "+2",
+   "share": 6.51,
+   "roundWorth": 0.0227,
+   "roundWorthSe": 0.0014,
+   "cardsPerRound": 5.289,
+   "cardWorth": 0.0043,
+   "stiffHits": 671754,
+   "medianCost": 0.2207,
+   "standingPaysPct": 0.461,
+   "gainPer100Rounds": 0.00025
+  },
+  {
+   "tc": "+3",
+   "share": 3.72,
+   "roundWorth": 0.0699,
+   "roundWorthSe": 0.0037,
+   "cardsPerRound": 5.228,
+   "cardWorth": 0.0134,
+   "stiffHits": 340885,
+   "medianCost": 0.449,
+   "standingPaysPct": 0.768,
+   "gainPer100Rounds": 0.00115
+  },
+  {
+   "tc": "+4",
+   "share": 2.1,
+   "roundWorth": 0.1958,
+   "roundWorthSe": 0.0098,
+   "cardsPerRound": 5.195,
+   "cardWorth": 0.0377,
+   "stiffHits": 176820,
+   "medianCost": 0.8963,
+   "standingPaysPct": 0.942,
+   "gainPer100Rounds": 0.00372
+  },
+  {
+   "tc": "+5 or more",
+   "share": 2.56,
+   "roundWorth": 0.3052,
+   "roundWorthSe": 0.009,
+   "cardsPerRound": 5.166,
+   "cardWorth": 0.0591,
+   "stiffHits": 206471,
+   "medianCost": 0.8064,
+   "standingPaysPct": 1.836,
+   "gainPer100Rounds": 0.01051
+  }
+ ],
+ "hotStiffHits": 1395930,
+ "standingPays": 11173,
+ "gainPerShoe": 0.000177,
+ "profitPerShoe": 0.4407
+}

@@ -246,7 +246,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.39 · 2026-12-10</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.41 · 2026-12-11</span>
 </header>
 <main>
 
@@ -931,6 +931,21 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <p><b>Better games and wider spreads.</b> Deeper penetration, fewer decks, surrender and a fast dealer all raise the rate, and professionals look for such tables and travel to them. A spread wider than 1–8, or a second hand at high counts, earns more, at the price of being noticed sooner.</p>
       <p><b>Other edges.</b> Many who play for a living combine counting with other legal methods, such as casino promotions and loss rebates, or reading the hole card of a careless dealer. These can be worth much more than counting alone.</p>
       <p><b>The limits are real.</b> A successful counter is eventually barred or restricted, so a career at any one casino is short and involves constant travel, and expenses come out of the winnings. Even a skilled player can lose for months, as the table of 1σ and 2σ on the Tutorial tab shows. For most people who try it, counting is at best a modest side income.</p>
+    </details>
+    <details class="story">
+      <summary>What happens when the cut card comes out in the middle of a hand?</summary>
+      <p>The hand goes on. The cut card only marks the last round of the shoe: the dealer sets it aside and keeps dealing from the cards behind it for as long as the round needs, through every hit, double and split and the dealer's own hand. The bets are settled as usual. Only then does the dealer shuffle; a player cuts, the dealer discards the top card unseen (burns it), and the bets for the new shoe are placed after that. The cards behind the cut card are there so that a round can always be finished. Running out of them is very rare with six or eight decks; the dealer would shuffle the discards and complete the hand. The trainer follows the same order, without the burn card.</p>
+      <p><b>Does a card you do not take buy another round?</b> The shoe ends at a position in the cards, not after a number of rounds, so every card left in the shoe moves the shuffle one card later. Alone with the dealer a round uses about 5.3 cards, so one card saved adds about a fifth of a round. In a hot shoe that round is worth having, which suggests standing on a very close call. A simulation of 40 million rounds (Hi-Lo with index plays, spread 1–8, default rules, alone with the dealer) gives the size of the effect, in minimum bets:</p>
+      <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>True count at the bet</th><th>Share of rounds</th><th>One round is worth</th><th>One card left in the shoe is worth</th></tr>
+      <tr><td>Below +2</td><td>85.1%</td><td>−0.007</td><td>−0.001</td></tr>
+      <tr><td>+2</td><td>6.5%</td><td>+0.02</td><td>+0.004</td></tr>
+      <tr><td>+3</td><td>3.7%</td><td>+0.07</td><td>+0.013</td></tr>
+      <tr><td>+4</td><td>2.1%</td><td>+0.20</td><td>+0.038</td></tr>
+      <tr><td>+5 or more</td><td>2.6%</td><td>+0.31</td><td>+0.059</td></tr>
+      </table></div>
+      <p><b>It almost never changes a play.</b> At a true count of +5 or more a card is worth about 0.06 of a minimum bet, which is 0.7% of the 8-unit bet on the table. The hands where the choice exists are the stiff ones, hard 12 and above, that the counter still hits; they come up about once in five rounds in a hot shoe. Standing on one instead typically costs 0.8 of a minimum bet, more than ten times what the card is worth. Hitting was right by less than the worth of the card in only 0.8% of those hands (1.8% at +5 or more), about one hand in every 80 shoes. A player who recognised every one of them would gain 0.0002 minimum bets per shoe, against the 0.44 per shoe that counting earns. They cannot be recognised at the table in any case: finding them took the exact expected value from every card left in the shoe.</p>
+      <p><b>In practice.</b> Follow the index plays. When the true count sits exactly on an index number in a hot shoe, leaning towards standing is sound and costs nothing. In a cold shoe the sign reverses, since a card taken brings the shuffle slightly sooner, and the effect is just as small. At a full table a round uses twenty or more cards, so one card matters about a quarter as much; that last figure is an estimate and was not simulated.</p>
     </details>
     <details class="story">
       <summary>Is the trainer's dealing speed like a real casino?</summary>
@@ -1634,13 +1649,20 @@ function handOptions(h) {
 function recommend(h) {
   const opts = handOptions(h);
   const choices = basicChoices(h.cards, dealer[0], opts), basic = choices[0];
-  if (S.deviations && hasHiLo()) {
+  if (hasHiLo()) {
     const tc = trueCount();
     const dev = deviation(h.cards, dealer[0], tc, S, opts);
-    if (dev && dev !== basic) return { action: dev, basic, tc, index: true, accepted: [dev] };
+    if (dev && dev !== basic) return S.deviations ? { action: dev, basic, tc, index: true, accepted: [dev] } : { action: basic, basic, tc, alt: dev, accepted: choices.concat(dev) };
   }
   return { action: basic, basic, accepted: choices };
 }
+// With index-play grading switched off the chart is what is graded, but a Hi-Lo counter who makes the
+// index play has made the better play and is not marked wrong: `alt` carries it, and choosing it is
+// graded as the index play it is.
+function gradedAs(rec, a) {
+  return rec.alt && a === rec.alt ? { action: rec.alt, basic: rec.basic, tc: rec.tc, index: true, accepted: [rec.alt] } : rec;
+}
+const altNote = rec => (rec.alt ? `\nThe Hi-Lo index play at true count ${fmtTc(rec.tc)} is ${ACTION_NAME[rec.alt]}, which would also have been accepted. Index-play grading is off in Settings, so the chart is what is graded.` : '');
 
 function startHand() {
   bet = Math.max(1, Math.floor(+$('bet').value || S.minBet));
@@ -1688,7 +1710,7 @@ function act(a) {
   const h = hands[active];
   const opts = handOptions(h);
   if ((a === 'H' && !opts.canHit) || (a === 'D' && !opts.canDouble) || (a === 'P' && !opts.canSplit) || (a === 'R' && !opts.canSurrender)) return;
-  const rec = recommend(h);
+  const rec = gradedAs(recommend(h), a);
   stats.decisions++;
   const ok = rec.accepted.includes(a);
   if (ok) stats.correct++;
@@ -1696,6 +1718,7 @@ function act(a) {
   let text = ok ? `✓ ${ACTION_NAME[a]} is correct ${rec.index ? 'index play' : 'basic strategy'} (${ctx})${a === rec.action ? '' : ', tied with ' + ACTION_NAME[rec.action]}.`
                 : `✗ You chose ${ACTION_NAME[a]}; correct play is ${ACTION_NAME[rec.action]} (${ctx}).`;
   if (rec.index) text += `\nIndex play at true count ${fmtTc(rec.tc)} (basic strategy alone: ${ACTION_NAME[rec.basic]}).`;
+  text += altNote(rec);
   if (S.evMode !== 'off') {
     const { evs, approx } = analyzeHand(h);
     lastAnalysis = { evs, approx, chosen: a, ctx };
@@ -2823,9 +2846,9 @@ function tApply(s, hi, a) {
 function tGrade(s, h, a, opts) {
   const up = T.dealer[0], choices = basicChoices(h.cards, up, opts), basic = choices[0];
   let rec = { action: basic, basic, accepted: choices };
-  if (S.deviations && hasHiLo()) {
+  if (hasHiLo()) {
     const tc = tTrueCount(), dev = deviation(h.cards, up, tc, S, opts);
-    if (dev && dev !== basic) rec = { action: dev, basic, tc, index: true, accepted: [dev] };
+    if (dev && dev !== basic) rec = gradedAs(S.deviations ? { action: dev, basic, tc, index: true, accepted: [dev] } : { action: basic, basic, tc, alt: dev, accepted: choices.concat(dev) }, a);
   }
   tStats.decisions++;
   const ok = rec.accepted.includes(a);
@@ -2834,6 +2857,7 @@ function tGrade(s, h, a, opts) {
   let text = ok ? `✓ ${ACTION_NAME[a]} is correct ${rec.index ? 'index play' : 'basic strategy'} (${ctx})${a === rec.action ? '' : ', tied with ' + ACTION_NAME[rec.action]}.`
                 : `✗ You chose ${ACTION_NAME[a]}; correct play is ${ACTION_NAME[rec.action]} (${ctx}).`;
   if (rec.index) text += `\nIndex play at true count ${fmtTc(rec.tc)} (basic strategy alone: ${ACTION_NAME[rec.basic]}).`;
+  text += altNote(rec);
   if (S.evMode !== 'off') {
     const { evs, approx } = evaluateHand(h.cards, up, opts, tUnseenCounts());
     T.lastAnalysis = { evs, approx, chosen: a, ctx };
