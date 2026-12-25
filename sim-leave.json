@@ -1,0 +1,301 @@
+{
+ "roundsPerPolicy": 100000000,
+ "byTrueCount": [
+  {
+   "tc": -12,
+   "sharePct": 0.0562,
+   "edgePct": -7.338,
+   "sePct": 0.507
+  },
+  {
+   "tc": -11,
+   "sharePct": 0.0397,
+   "edgePct": -7.134,
+   "sePct": 0.595
+  },
+  {
+   "tc": -10,
+   "sharePct": 0.1159,
+   "edgePct": -6.188,
+   "sePct": 0.348
+  },
+  {
+   "tc": -9,
+   "sharePct": 0.1511,
+   "edgePct": -5.411,
+   "sePct": 0.304
+  },
+  {
+   "tc": -8,
+   "sharePct": 0.3902,
+   "edgePct": -4.785,
+   "sePct": 0.188
+  },
+  {
+   "tc": -7,
+   "sharePct": 0.5303,
+   "edgePct": -3.871,
+   "sePct": 0.129
+  },
+  {
+   "tc": -6,
+   "sharePct": 1.2514,
+   "edgePct": -3.084,
+   "sePct": 0.068
+  },
+  {
+   "tc": -5,
+   "sharePct": 1.7652,
+   "edgePct": -2.795,
+   "sePct": 0.047
+  },
+  {
+   "tc": -4,
+   "sharePct": 3.9113,
+   "edgePct": -2.27,
+   "sePct": 0.028
+  },
+  {
+   "tc": -3,
+   "sharePct": 5.8043,
+   "edgePct": -1.771,
+   "sePct": 0.02
+  },
+  {
+   "tc": -2,
+   "sharePct": 12.5631,
+   "edgePct": -1.135,
+   "sePct": 0.012
+  },
+  {
+   "tc": -1,
+   "sharePct": 20.0074,
+   "edgePct": -0.633,
+   "sePct": 0.009
+  },
+  {
+   "tc": 0,
+   "sharePct": 25.6846,
+   "edgePct": -0.138,
+   "sePct": 0.007
+  },
+  {
+   "tc": 1,
+   "sharePct": 11.3957,
+   "edgePct": 0.459,
+   "sePct": 0.011
+  },
+  {
+   "tc": 2,
+   "sharePct": 7.5074,
+   "edgePct": 0.995,
+   "sePct": 0.014
+  },
+  {
+   "tc": 3,
+   "sharePct": 3.5637,
+   "edgePct": 1.561,
+   "sePct": 0.02
+  },
+  {
+   "tc": 4,
+   "sharePct": 2.4931,
+   "edgePct": 2.233,
+   "sePct": 0.024
+  },
+  {
+   "tc": 5,
+   "sharePct": 1.1284,
+   "edgePct": 2.9,
+   "sePct": 0.035
+  },
+  {
+   "tc": 6,
+   "sharePct": 0.8134,
+   "edgePct": 3.634,
+   "sePct": 0.042
+  },
+  {
+   "tc": 7,
+   "sharePct": 0.3426,
+   "edgePct": 4.122,
+   "sePct": 0.065
+  },
+  {
+   "tc": 8,
+   "sharePct": 0.2543,
+   "edgePct": 4.989,
+   "sePct": 0.075
+  },
+  {
+   "tc": 9,
+   "sharePct": 0.0967,
+   "edgePct": 5.615,
+   "sePct": 0.12
+  },
+  {
+   "tc": 10,
+   "sharePct": 0.0749,
+   "edgePct": 6.361,
+   "sePct": 0.136
+  },
+  {
+   "tc": 11,
+   "sharePct": 0.025,
+   "edgePct": 7.901,
+   "sePct": 0.234
+  },
+  {
+   "tc": 12,
+   "sharePct": 0.0343,
+   "edgePct": 6.882,
+   "sePct": 0.198
+  }
+ ],
+ "policies": [
+  {
+   "leaveAt": null,
+   "shoes": 2291671,
+   "leftEarlyPct": 0,
+   "roundsPerShoe": 43.64,
+   "flat": -0.3022,
+   "flatGain": 0,
+   "flatGainSe": 0,
+   "flatRaw": -0.3053,
+   "flatRawSe": 0.0114,
+   "spread": 1.0558,
+   "spreadGain": 0,
+   "spreadGainSe": 0,
+   "spreadRaw": 1.0521,
+   "spreadRawSe": 0.0255,
+   "avgBet": 1.55,
+   "spreadPer100WithShuffleTime": 0.9099
+  },
+  {
+   "leaveAt": -7,
+   "shoes": 2321882,
+   "leftEarlyPct": 10.05,
+   "roundsPerShoe": 43.07,
+   "flat": -0.2465,
+   "flatGain": 0.0557,
+   "flatGainSe": 0.0011,
+   "flatRaw": -0.2487,
+   "flatRawSe": 0.0114,
+   "spread": 1.1298,
+   "spreadGain": 0.0739,
+   "spreadGainSe": 0.0011,
+   "spreadRaw": 1.1283,
+   "spreadRawSe": 0.0257,
+   "avgBet": 1.558,
+   "spreadPer100WithShuffleTime": 0.9718
+  },
+  {
+   "leaveAt": -6,
+   "shoes": 2352337,
+   "leftEarlyPct": 16.69,
+   "roundsPerShoe": 42.51,
+   "flat": -0.2108,
+   "flatGain": 0.0913,
+   "flatGainSe": 0.0013,
+   "flatRaw": -0.2127,
+   "flatRawSe": 0.0114,
+   "spread": 1.1834,
+   "spreadGain": 0.1276,
+   "spreadGainSe": 0.0013,
+   "spreadRaw": 1.183,
+   "spreadRawSe": 0.0258,
+   "avgBet": 1.565,
+   "spreadPer100WithShuffleTime": 1.0161
+  },
+  {
+   "leaveAt": -5,
+   "shoes": 2398690,
+   "leftEarlyPct": 22.8,
+   "roundsPerShoe": 41.69,
+   "flat": -0.1669,
+   "flatGain": 0.1353,
+   "flatGainSe": 0.0016,
+   "flatRaw": -0.1661,
+   "flatRawSe": 0.0114,
+   "spread": 1.2541,
+   "spreadGain": 0.1983,
+   "spreadGainSe": 0.0016,
+   "spreadRaw": 1.258,
+   "spreadRawSe": 0.026,
+   "avgBet": 1.576,
+   "spreadPer100WithShuffleTime": 1.0738
+  },
+  {
+   "leaveAt": -4,
+   "shoes": 2505453,
+   "leftEarlyPct": 34.28,
+   "roundsPerShoe": 39.91,
+   "flat": -0.0886,
+   "flatGain": 0.2136,
+   "flatGainSe": 0.0019,
+   "flatRaw": -0.0885,
+   "flatRawSe": 0.0114,
+   "spread": 1.3904,
+   "spreadGain": 0.3346,
+   "spreadGainSe": 0.002,
+   "spreadRaw": 1.4003,
+   "spreadRawSe": 0.0264,
+   "avgBet": 1.599,
+   "spreadPer100WithShuffleTime": 1.183
+  },
+  {
+   "leaveAt": -3,
+   "shoes": 2688681,
+   "leftEarlyPct": 45.01,
+   "roundsPerShoe": 37.19,
+   "flat": 0.0061,
+   "flatGain": 0.3083,
+   "flatGainSe": 0.0022,
+   "flatRaw": 0.0045,
+   "flatRawSe": 0.0114,
+   "spread": 1.5746,
+   "spreadGain": 0.5188,
+   "spreadGainSe": 0.0025,
+   "spreadRaw": 1.5735,
+   "spreadRawSe": 0.0271,
+   "avgBet": 1.635,
+   "spreadPer100WithShuffleTime": 1.3252
+  },
+  {
+   "leaveAt": -2,
+   "shoes": 3171474,
+   "leftEarlyPct": 61.77,
+   "roundsPerShoe": 31.53,
+   "flat": 0.1495,
+   "flatGain": 0.4516,
+   "flatGainSe": 0.0027,
+   "flatRaw": 0.1505,
+   "flatRawSe": 0.0113,
+   "spread": 1.898,
+   "spreadGain": 0.8422,
+   "spreadGainSe": 0.0035,
+   "spreadRaw": 1.8954,
+   "spreadRawSe": 0.0283,
+   "avgBet": 1.706,
+   "spreadPer100WithShuffleTime": 1.5532
+  },
+  {
+   "leaveAt": -1,
+   "shoes": 4477644,
+   "leftEarlyPct": 77.62,
+   "roundsPerShoe": 22.33,
+   "flat": 0.3069,
+   "flatGain": 0.6091,
+   "flatGainSe": 0.0034,
+   "flatRaw": 0.3138,
+   "flatRawSe": 0.0113,
+   "spread": 2.3139,
+   "spreadGain": 1.258,
+   "spreadGainSe": 0.0052,
+   "spreadRaw": 2.3095,
+   "spreadRawSe": 0.03,
+   "avgBet": 1.809,
+   "spreadPer100WithShuffleTime": 1.7617
+  }
+ ]
+}
