@@ -250,7 +250,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.44 · 2026-12-25</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.45 · 2026-12-25</span>
 </header>
 <main>
 
@@ -959,6 +959,20 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <p class="small">The edge shown on the Play tab now deals your two cards and the dealer's up card without putting them back before it values the hand. That removes about two thirds of this shortfall and agrees with a fully exact calculation to within 0.003%, at a few thousandths of a second per update where the exact one needs about 15 seconds.</p>
     </details>
     <details class="story">
+      <summary>The count is less exact with fewer cards. Why are one or two decks better for the counter?</summary>
+      <p>Two things grow as the cards run out. The count's error grows: in a six-deck shoe the typical miss of Hi-Lo rises from 0.16% in the first third to 0.64% in the last. But the edge itself also swings further, and by more, because each card that leaves changes the mix of the remaining cards more when few remain. A counter earns from the swings and not from the average, so what matters is how often the cards become clearly favourable. The error only blurs that a little.</p>
+      <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>Decks</th><th>Edge off the top, default rules</th><th>Typical true count when half the cards are dealt</th></tr>
+      <tr><td>1</td><td>+0.17%</td><td>±6.4</td></tr>
+      <tr><td>2</td><td>−0.18%</td><td>±4.5</td></tr>
+      <tr><td>6</td><td>−0.39%</td><td>±2.6</td></tr>
+      </table></div>
+      <p><b>The count swings about two and a half times as far.</b> Halfway through the cards the true count is typically 6.4 points from zero in a single deck against 2.6 in six decks. Counts of +3 and more, which are occasional in a shoe, come up constantly in one deck, and they arrive after a round or two, not after a deck of dealing.</p>
+      <p><b>The starting point is better too.</b> Under the same rules one deck is about half a percent better for the player than six before any card is counted. The cards in your own hand are a larger share of the deck, which makes blackjacks slightly more frequent and doubling stronger.</p>
+      <p><b>Why the casino still offers them.</b> Single- and double-deck games usually come with worse rules, above all blackjack paying 6:5, with fewer cards dealt before the shuffle and with little patience for a bet spread. The 6:5 payout alone costs the player about 1.4%, more than the smaller deck gives.</p>
+      <p class="small">The edges are computed for a fresh deck or shoe with basic strategy for the exact cards and the default rules otherwise; the typical true count is the standard deviation of the Hi-Lo true count at that depth.</p>
+    </details>
+    <details class="story">
       <summary>Is it worth leaving the table when the shoe turns cold?</summary>
       <p>Yes, and the gain is real, though small if you wait for a very cold count. A round dealt at a true count of −7 loses about 3.9% of the bet and one at −8 about 4.8%, against 0.3% for an average round. Leaving replaces those rounds with rounds from a fresh shoe. A simulation of 100 million rounds for each rule (Hi-Lo with index plays, default rules, alone with the dealer, the true count as the trainer shows it) gives the result in minimum bets won per 100 rounds played:</p>
       <div class="chart-wrap"><table class="chart tut-table">
@@ -997,6 +1011,18 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <tr><td>Broke eventually</td><td>70%</td><td>73%</td></tr>
       </table></div>
       <p>The player has the edge and still goes broke most of the time, because 100 units is too little for bets of 8 or 16 units. The wider spread earns nearly twice as much per round, so it fails only a little more often in the end, but much sooner. The cure is a smaller unit: with 500 units the 1–8 spread goes broke about 16% of the time, and with 1,000 units about 3%.</p>
+      <p><b>The bankroll a spread needs.</b> Turned around, the same sums give the bankroll for a chosen spread. The Kelly-sized bankroll is the variance per round divided by the average win per round: about 550 minimum bets for the 1–8 spread and 640 for 1–16. At a minimum bet of 10, with the unit never changed:</p>
+      <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>Bankroll at a minimum bet of 10</th><th>Broke eventually, spread 1–8</th><th>Broke eventually, spread 1–16</th></tr>
+      <tr><td>1,000</td><td>70%</td><td>73%</td></tr>
+      <tr><td>3,000</td><td>34%</td><td>39%</td></tr>
+      <tr><td>5,000</td><td>16%</td><td>21%</td></tr>
+      <tr><td>10,000</td><td>3%</td><td>4%</td></tr>
+      <tr><td>15,000</td><td>0.4%</td><td>0.9%</td></tr>
+      <tr><td>Kelly-sized bankroll (13% broke)</td><td>5,500</td><td>6,400</td></tr>
+      <tr><td>Twice that, half Kelly (2% broke)</td><td>11,000</td><td>12,800</td></tr>
+      </table></div>
+      <p>There is no single best figure, since it depends on the risk you accept. The Kelly-sized bankroll is the least to bring, and twice that is what most players would want. With 1,000 the same rule gives a minimum bet of about 2 for the 1–8 spread and 1.5 for 1–16, or half of those at half Kelly.</p>
       <p><b>The bet should follow the bankroll.</b> The Kelly bet is a share of what you have now, so it grows after wins and shrinks after losses. The reason is the size of the bankroll and not the streak: a run of wins says nothing about the next hand. This is the opposite of raising the bet to win back a loss. In theory a player who always bets a fixed share can never lose everything; in practice the table minimum sets a floor, and when the Kelly bet falls below it the choice is a cheaper table or stopping. Players do not recompute on every hand. They resize the unit in steps, down when the bankroll has fallen by a quarter to a half, up when it has doubled.</p>
       <p class="small">On the Play and Table tabs the bet hint shows the Kelly bet and half of it for your current bankroll beside the 1–8 ramp, and Use Kelly enters it. It uses the edge a Hi-Lo counter can know from the true count under the current rules. The figures in the second table come from the formula, with the average win and standard deviation of the simulated spreads (+0.011 and 2.45 per round for 1–8, +0.020 and 3.53 for 1–16). Real play is lumpier, and a player is in effect broke once the bankroll cannot cover a double, so the true chances are probably a few points higher.</p>
     </details>
