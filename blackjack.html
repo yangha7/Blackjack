@@ -250,7 +250,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">Settings</button>
   </div>
   <a href="blackjack-zh.html" class="small" style="margin-left:auto">中文</a>
-  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.43 · 2026-12-25</span>
+  <span class="small" id="version" title="Bumped on every push, so a stale cached copy is easy to spot">v2.44 · 2026-12-25</span>
 </header>
 <main>
 
@@ -280,6 +280,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <span id="bet-mults"><button data-mult="1">Min</button><button data-mult="2">×2</button><button data-mult="4">×4</button><button data-mult="8">×8</button><button data-mult="16">×16</button></span>
       <span id="bet-chips" class="hidden"><button class="chip" data-chip="1" style="--chip:#f3f0ea;--chip-text:#1c1c1c">1</button> <button class="chip" data-chip="5" style="--chip:#c62f2a">5</button> <button class="chip" data-chip="25" style="--chip:#2e8b57">25</button> <button class="chip" data-chip="100" style="--chip:#222">100</button> <button class="chip" data-chip="500" style="--chip:#6a3d9a">500</button> <button id="bet-clear">Clear</button></span>
       <button id="bet-suggest">Use hint</button>
+      <button id="bet-kelly">Use Kelly</button>
       <span id="bet-hint" class="small"></span>
       <button id="leave">Leave table</button>
       <button class="primary" id="deal">Deal</button>
@@ -383,6 +384,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <label>Bet per spot <input type="number" id="t-bet" min="1" step="1"></label>
       <span><button data-mult="1">Min</button><button data-mult="2">×2</button><button data-mult="4">×4</button><button data-mult="8">×8</button><button data-mult="16">×16</button></span>
       <button id="t-bet-suggest">Use hint</button>
+      <button id="t-bet-kelly">Use Kelly</button>
       <span id="t-bet-hint" class="small"></span>
       <button id="t-quiz-now">Check my count</button>
       <button id="t-leave">Leave table</button>
@@ -972,6 +974,31 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <p><b>Leaving sooner pays much more.</b> At −3 or worse even a flat bet breaks even, and at −1 or worse the spread earns more than twice as much as it does when the player stays. This is the back-counting idea in reverse: the profit comes from the share of rounds played in good shoes, and walking away from bad ones raises that share as surely as betting more in good ones.</p>
       <p><b>A slow rise over a few shoes proves nothing either way.</b> With the 1–8 spread the result of 100 rounds swings by about ±25 minimum bets around an average of +1, so luck dominates any single session.</p>
       <p class="small">In the trainer a new shoe costs no time. In a casino it means a shuffle or a walk to another table. Charging each one the time of seven rounds, about two minutes, leaving still comes out ahead at every threshold in the table: 0.97 against 0.91 per 100 rounds of time at −7, and 1.76 at −1. A player who leaves every cold shoe is also easy to notice.</p>
+    </details>
+    <details class="story">
+      <summary>How big should the bet be for my bankroll?</summary>
+      <p>The count says when to bet more. How much more depends on the money behind you. With a bankroll of 1,000, a bet of 500 in a very hot shoe can end the session in one doubled hand, and even an edge of 6% still loses nearly half the hands.</p>
+      <p><b>What the casino allows.</b> The posted limits are wide: a table's maximum is typically 20 to 100 times its minimum or more. The practical limit is attention. In a shoe game a spread of about 1–8 to 1–12 is what a counter can usually keep up, and in single and double deck nearer 1–4. A jump from the minimum to a very large bet as the count rises is the pattern the pit watches for.</p>
+      <p><b>The Kelly rule.</b> Bet the fraction of your bankroll equal to your edge divided by the variance of a round, which is about 1.3 in blackjack once doubles and splits are counted. This bet makes the bankroll grow fastest in the long run. At twice the Kelly bet the growth falls to zero, and beyond that the bankroll shrinks even though the edge is yours. With the edges measured in the 100-million-round simulation of the story above:</p>
+      <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>True count, rounded down</th><th>Edge</th><th>Kelly bet</th><th>With a bankroll of 1,000</th></tr>
+      <tr><td>+2</td><td>1.0%</td><td>0.8% of the bankroll</td><td>8</td></tr>
+      <tr><td>+4</td><td>2.2%</td><td>1.7% of the bankroll</td><td>17</td></tr>
+      <tr><td>+6</td><td>3.6%</td><td>2.8% of the bankroll</td><td>28</td></tr>
+      <tr><td>+8</td><td>5.0%</td><td>3.8% of the bankroll</td><td>38</td></tr>
+      <tr><td>+10</td><td>6.4%</td><td>4.9% of the bankroll</td><td>49</td></tr>
+      </table></div>
+      <p>A rough rule is 0.4% of the bankroll for each point of true count. Even at +10, a count that comes up in fewer than one round in a thousand, the bet is about a twentieth of the bankroll. Most players bet half the Kelly amount: it keeps three quarters of the growth with much smaller swings, and it allows for an edge that is never known exactly.</p>
+      <p><b>Going broke with a fixed unit.</b> If the minimum bet stays the same whatever happens to the bankroll, the chance of losing all of it is about exp(−2 × average win per round × bankroll ÷ variance per round), with everything in minimum bets. A bankroll of 1,000 at a minimum bet of 10 is 100 units:</p>
+      <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>100 units, flawless Hi-Lo</th><th>Spread 1–8</th><th>Spread 1–16</th></tr>
+      <tr><td>Broke within 1,000 rounds</td><td>16%</td><td>31%</td></tr>
+      <tr><td>Broke within 10,000 rounds</td><td>55%</td><td>65%</td></tr>
+      <tr><td>Broke eventually</td><td>70%</td><td>73%</td></tr>
+      </table></div>
+      <p>The player has the edge and still goes broke most of the time, because 100 units is too little for bets of 8 or 16 units. The wider spread earns nearly twice as much per round, so it fails only a little more often in the end, but much sooner. The cure is a smaller unit: with 500 units the 1–8 spread goes broke about 16% of the time, and with 1,000 units about 3%.</p>
+      <p><b>The bet should follow the bankroll.</b> The Kelly bet is a share of what you have now, so it grows after wins and shrinks after losses. The reason is the size of the bankroll and not the streak: a run of wins says nothing about the next hand. This is the opposite of raising the bet to win back a loss. In theory a player who always bets a fixed share can never lose everything; in practice the table minimum sets a floor, and when the Kelly bet falls below it the choice is a cheaper table or stopping. Players do not recompute on every hand. They resize the unit in steps, down when the bankroll has fallen by a quarter to a half, up when it has doubled.</p>
+      <p class="small">On the Play and Table tabs the bet hint shows the Kelly bet and half of it for your current bankroll beside the 1–8 ramp, and Use Kelly enters it. It uses the edge a Hi-Lo counter can know from the true count under the current rules. The figures in the second table come from the formula, with the average win and standard deviation of the simulated spreads (+0.011 and 2.45 per round for 1–8, +0.020 and 3.53 for 1–16). Real play is lumpier, and a player is in effect broke once the bankroll cannot cover a double, so the true chances are probably a few points higher.</p>
     </details>
     <details class="story">
       <summary>What happens when the cut card comes out in the middle of a hand?</summary>
@@ -1959,9 +1986,22 @@ function aceFiveBet() {
   // Ace-Five: at +2 or more double the last bet, capped at 8 units; otherwise the minimum.
   return aceFiveCount >= 2 ? Math.min(8 * S.minBet, 2 * bet) : S.minBet;
 }
+// Kelly bet per spot for a Hi-Lo true count: bankroll × edge ÷ variance of a round, rounded down;
+// 0 when the count gives no edge. The edge is the one a counter can know, from the typical cards
+// at this true count under the current rules (within about 0.1% of the simulated edge by count up
+// to +6; capped at +10). Variance 1.3 for one spot, plus the covariance 0.48 with each further spot.
+function kellyBet(tc, bank, spots) {
+  const edge = makeAnalyzer(compositionForTc(Math.min(10, tc)), S).roundEV();
+  return edge > 0 ? Math.floor(bank * edge / (1.3 + 0.48 * ((spots || 1) - 1))) : 0;
+}
+function kellyHint(k, floor) {
+  if (k < 1) return ' · Kelly: no edge, the minimum at most';
+  if (k < floor) return ` · Kelly ${k}, below the table minimum`;
+  return ` · Kelly ${k} (half Kelly ${Math.max(1, Math.floor(k / 2))})`;
+}
 function betHint() {
   const parts = [];
-  if (hasHiLo()) parts.push(`Hi-Lo TC ${fmtTc(trueCount())} → bet ${suggestedBet()}`);
+  if (hasHiLo()) parts.push(`Hi-Lo TC ${fmtTc(trueCount())} → bet ${suggestedBet()}` + kellyHint(kellyBet(trueCount(), bankroll, 1), S.minBet));
   if (hasAceFive()) parts.push(`Ace-Five ${aceFiveCount >= 0 ? '+' : ''}${aceFiveCount} → bet ${aceFiveBet()}`);
   return parts.join('  ·  ');
 }
@@ -2054,6 +2094,7 @@ function render() {
   $('next-row').classList.toggle('hidden', phase !== 'done');
   $('bet-hint').textContent = S.hints && (phase === 'bet' || phase === 'done') ? betHint() : '';
   $('bet-suggest').classList.toggle('hidden', !(S.hints && countingOn()));
+  $('bet-kelly').classList.toggle('hidden', !(S.hints && countingOn() && hasHiLo()));
   $('bet-mults').classList.toggle('hidden', S.betStyle === 'chips');
   $('bet-chips').classList.toggle('hidden', S.betStyle !== 'chips');
 
@@ -2166,6 +2207,7 @@ $('next-hand').onclick = () => { phase = 'bet'; $('bet').value = bet; $('deal').
 // Bets are in units of the minimum bet, like the hints and the ramps, so the buttons are multipliers, not chips.
 document.querySelectorAll('#bet-row [data-mult]').forEach(b => b.onclick = () => { $('bet').value = S.minBet * +b.dataset.mult; });
 $('bet-suggest').onclick = () => { $('bet').value = hasHiLo() ? suggestedBet() : aceFiveBet(); };
+$('bet-kelly').onclick = () => { $('bet').value = Math.max(S.minBet, kellyBet(trueCount(), bankroll, 1)); };
 document.querySelectorAll('#bet-row [data-chip]').forEach(b => b.onclick = () => { $('bet').value = (+$('bet').value || 0) + +b.dataset.chip; });
 $('bet-clear').onclick = () => { $('bet').value = 0; };
 document.querySelectorAll('#action-row button').forEach(b => b.onclick = () => act(b.dataset.act));
@@ -3133,6 +3175,7 @@ function tBetHint() {
   if (!countingOn()) return '';
   const mine = tMine(), n = mine.length, tc = tTrueCount();
   let text = hasHiLo() ? `Hi-Lo TC ${fmtTc(tc)} → bet ${tSuggestedBet()} per spot` : `Ace-Five ${T.af >= 0 ? '+' : ''}${T.af} → bet ${tSuggestedBet()} per spot`;
+  if (hasHiLo()) text += kellyHint(kellyBet(tc, tBank, Math.max(1, n)), tMinBet(n));
   if (hasHiLo() && n) {
     const free = [mine[0] - 1, mine[n - 1] + 1].some(i => TS.seats[i] === 'empty');
     if (tc >= 2 && n < MAX_SPOTS && free) text += ' · the shoe is hot and a seat next to you is free: a good time for another spot';
@@ -3275,6 +3318,7 @@ function tRender() {
   if (!S.hints) $('t-bet-hint').textContent = '';
   else if (editable) $('t-bet-hint').textContent = tBetHint();   // during a round the hint keeps what it said at the bet
   $('t-bet-suggest').classList.toggle('hidden', !(S.hints && countingOn()));
+  $('t-bet-kelly').classList.toggle('hidden', !(S.hints && countingOn() && hasHiLo()));
   $('t-shuffle').disabled = !editable;
   const o = T.phase === 'play' ? tOptions(T.activeSpot, T.active) : null;
   document.querySelectorAll('#t-action-row button').forEach(b => { b.disabled = !o || !tAllowed(o, b.dataset.act); });
@@ -3307,6 +3351,7 @@ function tRenderAnalysis() {
 $('t-deal').onclick = tDealRound;
 document.querySelectorAll('#t-bet-row [data-mult]').forEach(b => b.onclick = () => { $('t-bet').value = S.minBet * +b.dataset.mult; });
 $('t-bet-suggest').onclick = () => { $('t-bet').value = tSuggestedBet(); };
+$('t-bet-kelly').onclick = () => { const n = tMine().length; $('t-bet').value = Math.max(tMinBet(n), kellyBet(tTrueCount(), tBank, Math.max(1, n))); };
 document.querySelectorAll('#t-action-row button').forEach(b => b.onclick = () => { if (T.phase === 'play') tInput(b.dataset.act); });
 document.querySelectorAll('#t-insurance-row button').forEach(b => b.onclick = () => { if (T.phase === 'insurance') tInput(b.dataset.ins === '1'); });
 $('t-tray').onclick = () => { T.peek = !T.peek; tRenderTray(); };
