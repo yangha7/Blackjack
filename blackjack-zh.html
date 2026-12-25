@@ -230,6 +230,10 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
 .shoe-head span { color: var(--muted); }
 .shoe-chart svg { display: block; width: 100%; }
 .shoe-chart text { font-size: 10px; fill: var(--muted); }
+.edge-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0 16px; }
+.edge-grid > div { grid-column: span 2; }
+.edge-grid > div:nth-child(-n+2) { grid-column: span 3; }
+@media (max-width: 640px) { .edge-grid > div, .edge-grid > div:nth-child(-n+2) { grid-column: span 6; } }
 .shoe-tip { position: absolute; pointer-events: none; background: var(--text); color: var(--bg); font-size: 12px; padding: 3px 7px; border-radius: 4px; white-space: nowrap; transform: translate(-50%, -130%); }
 </style>
 </head>
@@ -246,7 +250,7 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
     <button data-tab="settings">设置</button>
   </div>
   <a href="blackjack.html" class="small" style="margin-left:auto">English</a>
-  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.41 · 2026-12-11</span>
+  <span class="small" id="version" title="每次发布都会更新，便于识别浏览器缓存的旧版本">v2.42 · 2026-12-25</span>
 </header>
 <main>
 
@@ -931,6 +935,25 @@ select.tseat-head { background: var(--panel); color: var(--text); border: 1px so
       <p><b>更好的牌局和更大的注额跨度。</b>切牌更深、牌副数更少、可以投降、发牌快，都能提高收益；职业玩家会专门寻找这样的桌子，并为此奔波。比 1–8 更大的跨度，或者在计数高时加打第二手，赚得更多，代价是更早被注意到。</p>
       <p><b>其他优势。</b>许多以此为生的人，会把算牌和其他合法的方法结合起来，例如赌场的促销和输钱返还，或者看到粗心的庄家露出的暗牌。这些方法的价值可能远高于单纯的算牌。</p>
       <p><b>限制是实实在在的。</b>成功的算牌者迟早会被禁止入场或受到限制，所以在任何一家赌场都干不长，还要不停地奔波，开销也要从赢的钱里出。即使是高手，也可能连续几个月输钱，“入门教程”页的 1σ 和 2σ 表格说明了这一点。对大多数尝试的人来说，算牌充其量是一份不多的副业收入。</p>
+    </details>
+    <details class="story">
+      <summary>计数对真实优势的预测有多准？</summary>
+      <p>计数是一种概括。Hi-Lo 把十三种点数归成三组，所以真数相同的两个牌靴里可以是不同的牌，优势也不同。为了量出损失了多少信息，一台记忆完美的计算机在默认规则下与庄家单挑，打了一百万靴牌，共 4350 万轮。每一轮开始前，模拟都记录 Hi-Lo 真数、Ace-Five 计数，以及根据剩余的确切牌张算出的优势，也就是游戏页上显示的“估计玩家优势”。</p>
+      <div class="shoe-chart" id="edge-chart"></div>
+      <p class="small">每个小图都是根据确切牌张算出的优势与某种计数的对照。线是每个计数下的平均值，色带内大约是三分之二的轮次。前两个小图是整靴的情况；后三个是 Hi-Lo 在切牌之前所发牌的前、中、后三分之一段的情况。把指针移到小图上可以读数。</p>
+      <div class="chart-wrap"><table class="chart tut-table">
+      <tr><th>计数</th><th>与优势的相关系数</th><th>每一点对应的优势</th><th>典型偏差</th><th>牌靴前、中、后三分之一段的典型偏差</th></tr>
+      <tr><td>Hi-Lo 真数</td><td>0.95</td><td>+0.56%</td><td>0.44%</td><td>0.16%、0.34%、0.64%</td></tr>
+      <tr><td>Hi-Lo，剩余副数估到半副</td><td>0.95</td><td>+0.56%</td><td>0.45%</td><td>0.16%、0.34%、0.65%</td></tr>
+      <tr><td>Ace-Five 计数</td><td>0.50</td><td>+0.24%</td><td>1.21%</td><td>0.48%、1.00%、1.73%</td></tr>
+      </table></div>
+      <p class="small">典型偏差是优势围绕与该计数拟合得最好的直线的标准差。</p>
+      <p><b>Hi-Lo 是很好的概括。</b>优势沿着 −0.34% + 0.56% × 真数 这条直线变化，相关系数为 0.95。典型偏差 0.44%，不到真数的一点。</p>
+      <p><b>它在牌靴后段最不可靠。</b>从牌靴的前三分之一到后三分之一，偏差增大到四倍。剩下的牌少了，Hi-Lo 不追踪的东西分量就更重：它忽略的 7、8、9，以及 A 和 10 之间的区别。最高的计数也出现在后段，所以最大的注额恰恰下在计数最不精确的地方。这就是为什么在一靴牌快结束时，估计优势和计数有时会不一致。</p>
+      <p><b>它很少在不该下注时叫你下注。</b>真数在 +2 或以上时，按确切牌张算出的优势只有 0.4% 的轮次为负。误差在另一边：真数低于 +1 时，有 8.9% 的轮次优势为正；真数在 0 到 +1 之间时，大约每五轮就有一轮。这些是有利的轮次，而 Hi-Lo 算牌者只下了最小注。</p>
+      <p><b>用眼睛估计剩余副数几乎没有损失。</b>像玩家看弃牌盒那样，把剩余副数取到半副再去除，得到的相关系数和偏差与精确相除几乎一样。</p>
+      <p><b>Ace-Five 看到的少得多。</b>它与优势的相关系数是 0.50，在任何一个计数下，优势仍在大约 ±1.2% 的范围内变动。平均来说，Ace-Five 计数高确实表示牌靴较好，所以这个方法能赚一点，但单独一次读数说明不了多少。</p>
+      <p class="small"><b>这把尺子本身读数偏低。</b>按确切牌张算出的优势，是假设每张牌抽出后又放回去来计算的。与同样这些轮次的实际结果相比，它在牌靴的前三分之一低估优势 0.15%，中段低估 0.27%，后段低估 0.36%。例如真数在 0 到 +1 之间时，估计值平均为 −0.23%，而计算机实际赢了 +0.04% ± 0.03。这使本页上的每个优势在牌靴后段都要上调零点几个百分点；相关系数和偏差不受影响。</p>
     </details>
     <details class="story">
       <summary>一手牌打到一半时切牌出现了，会怎样？</summary>
@@ -2589,6 +2612,7 @@ $('toggle-evchart').onclick = () => {
 };
 $('ev-basis').onchange = renderEvChart;
 function renderFacts() {
+  renderEdgeChart();
   // simulation table
   const label = { basic: '基本策略', hilo: 'Hi-Lo 算牌者', acefive: 'Ace-Five 算牌者', perfect: '记住每一张牌' };
   const plays = { basic: '策略表', hilo: '策略表 + Illustrious 18 / Fab 4', acefive: '策略表', perfect: '按剩余牌计算的精确期望值' };
@@ -3337,6 +3361,43 @@ function renderShoeChart() {
   box.onpointerleave = () => tip.classList.add('hidden');
 }
 window.addEventListener('resize', () => { if (!$('tab-tutorial').classList.contains('hidden')) renderShoeChart(); });
+
+// Edge from the exact cards against each count: one million shoes by countedge.js. Each point is
+// [average edge %, standard deviation %, share of the panel's rounds %] for one bin, starting at x0.
+const COUNT_EDGE = [{"key":"hilo","x0":-8.0,"step":0.5,"r":0.95,"miss":0.44,"pts":[[-3.95,0.66,0.16],[-3.77,0.62,0.21],[-3.6,0.59,0.27],[-3.41,0.57,0.4],[-3.2,0.56,0.53],[-2.98,0.53,0.7],[-2.76,0.51,0.92],[-2.54,0.49,1.19],[-2.31,0.48,1.69],[-2.07,0.46,2.18],[-1.83,0.44,2.9],[-1.59,0.41,3.8],[-1.33,0.4,5.3],[-1.07,0.37,7.06],[-0.82,0.34,9.94],[-0.61,0.27,8.98],[-0.34,0.32,17.26],[-0.01,0.36,9.36],[0.3,0.4,6.8],[0.61,0.45,5.03],[0.91,0.47,3.73],[1.23,0.51,2.8],[1.55,0.55,2.13],[1.88,0.59,1.58],[2.22,0.62,1.22],[2.56,0.66,0.89],[2.91,0.7,0.68],[3.28,0.74,0.51],[3.64,0.76,0.36],[4.01,0.8,0.3],[4.39,0.83,0.2],[4.78,0.87,0.15]]},{"key":"af","x0":-9,"step":1,"r":0.5,"miss":1.21,"pts":[[-2.5,1.35,0.21],[-2.25,1.33,0.47],[-2.0,1.31,0.95],[-1.75,1.28,1.79],[-1.5,1.26,3.08],[-1.25,1.23,4.91],[-1.01,1.19,7.26],[-0.79,1.15,10.01],[-0.58,1.11,12.89],[-0.4,1.01,16.88],[-0.16,1.16,12.77],[0.08,1.25,9.94],[0.34,1.33,7.21],[0.61,1.41,4.88],[0.88,1.48,3.07],[1.15,1.54,1.78],[1.42,1.58,0.95],[1.69,1.63,0.46],[1.94,1.65,0.21]]},{"key":"h1","x0":-4.0,"step":0.5,"r":0.96,"miss":0.16,"pts":[[-2.41,0.2,0.11],[-2.16,0.2,0.31],[-1.91,0.2,0.76],[-1.66,0.19,1.68],[-1.39,0.19,3.78],[-1.13,0.18,7.37],[-0.86,0.16,14.42],[-0.62,0.15,15.97],[-0.4,0.16,30.08],[-0.07,0.18,12.87],[0.22,0.2,6.69],[0.51,0.22,3.36],[0.8,0.23,1.49],[1.09,0.25,0.66],[1.39,0.26,0.27],[1.7,0.27,0.09]]},{"key":"h2","x0":-7.0,"step":0.5,"r":0.96,"miss":0.34,"pts":[[-3.73,0.37,0.07],[-3.53,0.36,0.13],[-3.31,0.35,0.23],[-3.09,0.34,0.39],[-2.86,0.33,0.68],[-2.63,0.33,1.06],[-2.38,0.33,1.81],[-2.13,0.32,2.57],[-1.88,0.32,3.9],[-1.63,0.32,5.13],[-1.36,0.32,6.93],[-1.1,0.31,7.79],[-0.83,0.33,9.99],[-0.6,0.31,7.23],[-0.32,0.33,12.49],[0.0,0.34,9.87],[0.29,0.34,7.64],[0.57,0.36,6.68],[0.86,0.36,5.01],[1.17,0.38,3.74],[1.47,0.39,2.44],[1.79,0.41,1.67],[2.11,0.43,1.05],[2.46,0.46,0.64],[2.8,0.48,0.36],[3.16,0.5,0.22],[3.52,0.52,0.11],[3.89,0.53,0.07]]},{"key":"h3","x0":-8.0,"step":0.5,"r":0.95,"miss":0.64,"pts":[[-3.94,0.67,0.48],[-3.77,0.63,0.61],[-3.59,0.61,0.75],[-3.39,0.59,1.08],[-3.18,0.58,1.38],[-2.96,0.57,1.73],[-2.73,0.55,2.1],[-2.51,0.55,2.5],[-2.26,0.55,3.2],[-2.01,0.55,3.71],[-1.76,0.55,4.1],[-1.52,0.53,4.66],[-1.24,0.56,5.22],[-0.97,0.55,6.01],[-0.68,0.58,5.29],[-0.54,0.5,3.52],[-0.2,0.56,8.83],[0.13,0.59,5.23],[0.41,0.58,6.07],[0.72,0.61,5.11],[1.0,0.6,4.74],[1.31,0.63,4.07],[1.62,0.64,3.73],[1.95,0.67,3.03],[2.26,0.68,2.63],[2.6,0.71,2.05],[2.94,0.73,1.7],[3.3,0.77,1.33],[3.65,0.78,0.97],[4.02,0.82,0.83],[4.39,0.84,0.59],[4.78,0.88,0.45]]}];
+const COUNT_EDGE_LABEL = { hilo: 'Hi-Lo 真数，整靴', af: 'Ace-Five 计数，整靴', h1: 'Hi-Lo，牌靴前三分之一', h2: 'Hi-Lo，中间三分之一', h3: 'Hi-Lo，后三分之一' };
+function renderEdgeChart() {
+  const box = $('edge-chart');
+  if (box.dataset.done) return;
+  box.dataset.done = '1';
+  const W = 320, H = 190, L = 30, R = 6, TOP = 8, B = 18, Y0 = -5, Y1 = 6;
+  const sg = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), pc = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '%';
+  let html = `<div class="shoe-legend"><span><i style="background:var(--win)"></i>每个计数下的平均优势</span><span><i style="background:var(--win);opacity:.3"></i>大约三分之二的轮次</span></div><div class="edge-grid">`;
+  for (const d of COUNT_EDGE) {
+    const isAf = d.key === 'af', X0 = isAf ? -9.5 : -8, X1 = isAf ? 9.5 : 8, first = isAf ? d.x0 - 0.5 : d.x0;   // an Ace-Five bin is one whole count, centred on it
+    const x = v => L + (W - L - R) * (v - X0) / (X1 - X0), y = v => TOP + (H - TOP - B) * (1 - (Math.max(Y0, Math.min(Y1, v)) - Y0) / (Y1 - Y0));
+    html += `<div><div class="shoe-head"><b>${COUNT_EDGE_LABEL[d.key]}</b><br><span>` + `相关系数 ${d.r.toFixed(2)} · 典型偏差 ${d.miss.toFixed(2)}%` + `</span></div>`;
+    html += `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${COUNT_EDGE_LABEL[d.key]}">`;
+    for (let t = -8; t <= 8; t += 2) html += `<line x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${TOP}" y2="${H - B}" stroke="var(--grid)"/><text x="${x(t).toFixed(1)}" y="${H - 5}" text-anchor="middle">${sg(t)}</text>`;
+    for (let g = -4; g <= 6; g += 2) html += `<line x1="${L}" x2="${W - R}" y1="${y(g).toFixed(1)}" y2="${y(g).toFixed(1)}" stroke="var(--${g ? 'grid' : 'muted'})"/><text x="${L - 4}" y="${(y(g) + 3).toFixed(1)}" text-anchor="end">${sg(g)}%</text>`;
+    const mid = i => first + d.step * (i + 0.5), up = [], down = [], line = [];
+    d.pts.forEach(([m, s], i) => { const px = x(mid(i)).toFixed(1); up.push(`${px},${y(m + s).toFixed(1)}`); down.unshift(`${px},${y(m - s).toFixed(1)}`); line.push(`${px},${y(m).toFixed(1)}`); });
+    html += `<polygon points="${up.concat(down).join(' ')}" fill="var(--win)" fill-opacity=".28"/><polyline points="${line.join(' ')}" fill="none" stroke="var(--win)" stroke-width="2" stroke-linejoin="round"/>`;
+    d.pts.forEach(([m, s, share], i) => {
+      const a = first + d.step * i, b = a + d.step, what = isAf ? `Ace-Five 计数 ${sg(a + 0.5)}` : `真数 ${sg(a)} 到 ${sg(b)}`;
+      html += `<rect x="${x(a).toFixed(1)}" y="${TOP}" width="${(x(b) - x(a)).toFixed(1)}" height="${H - TOP - B}" fill="transparent" data-tip="` + `${what}：平均优势 ${pc(m)}，多数在 ${pc(m - s)} 到 ${pc(m + s)} 之间 · 占 ${share.toFixed(1)}% 的轮次` + `"/>`;
+    });
+    html += '</svg></div>';
+  }
+  box.innerHTML = html + '</div><div class="shoe-tip hidden"></div>';
+  const tip = box.querySelector('.shoe-tip');
+  box.onpointermove = box.onpointerdown = e => {
+    const t = e.target.dataset && e.target.dataset.tip;
+    tip.classList.toggle('hidden', !t);
+    if (t) { const r = box.getBoundingClientRect(); tip.textContent = t; tip.style.left = Math.min(r.width - 150, Math.max(150, e.clientX - r.left)) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; }
+  };
+  box.onpointerleave = () => tip.classList.add('hidden');
+}
 
 // ---------------------------------------------------------------- tabs & keys
 function showTab(name) {
